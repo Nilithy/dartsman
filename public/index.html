@@ -2667,7 +2667,9 @@ function skinCode(){const sk=S.skin||{},ix=c=>Math.max(0,SHOP[c].findIndex(x=>x[
 function skinOf(p){if(p.me)return Object.assign({col:'def',pat:'def',dart:'def',pfp:'def'},S.skin||{});const o={col:'def',pat:'def',dart:'def',pfp:'def'},m=/(?:^|,)d(\d+)\.(\d+)\.(\d+)\.(\d+)/.exec(p.badges||'');
   if(m)['pfp','col','pat','dart'].forEach((c,i)=>{const it=SHOP[c][+m[i+1]];if(it)o[c]=it[0]});else{const q=/(?:^|,)pfp:([a-z]+)/.exec(p.badges||'');if(q)o.pfp=q[1]}return o}
 function pfpOf(p){const id=skinOf(p).pfp;return SHOP.pfp.some(x=>x[0]===id)?id:'def'}
-function avHtml(p){const id=pfpOf(p);return id==='def'?`<span class="av" style="background:${esc(p.col||'#2fb344')}">${esc((p.name||'?')[0].toUpperCase())}</span>`:`<span class="av avp">${pfpSvg(id,p.col,p.name)}</span>`}
+function avHtml(p){const id=pfpOf(p);return id==='def'?`<span class="av" style="background:${esc(p.col||'#2fb344')}">${esc((p.name||'?')[0].toUpperCase())}</span>`:`<span class="av avp" style="${id==='face'?skStyle(skinOf(p)):''}">${pfpSvg(id,p.col,p.name)}</span>`}
+/* Skin der jeweiligen Person (sonst würde der eigene Skin vom :root geerbt) */
+function skStyle(sk){return styleStr(Object.assign(skVars(sk),!skItem('col',sk.col)[3]||skItem('pat',sk.pat)[3]?{'--skfig':'light-dark(#1d1d1d,#f1f7fb)'}:{}))}
 function skItem(cat,id){return SHOP[cat].find(x=>x[0]===id)||SHOP[cat][0]}
 function skVars(sk){const c=skItem('col',sk.col)[3],p=skItem('pat',sk.pat)[3],d=skItem('dart',sk.dart)[3];return {'--skfig':c||'','--skcap':p||'','--capd':p?'inline':'none','--dfl':d[0],'--dbr':d[1]}}
 function applySkin(){const v=skVars(S.skin),r=document.documentElement.style;for(const k in v){if(v[k])r.setProperty(k,v[k]);else r.removeProperty(k)}}
@@ -2774,7 +2776,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v115';
+const BUILD='dartsman-v116';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
