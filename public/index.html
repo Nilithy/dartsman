@@ -1943,7 +1943,7 @@ $('#keys').addEventListener('click',e=>{
   const d=n===0?{n:0,m:1}:n===25?{n:25,m:Math.min(2,mult)}:{n,m:mult};
   mult=1;beep(d.n?NT.E5:NT.C5,.06,0,.5);applyDart(d);
 });
-$('#gQuit').onclick=()=>{const q=$('#gQuit');if(q.dataset.sure&&G&&G.sess){delete q.dataset.sure;q.textContent='×';$('#skip').click();return}if(q.dataset.sure){gTok++;G=null;delete q.dataset.sure;q.textContent='×';try{wake&&wake.release()}catch(e){}show('play');renderPlay();if(grantHeld())setTimeout(openPending,400)}else{q.dataset.sure=1;q.textContent='?';setTimeout(()=>{delete q.dataset.sure;q.textContent='×'},2500)}};
+$('#gQuit').onclick=()=>{const q=$('#gQuit');if(q.dataset.sure&&G&&G.sess){delete q.dataset.sure;q.textContent='×';$('#skip').click();return}if(q.dataset.sure){gTok++;G=null;delete q.dataset.sure;q.textContent='×';try{wake&&wake.release()}catch(e){}show('play');renderPlay();if(S.held&&S.held.t+1<CHESTS.length)heldView();else if(grantHeld())setTimeout(openPending,400)}else{q.dataset.sure=1;q.textContent='?';setTimeout(()=>{delete q.dataset.sure;q.textContent='×'},2500)}};
 
 /* ---------- XP per day (weekly leaderboard) ---------- */
 function addXp(n,day){feedSoon();S.xp+=n;if(!S.xpd)S.xpd={};const t=day||dayStr();S.xpd[t]=(S.xpd[t]||0)+n;const cut=dayStr(new Date(Date.now()-40*864e5));for(const k in S.xpd)if(k<cut)delete S.xpd[k];cloudSoon()}
@@ -2524,6 +2524,13 @@ function figHold(t){const c=CHESTS[t],st=(x,y,r,d)=>`<path class="hsp" style="an
   <circle cx="62" cy="146" r="8.5" fill="var(--fig)"/><circle cx="138" cy="146" r="8.5" fill="var(--fig)"/></g>
   <g class="hgems"><path d="M74 110l6-7 6 7-6 5z" fill="#1cb0f6"/><path d="M118 110l6-7 6 7-6 5z" fill="#8b5cf6"/><path d="M72 120l5-6 5 6-5 4z" fill="#2fb344"/></g>
   ${st(40,96,9,0)}${st(162,108,7,.7)}${st(150,70,6,1.3)}${st(48,140,6,1.9)}`}
+/* Zurück aus einem Serien-Spiel: Truhe nicht einlösen, sondern wieder das Angebot zeigen */
+function heldView(){const h=S.held;if(!h)return;const w=$('#winOv'),nt=h.t+1;
+  w.innerHTML=`<h1>Serie läuft!</h1><p class="mute" style="font-weight:800;margin:0">${esc(h.ttl||'Spiel')} · ${Math.floor(h.min)} ${isEn()?'min played':(Math.floor(h.min)===1?'Minute':'Minuten')+' gespielt'}</p>${holdOffer(h.t,nt,h.min)}
+   <div class="wbtns"><button class="btn" id="hvGo">WEITERSPIELEN</button><button class="btn ghost" id="hvTake">${h.t>=0?CHESTS[h.t].n+' nehmen':'Fertig'}</button></div>`;
+  w.classList.add('offer');w.classList.remove('hide');w.scrollTop=0;
+  $('#hvGo').onclick=()=>{w.classList.add('hide');renderPlay();scrollTo(0,0)};
+  $('#hvTake').onclick=()=>{w.classList.add('hide');const got=grantHeld();renderHome();renderPlay();if(got)setTimeout(openPending,400)}}
 function holdOffer(cur,nt,total,tr){const m=Math.max(1,Math.ceil(CHESTS[nt].min-total)),en=isEn(),cn=T(CHESTS[nt].n),on=cur>=0?T(CHESTS[cur].n):'';
   const txt=en?tr?(cur>=0?`Train or play about ${m} more min. and I’ll swap your ${on} for this ${cn}! Want it instead?`:`Train or play about ${m} more min. and this ${cn} is yours! Want it?`):(cur>=0?`Play about ${m} more min. and I’ll swap your ${on} for this ${cn}! Want it instead?`:`Play about ${m} more min. and this ${cn} is yours! Want it?`)
     :tr?(cur>=0?`Trainier oder spiel noch ca. ${m} Min. weiter und ich tausch deine ${on} gegen diese ${cn}! Willst du die lieber?`:`Trainier oder spiel noch ca. ${m} Min. weiter und diese ${cn} gehört dir! Willst du sie?`)
@@ -2792,7 +2799,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v117';
+const BUILD='dartsman-v118';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
