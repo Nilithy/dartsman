@@ -1606,7 +1606,20 @@ $('#undo').onclick=()=>{if(!R||!R.hist.length)return;R.blocks[R.i]=JSON.parse(R.
 $('#pause').onclick=()=>{if(R.paused){getWake();run()}else pause()};
 $('#skip').onclick=()=>{if(R.paused&&!$('#ov').classList.contains('hide'))return;if(R.blocks[R.i].lap){R.blocks[R.i].m=lapEl()/60000;nextBlock();return}if(R.blocks[R.i].t==='bot'){R.blocks[R.i].m=R.botStart?(Date.now()-R.botStart)/60000:0;nextBlock();return}R.blocks[R.i].m=Math.max(0,(R.blocks[R.i].m*60000-R.rem)/60000);nextBlock()};
 $('#ovGo').onclick=goOverlay;
-$('#quit').onclick=()=>{const q=$('#quit');if(q.dataset.sure){clearInterval(tick);clearInterval(ovT);$('#ov').classList.add('hide');try{wake&&wake.release()}catch(e){}R=null;delete q.dataset.sure;q.textContent='×';show('home');renderHome()}else{q.dataset.sure=1;q.textContent='?';q.title='Nochmal tippen zum Abbrechen';setTimeout(()=>{delete q.dataset.sure;q.textContent='×'},2500)}};
+function quitHard(){clearInterval(tick);clearInterval(ovT);$('#ov').classList.add('hide');$('#winOv').classList.add('hide');try{wake&&wake.release()}catch(e){}R=null;show('home');renderHome()}
+/* bisher trainierte Minuten der laufenden Session (aktueller Block anteilig) */
+function sessDone(){const b=R.blocks[R.i];let cur=0;if(b.lap)cur=lapEl()/60000;else if(b.t==='bot')cur=R.botStart?(Date.now()-R.botStart)/60000:0;else cur=Math.max(0,b.m*60000-(R.paused?R.rem:R.end-Date.now()))/60000;
+  return{cur,exact:R.blocks.slice(0,R.i).reduce((a,x)=>a+x.m,0)+cur,darts:R.blocks.slice(0,R.i+1).reduce((a,x)=>a+(x.darts||0),0)}}
+/* X im Training: weitermachen oder beenden und Truhe nehmen */
+$('#quit').onclick=()=>{if(!R)return;const d=sessDone();
+  if(d.exact<.5&&!d.darts){const q=$('#quit');if(q.dataset.sure){delete q.dataset.sure;q.textContent='×';quitHard()}else{q.dataset.sure=1;q.textContent='?';q.title='Nochmal tippen zum Abbrechen';setTimeout(()=>{delete q.dataset.sure;q.textContent='×'},2500)}return}
+  const wasRun=!R.paused&&$('#ov').classList.contains('hide');pause();clearInterval(ovT);const ovOpen=!$('#ov').classList.contains('hide');
+  const tot=(R.series||0)+d.exact,ct=chestFor(tot),nt=ct+1<CHESTS.length?ct+1:-1,m=Math.floor(d.exact),w=$('#winOv'),en=isEn();
+  w.innerHTML=`<h1>${en?'End training?':'Training beenden?'}</h1><p class="mute" style="font-weight:800;margin:0">${m} ${en?'min trained':(m===1?'Minute':'Minuten')+' trainiert'}</p>${nt>=0?holdOffer(ct,nt,tot,1):ct>=0?`<p class="hnow">${chestSvg(ct)}<b>${esc(T(CHESTS[ct].n))}</b></p>`:''}
+   <div class="wbtns"><button class="btn" id="qGo">${en?'KEEP TRAINING':'WEITER TRAINIEREN'}</button><button class="btn ghost" id="qEnd">${ct>=0?esc(T(CHESTS[ct].n))+(en?' – take it':' nehmen'):(en?'End training':'Training beenden')}</button></div>`;
+  w.classList.add('offer');w.classList.remove('hide');w.scrollTop=0;
+  $('#qGo').onclick=()=>{w.classList.add('hide');if(ovOpen)goOverlay();else if(wasRun)run()};
+  $('#qEnd').onclick=()=>{w.classList.add('hide');$('#ov').classList.add('hide');const b=R.blocks[R.i];b.m=d.cur;R.blocks=R.blocks.slice(0,R.i+1);R.take=1;finish()}};
 document.addEventListener('keydown',e=>{if(!R||$('#sess').classList.contains('hide'))return;if('0123'.includes(e.key)&&e.key.length===1)hit(+e.key);if(e.key===' '){e.preventDefault();$('#pause').click()}});
 
 /* ---------- FINISH ---------- */
@@ -1621,7 +1634,7 @@ function finish(){
   let extended=false;
   if(S.dayMin.m>=MINSTREAK&&!S.days.includes(today)){S.days.push(today);recompute();extended=true;S.back=false}
   addXp(xp);S.sessions.push({at:Date.now(),min,xp,blocks:bl});qEvent('min',exact);qEvent('darts',darts);qEvent('hits',hits);qEvent('dbl',bl.filter(b=>b.t==='dbl').reduce((a,b)=>a+b.hits,0));qEvent('atc',bl.reduce((a,b)=>a+(b.laps||0),0));if(exact>=1)qEvent('day',1,today);S.sessions=S.sessions.slice(-100);save();if(darts>0)award('sess1');if(exact>=60)award('sess60');
-  const tot=(R.series||0)+exact,ct=chestFor(tot),tnt=ct+1<CHESTS.length?ct+1:-1,toffer=tnt>=0;
+  const tot=(R.series||0)+exact,ct=chestFor(tot),tnt=ct+1<CHESTS.length?ct+1:-1,toffer=tnt>=0&&!R.take;
   S.held=null;if(toffer)S.held={t:ct,a:0,co:[],ttl:'Training',min:tot};else if(ct>=0)S.chests.push(ct);save();
   const st=liveStreak(),left=Math.max(0,Math.ceil(MINSTREAK-S.dayMin.m));
   $('#dXp').textContent='+'+xp;$('#dRate').textContent=darts?pct(hits,darts)+'%':'–';$('#dStreak').textContent=st;
@@ -2920,7 +2933,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v134';
+const BUILD='dartsman-v135';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
