@@ -973,6 +973,8 @@ const ALLS=['T20','T19','T18','T17','T16','T15','S20','S19','S18','S17','S16','S
 const DEF={xp:0,streak:0,last:null,days:[],sessions:[],plan:PRESETS[0].p.map(mk),preset:0,set:{sound:true,vibe:true,bull:true,dpt:9,dbl:['D20','D16','D8','D10','D12','D18','D4','D2'],sgl:['T20','T19','T18','S20','Bull']}};
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('dartlingo')||'{}'));S.set=Object.assign(structuredClone(DEF.set),S.set||{})}catch(e){S=structuredClone(DEF)}
+/* Streak-Animation heute schon gesehen? (Bestandsnutzer: ja, wenn heute schon zählt) */
+if(S.fireSeen===undefined){const n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');S.fireSeen=(S.days||[]).includes(t)?t:''}
 S.plan&&S.plan.forEach(b=>{if(b.t==='fix'&&b.f){const r=b.f.filter(f=>f!=='Bull'&&f!=='25');if(!r.length){b.t='bull';delete b.f}else b.f=r}});
 /* ---------- i18n (Deutsch / English) ---------- */
 const EN_P=[
@@ -1423,8 +1425,10 @@ function renderHome(){try{renderPushAsk()}catch(e){}try{renderQuests()}catch(e){
   if(typeof renderChests==='function')try{renderChests()}catch(e){}
   const doneToday=S.last===dayStr();
   $('#greet').textContent=S.back&&!S.vac?'Ich hoffe der Urlaub war gut! Jetzt wird wieder trainiert!':S.vac?(st?`Urlaubsmodus an – dein Streak von ${st} ${st===1?'Tag':'Tagen'} ist eingefroren. Erhol dich und hab viel Spaß!`:'Urlaubsmodus an. Schönen Urlaub!'):doneToday?'Stark! Heute schon trainiert. Noch eine Runde?':st?`${st} ${st===1?'Tag':'Tage'} Streak – lass ihn nicht abreißen!`:'Bereit fürs Board? Starte deine erste Session.';
-  const W=weekDays(),names=['So','Mo','Di','Mi','Do','Fr','Sa'],F=frozen();
-  $('#week').innerHTML=W.days.map((d,i)=>{const ds=dayStr(d),on=S.days.includes(ds),ice=!on&&F.has(ds);return`<div>${names[d.getDay()]}<div class="dot${on?' on':ice?' ice':''}${i===W.ti?' today':''}">${on?'✓':ice?ICESVG:''}</div></div>`}).join('');
+  const W=weekDays(),names=['So','Mo','Di','Mi','Do','Fr','Sa'],F=frozen(),tdy=dayStr(),seen=S.fireSeen===tdy;
+  /* heute erst orange, wenn die Streak-Animation lief; fehlt sie noch, wird sie nachgeholt */
+  if(S.days.includes(tdy)&&!seen&&!firePending&&!S.vac){firePending=true;setTimeout(()=>whenIdle(()=>{if(S.fireSeen!==dayStr()&&S.days.includes(dayStr())){const st=liveStreak();streakFire(Math.max(0,st-1),st,true,()=>{if(S.chests.length)setTimeout(openPending,300)})}else firePending=false}),1200)}
+  $('#week').innerHTML=W.days.map((d,i)=>{const ds=dayStr(d),on=S.days.includes(ds)&&(ds!==tdy||seen),ice=!on&&F.has(ds);return`<div>${names[d.getDay()]}<div class="dot${on?' on':ice?' ice':''}${i===W.ti?' today':''}">${on?'✓':ice?ICESVG:''}</div></div>`}).join('');
   $('#vacTog').classList.toggle('on',!!S.vac);
   {const td=dayStr(),y=parseDay(td);y.setDate(y.getDate()-1);const lt=$('#logToday'),ly=$('#logYest'),hy=S.days.includes(dayStr(y));
    lt.disabled=S.days.includes(td)&&!(S.cut&&td<=S.cut);lt.textContent=lt.disabled?'Heute eingetragen ✓':'Heute eintragen';lt.style.opacity=lt.disabled?.55:1;
@@ -1642,7 +1646,9 @@ function freezeFire(on){
   vib(on?[40,60,40,60,40]:[60,40,200]);
   $('#fireGo').onclick=()=>{f.classList.add('hide');f.className='fire hide';f.innerHTML=''};
 }
+var firePending=false;
 function streakFire(from,to,preview,next){
+  if(!(preview&&!next)){firePending=false;S.fireSeen=dayStr();saveRaw()}
   $('#fire').className='fire hide';
   const f=$('#fire'),W=weekDays(),L=['S','M','D','M','D','F','S'];
   const F=frozen(),week=W.days.map((d,i)=>{const ds=dayStr(d),on=S.days.includes(ds)||(preview&&i===W.ti),ice=!on&&F.has(ds);return`<b class="${on?'on':ice?'ice':''}${i===W.ti?' now':''}">${on?'✓':ice?ICESVG:L[d.getDay()]}</b>`}).join('');
@@ -1661,7 +1667,7 @@ function streakFire(from,to,preview,next){
   f.classList.remove('hide');
   arp(['C5','E5','G5','C6','E6'],.1,.3,.15);beep(NT.C6,.4,1.1,.7);beep(NT.E6,.4,1.1,.5);beep(NT.G6,.5,1.25,.5);
   vib([60,40,60,40,200]);
-  $('#fireGo').onclick=()=>{f.classList.add('hide');f.innerHTML='';if(typeof next==='function'){next();return}if(!preview)celebrate();if(S.chests&&S.chests.length)setTimeout(openPending,preview?400:1300)};
+  $('#fireGo').onclick=()=>{f.classList.add('hide');f.innerHTML='';if(!$('#home').classList.contains('hide'))renderHome();if(typeof next==='function'){next();return}if(!preview)celebrate();if(S.chests&&S.chests.length)setTimeout(openPending,preview?400:1300)};
 }
 const closeRM=()=>$('#resetModal').classList.add('hide');
 $('#rmNo').onclick=closeRM;
@@ -2010,9 +2016,9 @@ function win(p){
   $('#wAgain').onclick=()=>{w.classList.add('hide');if(offer){G=null;save();show('play');renderPlay();scrollTo(0,0)}else startGame()};
   $('#wDone').onclick=()=>{w.classList.add('hide');G=null;const got=grantHeld();renderHome();show('play');renderPlay();if(got)setTimeout(openPending,400)};
   const wu=$('#wUndo');if(wu)wu.onclick=()=>{w.classList.add('hide');undoDart()};
-  /* Reihenfolge: Sieg → Truhe → Flamme */
-  const nst=liveStreak(),fire=()=>streakFire(old,nst,true,()=>{});
-  if(gct>=0&&!offer)setTimeout(()=>openPending(ext?()=>setTimeout(fire,300):null),1500);else if(ext)setTimeout(fire,1800);
+  /* Reihenfolge: Sieg → Flamme → Truhe */
+  const nst=liveStreak(),chest=gct>=0&&!offer;
+  if(ext){firePending=true;setTimeout(()=>streakFire(old,nst,true,()=>{if(chest)setTimeout(openPending,300)}),1500)}else if(chest)setTimeout(openPending,1500);
 }
 function undoDart(){
   if(!snaps.length)return;gTok++;
@@ -2063,7 +2069,7 @@ function mergeRemote(R){
   O.cut=[L.cut,R.cut].filter(Boolean).sort().pop()||null;O.cutAt=O.cut?(O.cut===R.cut?R.cutAt:L.cutAt)||null:null;
   const byAt=(a,b,n)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>x&&x.at&&m.set(x.at,x));return [...m.values()].sort((x,y)=>x.at-y.at).slice(-n)};
   O.sessions=byAt(L.sessions,R.sessions,100);O.games=byAt(L.games,R.games,60);
-  O.badges=Object.assign({},R.badges||{},L.badges||{});O.wins=Math.max(L.wins||0,R.wins||0);O.r123=Math.max(L.r123||0,R.r123||0);O.owned=Object.assign({},R.owned||{},L.owned||{});
+  O.badges=Object.assign({},R.badges||{},L.badges||{});O.wins=Math.max(L.wins||0,R.wins||0);O.r123=Math.max(L.r123||0,R.r123||0);O.fireSeen=[L.fireSeen||'',R.fireSeen||''].sort().pop();O.owned=Object.assign({},R.owned||{},L.owned||{});
   O.xpd={};for(const src of [R.xpd||{},L.xpd||{}])for(const k in src)O.xpd[k]=Math.max(O.xpd[k]||0,src[k]||0);
   const delta=Math.max(0,(L.xp||0)-(L.xpBase==null?0:L.xpBase));
   O.xp=(R.xp||0)+delta;
@@ -2433,11 +2439,11 @@ async function claimGifts(){
   r.forEach(g=>{if(g.xp>0)addXp(g.xp,g.day);const mk=/\s*\[T(-?\d)(?::(\d{1,3}))?\]$/.exec(g.game||'');const gc=mk?+mk[1]:chestFor(g.xp||0);if(mk)g.game=g.game.replace(mk[0],'');const bk=/\s*\[B([0-9a-z]{1,8})\]$/.exec(g.game||'');if(bk){g.game=g.game.replace(bk[0],'');const ids=bUnmask(bk[1]);if(ids.includes('win1')){S.wins=(S.wins||0)+1;if(S.wins>=10)ids.push('win10')}ids.forEach(award)}if(gc>=0&&gc<CHESTS.length)S.chests.push(mk&&mk[2]?{t:gc,a:+mk[2]}:gc);if(g.streak&&g.day&&!S.days.includes(g.day)){S.days.push(g.day);ch=true}
     bQ.push({gift:1,t:`${g.from} hat mit dir gespielt`,s:[g.game,g.xp?'+'+g.xp+' XP':'',g.streak?'zählt für deinen Streak':''].filter(Boolean).join(' · ')})});
   if(ch){recompute();S.back=false}
+  /* Mitspieler-Gerät: erst Streak-Flamme (falls verlängert), dann Truhe */
+  const nSt=liveStreak();
+  if(nSt>oldSt){firePending=true;setTimeout(()=>whenIdle(()=>streakFire(oldSt,nSt,true,()=>{if(S.chests.length)setTimeout(openPending,300)})),1500)}
   save();cloudSoon();bNext();
   if(!$('#home').classList.contains('hide'))renderHome();
-  /* Mitspieler-Gerät: erst Truhe, dann Streak-Flamme, wenn das Spiel den Streak verlängert hat */
-  const nSt=liveStreak();
-  if(nSt>oldSt)setTimeout(()=>whenIdle(()=>openPending(()=>whenIdle(()=>streakFire(oldSt,nSt,true,()=>{})))),1500);
   else if(S.chests.length)setTimeout(openPending,1500);
 }
 
@@ -2900,7 +2906,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v127';
+const BUILD='dartsman-v128';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
