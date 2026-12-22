@@ -55,6 +55,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
     <span class="chip" title="Streak"><svg id="hFlame" viewBox="0 0 24 24"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z"/><path fill="#ffc800" d="M12 12c.5 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3.5.3 1 .7 1.3 1 1.3 0-1.5 0-2.3.5-3.3z"/></svg><span id="tStreak">0</span></span>
     <span class="chip" title="Gems"><svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11l4.5 6-10 12L2 9z" fill="#1cb0f6"/><path d="M2 9h20L12 21z" fill="#1899d6"/><path d="M6.5 3 9 9h6l2.5-6z" fill="#7fd3ff"/><path d="M9 9l3 12 3-12z" fill="#4fc3ff"/><path d="M7.5 5.2 8.3 7" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg><span id="tGem">0</span></span>
     <span class="chip" title="XP"><svg viewBox="0 0 24 24"><path fill="#ffc800" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="tXp">0</span></span>
+    <button class="chip qchip" id="qChip" title="Quests" aria-label="Quests"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="#8b5cf6"/><rect x="4" y="3" width="16" height="5" rx="2.5" fill="#6d3fe0"/><path d="M8 12.5l1.6 1.6L12.5 11M8 17h8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="qCnt">0/6</span><i class="qdot hide" id="qDot"></i></button>
   </div>
 </header>
 
@@ -285,11 +286,6 @@ details summary::before{content:"⚙ ";color:var(--mute)}
     <div class="lvl"><span id="lvlName">Level 1</span><span class="mute" id="lvlXp">0 / 100 XP</span></div>
     <div class="bar"><i id="lvlBar" style="width:0"></i></div>
     <p class="note" style="margin:8px 0 0">1 XP pro Trainingsminute · der Streak zählt ab 5 Minuten am Tag</p>
-  </section>
-
-  <section class="sec" id="questSec">
-    <h2>Quests</h2>
-    <div id="quests"></div>
   </section>
 
   <section class="sec">
@@ -805,7 +801,7 @@ body:not(.nonav){padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 body.nonav{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 body.nonav .mus{bottom:calc(9px + env(safe-area-inset-bottom))}
 body:has(#game:not(.hide)),body:has(#winOv:not(.hide)){padding-bottom:0!important}
-body:has(#profOv:not(.hide)) #musBtn,body:has(#rateOv:not(.hide)) #musBtn{display:none!important}
+body:has(#profOv:not(.hide)) #musBtn,body:has(#rateOv:not(.hide)) #musBtn,body:has(#questOv:not(.hide)) #musBtn{display:none!important}
 body:has(#play:not(.hide)) .mus{display:none}
 body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-inset-bottom))}
 #play .ptop .back{display:none}
@@ -831,6 +827,8 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .rchart .mk{fill:#1cb0f6;stroke:var(--card);stroke-width:2}.rchart .cx{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
 .rtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 9px;font-size:12px;font-weight:800;white-space:nowrap;transform:translate(-50%,-110%);line-height:1.3}
 .rtab{width:100%;border-collapse:collapse;margin-top:4px}.rtab th,.rtab td{text-align:right;padding:7px 6px;border-bottom:2px solid var(--line);font-weight:800}.rtab th:first-child,.rtab td:first-child{text-align:left}.rtab th{color:var(--mute);font-size:13px}
+.qchip{position:relative;border:0;background:none;color:inherit;font:inherit;font-weight:900;padding:0;cursor:pointer}.qdot{position:absolute;top:-3px;left:14px;width:10px;height:10px;border-radius:50%;background:var(--r,#e5383b);border:2px solid var(--bg)}
+@media (max-width:370px){.chips{gap:9px}.top{padding:10px 12px}}
 .qlist{display:grid;gap:8px}.qh{font-size:14px;color:var(--mute);font-weight:900;margin:4px 2px 0;display:flex;justify-content:space-between}
 .qrow{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--card)}
 .qrow .qi{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,#ffc800 22%,var(--card))}
@@ -838,7 +836,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .qrow small{color:var(--mute);font-weight:800;font-size:12px}
 .qrow .qr{flex:none;display:flex;align-items:center;gap:3px;font-weight:900;color:var(--mute)}.qrow .qr .gem{width:18px;height:18px}
 .qrow.done{border-color:#ffc800}.qrow.claimed{opacity:.55}.qrow.claimed .qbar i{background:#2fb344}
-.qrow .qget{min-height:38px;padding:6px 12px;font-size:14px;background:#ffc800;box-shadow:0 4px 0 #e0a800;color:#4a3500}
+.qrow .qget{white-space:nowrap;display:flex;align-items:center;gap:4px;min-height:38px;padding:6px 12px;font-size:14px;background:#ffc800;box-shadow:0 4px 0 #e0a800;color:#4a3500}
 .pstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pst{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
 .pst svg{width:28px;height:28px;flex:none}.pst b{display:block;font-size:20px;font-weight:900;line-height:1.1}.pst small{color:var(--mute);font-weight:800;font-size:13px}
@@ -951,7 +949,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 </nav>
 
 <div class="chestov hide" id="chestOv"></div>
-<div class="profov hide" id="profOv"></div><div class="profov hide" id="rateOv"></div>
+<div class="profov hide" id="profOv"></div><div class="profov hide" id="rateOv"></div><div class="profov hide" id="questOv"><div class="profwrap"><div class="rhead"><button class="back" id="qBack" aria-label="Zurück">←</button><h1>Quests</h1></div><div id="quests"></div></div></div>
 <div class="sheetov hide" id="frSheet"></div>
 <button class="mus" id="musBtn" aria-label="Musik" aria-pressed="false" title="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 2.7v13.3a3 3 0 1 1-2-2.83V6.03l-8 2z"/></svg></button>
 <script src="config.js"></script>
@@ -1376,14 +1374,17 @@ function qEvent(ev,n,day){if(!(n>0))return;ensureQuests();let any=false;
   for(const q of [...S.q.dq,...S.q.wq]){const d=QID[q.id];if(d[2]!==ev||q.p>=d[3])continue;
     if(ev==='day'){q.ds=q.ds||[];if(q.ds.includes(day))continue;q.ds.push(day);q.p=q.ds.length}else q.p=Math.min(d[3],Math.round((q.p+n)*10)/10);
     any=true;if(q.p>=d[3]){bQ.push({lab:'Quest geschafft!',icon:`<span class="bdg big" style="display:grid;place-items:center;font-size:30px">${d[5]}</span>`,t:T(d[1]),s:(isEn()?'Collect ':'Hol dir ')+d[4]+(isEn()?' gems on the home screen':' Gems auf dem Startbildschirm ab')});setTimeout(bNext,400)}}
-  if(any)save()}
+  if(any){save();try{renderQuests()}catch(e){}}}
 function renderQuests(){const el=$('#quests');if(!el)return;if(ensureQuests())save();
+  {const all=[...S.q.dq,...S.q.wq],dn=all.filter(q=>q.p>=QID[q.id][3]).length,cl=all.filter(q=>q.p>=QID[q.id][3]&&!q.c).length;$('#qCnt').textContent=dn+'/'+all.length;$('#qDot').classList.toggle('hide',!cl)}
   const row=(q,wk)=>{const d=QID[q.id],done=q.p>=d[3],pc=Math.min(100,Math.round(q.p/d[3]*100)),pv=d[2]==='min'?Math.floor(q.p):q.p;
     return`<div class="qrow${q.c?' claimed':done?' done':''}"><span class="qi">${d[5]}</span><div class="qb"><b>${esc(T(d[1]))}</b><div class="qbar"><i style="width:${pc}%"></i></div><small>${pv} / ${d[3]}</small></div>${q.c?'<span class="qr">✓</span>':done?`<button class="btn qget" data-qget="${wk?'w':'d'}:${q.id}">+${d[4]} ${GEMSVG}</button>`:`<span class="qr">${d[4]} ${GEMSVG}</span>`}</div>`};
   const left=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const h=Math.ceil((m-n)/36e5);return h};
   const wl=(()=>{const e=weekStart();e.setDate(e.getDate()+7);return Math.max(1,Math.ceil((e-new Date())/864e5))})();
   el.innerHTML=`<div class="qlist"><div class="qh"><span>${T('Täglich')}</span><span>${isEn()?'new in '+left()+' h':'neu in '+left()+' Std.'}</span></div>${S.q.dq.map(q=>row(q,0)).join('')}
    <div class="qh" style="margin-top:8px"><span>${T('Wöchentlich')}</span><span>${isEn()?'new in '+wl+(wl===1?' day':' days'):'neu in '+wl+(wl===1?' Tag':' Tagen')}</span></div>${S.q.wq.map(q=>row(q,1)).join('')}</div>`}
+$('#qChip').addEventListener('click',()=>{renderQuests();const o=$('#questOv');o.classList.remove('hide');o.scrollTop=0});
+$('#qBack').addEventListener('click',()=>$('#questOv').classList.add('hide'));
 $('#quests').addEventListener('click',e=>{const b=e.target.closest('[data-qget]');if(!b)return;const [k,id]=b.dataset.qget.split(':'),q=(k==='w'?S.q.wq:S.q.dq).find(x=>x.id===id),d=QID[id];
   if(!q||q.c||q.p<d[3])return;q.c=1;S.gems+=d[4];save();cloudSoon();setGems();arp(['E5','G5','C6'],.08,0,.14);vib([30,30,60]);renderQuests()});
 
@@ -2901,7 +2902,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v125';
+const BUILD='dartsman-v126';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
