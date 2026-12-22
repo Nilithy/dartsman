@@ -2087,22 +2087,26 @@ $('#keys').addEventListener('click',e=>{
   mult=1;beep(d.n?NT.E5:NT.C5,.06,0,.5);applyDart(d);
 });
 /* X im Spiel: weiterspielen oder beenden – die gespielten Minuten zählen trotzdem */
-function gameEnd(ms){const exact=ms/60000,today=dayStr(),old=liveStreak(),tot=(G.series||0)+exact,ct=chestFor(tot);
+function gameEnd(ms,keep){const exact=ms/60000,today=dayStr(),old=liveStreak(),tot=(G.series||0)+exact,ct=chestFor(tot);
   if(!S.dayMin||S.dayMin.d!==today)S.dayMin={d:today,m:0};S.dayMin.m+=exact;let ext=false;
   if((ms>=90000||S.dayMin.m>=MINSTREAK)&&!S.days.includes(today)){S.days.push(today);recompute();ext=true;S.back=false}
   const xp=Math.floor(exact);addXp(xp);{const me=G.ps.find(q=>q.pid==='me');if(me)qEvent('darts',me.qd||0)}
   G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc&&(xp>0||ms>=90000))(S.giftQ=S.giftQ||[]).push({to:pl.acc,xp,st:ms>=90000,day:today,g:title().slice(0,20)+(q.qd?' [Q000:'+Math.min(999,q.qd)+']':'')})});
-  const h=S.held;S.held=null;if(ct>=0){S.chests.push(h&&h.a?{t:ct,a:h.a}:ct);(h&&h.co||[]).forEach(c=>{(S.giftQ=S.giftQ||[]).push({to:c.to,xp:0,st:false,day:today,g:String(h.ttl||'Spiel').slice(0,20)+' · Serie'+` [T${ct}:${c.a}]`})})}
+  const h=S.held;S.held=null;
+  /* neues Spiel wählen: Minuten bleiben als Serie stehen, Truhe wächst im nächsten Spiel weiter */
+  if(keep)S.held={t:ct,a:h&&h.a||0,co:h&&h.co||[],ttl:title(),min:tot};
+  else if(ct>=0){S.chests.push(h&&h.a?{t:ct,a:h.a}:ct);(h&&h.co||[]).forEach(c=>{(S.giftQ=S.giftQ||[]).push({to:c.to,xp:0,st:false,day:today,g:String(h.ttl||'Spiel').slice(0,20)+' · Serie'+` [T${ct}:${c.a}]`})})}
   if(S.giftQ&&S.giftQ.length)setTimeout(flushGifts,300);save();
   gTok++;G=null;try{wake&&wake.release()}catch(e){}show('play');renderPlay();
-  const nst=liveStreak();if(ext){firePending=true;setTimeout(()=>streakFire(old,nst,true,()=>{if(S.chests.length)setTimeout(openPending,300)}),500)}else if(S.chests.length)setTimeout(openPending,500)}
+  const nst=liveStreak();if(ext){firePending=true;setTimeout(()=>streakFire(old,nst,true,()=>{if(S.chests.length)setTimeout(openPending,300)}),500)}else if(S.chests.length)setTimeout(openPending,500);if(keep)scrollTo(0,0)}
 $('#gQuit').onclick=()=>{const q=$('#gQuit');if(!G)return;const ms=Date.now()-G.started;
   if(!G.sess&&!G.over&&(ms>=30000||S.held)){const tot=(G.series||0)+ms/60000,ct=chestFor(tot),nt=ct+1<CHESTS.length?ct+1:-1,m=Math.floor(tot),w=$('#winOv'),en=isEn();
     w.innerHTML=`<h1>${en?'End game?':'Spiel beenden?'}</h1><p class="mute" style="font-weight:800;margin:0">${m} ${en?'min played':(m===1?'Minute':'Minuten')+' gespielt'}</p>${nt>=0?holdOffer(ct,nt,tot):ct>=0?`<p class="hnow">${chestSvg(ct)}<b>${esc(T(CHESTS[ct].n))}</b></p>`:''}
-     <div class="wbtns"><button class="btn" id="qgGo">${en?'KEEP PLAYING':'WEITERSPIELEN'}</button><button class="btn ghost" id="qgEnd">${ct>=0?esc(T(CHESTS[ct].n))+(en?' – take it':' nehmen'):(en?'End game':'Spiel beenden')}</button></div>`;
+     <div class="wbtns"><button class="btn" id="qgGo">${en?'KEEP PLAYING':'WEITERSPIELEN'}</button><button class="btn ghost" id="qgEnd">${ct>=0?esc(T(CHESTS[ct].n))+(en?' – take it':' nehmen'):(en?'End game':'Spiel beenden')}</button><button class="btn ghost" id="qgNew" style="grid-column:1/-1">${en?'Choose another game':'Anderes Spiel wählen'}<small style="display:block;font-size:12px;color:var(--mute);font-weight:700">${en?'your minutes keep counting':'deine Minuten zählen weiter'}</small></button></div>`;
     w.classList.add('offer');w.classList.remove('hide');w.scrollTop=0;
     $('#qgGo').onclick=()=>w.classList.add('hide');
-    $('#qgEnd').onclick=()=>{w.classList.add('hide');if(G)gameEnd(Date.now()-G.started)};return}
+    $('#qgEnd').onclick=()=>{w.classList.add('hide');if(G)gameEnd(Date.now()-G.started)};
+    $('#qgNew').onclick=()=>{w.classList.add('hide');if(G)gameEnd(Date.now()-G.started,1)};return}
   if(q.dataset.sure&&G&&G.sess){delete q.dataset.sure;q.textContent='×';$('#skip').click();return}if(q.dataset.sure){gTok++;G=null;delete q.dataset.sure;q.textContent='×';try{wake&&wake.release()}catch(e){}show('play');renderPlay();if(S.held&&S.held.t+1<CHESTS.length)heldView();else if(grantHeld())setTimeout(openPending,400)}else{q.dataset.sure=1;q.textContent='?';setTimeout(()=>{delete q.dataset.sure;q.textContent='×'},2500)}};
 
 /* ---------- XP per day (weekly leaderboard) ---------- */
@@ -2974,7 +2978,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v139';
+const BUILD='dartsman-v140';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
