@@ -690,7 +690,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .nums5 button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:19px;box-shadow:0 3px 0 var(--line)}
 .nums5 button:active{transform:translateY(3px);box-shadow:none}
 .nums5 button.hl{border-color:var(--b);color:light-dark(#1899d6,#7fd3ff)}
-.ahits{display:none;margin-top:0}.atcm .ahits{display:grid}.atcm .mult,.atcm #numPad,.atcm #bullKey,.atcm [data-k="0"]{display:none}
+.ahits{display:none;margin-top:0}.atcm #aHits,.atcs #aSkip{display:grid}.atcs .mult,.atcs #numPad,.atcs #bullKey,.atcs [data-k="0"]{display:none}.atcs .krow{grid-template-columns:1fr}.atcs #aSkip button{min-height:clamp(110px,22vh,200px);font-size:clamp(17px,4.6vw,32px);padding:4px;min-width:0}.atcm .mult,.atcm #numPad,.atcm #bullKey,.atcm [data-k="0"]{display:none}
 .atcm .krow{grid-template-columns:1fr}.atcm .ahits button{min-height:clamp(120px,24vh,220px)}.ahits button:disabled{opacity:.5}
 .krow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .krow .btn{min-height:50px}
@@ -750,6 +750,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
     <div class="mult"><button class="btn ghost s" data-mu="1">Single</button><button class="btn ghost d" data-mu="2">Double</button><button class="btn ghost t" data-mu="3">Triple</button></div>
     <div class="nums5" id="numPad"></div>
     <div class="hits ahits" id="aHits"><button class="btn red" data-ah="0">0<small>Treffer</small></button><button class="btn" data-ah="1">1<small>Treffer</small></button><button class="btn" data-ah="2">2<small>Treffer</small></button><button class="btn" data-ah="3">3<small>Treffer</small></button></div>
+    <div class="hits ahits askm" id="aSkip"><button class="btn red" data-as="0">Miss<small>daneben</small></button><button class="btn" data-as="1">Single<small>1 weiter</small></button><button class="btn blue" data-as="2">Double<small>2 weiter</small></button><button class="btn purple" data-as="3">Triple<small>3 weiter</small></button></div>
     <div class="krow"><button class="btn ghost" data-k="25" id="bullKey">Bull</button><button class="btn red" data-k="0">Miss</button><button class="btn ghost" id="gUndo">↶ Zurück</button></div>
     <div class="botcover hide" id="botCover"></div>
   </div>
@@ -1889,7 +1890,8 @@ function renderGame(){
     :[...Array(20)].map((_,i)=>`<button data-k="${i+1}">${i+1}</button>`).join('');
   {const bd=G.type==='cricket'&&G.ps.every(q=>q.mk[25]>=3);$('#bullKey').disabled=bd;$('#bullKey').style.opacity=bd?.3:1}
   document.querySelectorAll('.mult button').forEach(b=>b.classList.toggle('on',+b.dataset.mu===mult));
-  {const ah=G.type==='atc'&&!G.askip;$('#keys').classList.toggle('atcm',ah);if(ah)$('#aHits').querySelectorAll('button').forEach(b=>b.disabled=!!(G.over||G.lock||P0().bot||G.visit.length))}
+  {const ah=G.type==='atc'&&!G.askip,as=G.type==='atc'&&G.askip;$('#keys').classList.toggle('atcm',ah);$('#keys').classList.toggle('atcs',as);if(ah)$('#aHits').querySelectorAll('button').forEach(b=>b.disabled=!!(G.over||G.lock||P0().bot||G.visit.length))
+   if(as){const bl=atcT(P0())===25,off=!!(G.over||G.lock||P0().bot||G.visit.length>=3);$('#aSkip').querySelectorAll('button').forEach(b=>{const k=+b.dataset.as;b.disabled=off||(bl&&k===3);b.querySelector('small').textContent=k===0?'daneben':bl?(k===1?'25':'Bull'):k+' weiter'})}}
   $('#bullKey').textContent=mult>=2?'Bull 50':'Bull 25';
   const botTurn=!!p.bot&&!G.over;
   $('#botCover').classList.toggle('hide',!botTurn);
@@ -2058,6 +2060,8 @@ $('#keys').addEventListener('click',e=>{
   if(t.dataset.ah!==undefined){if(G.over||G.lock||P0().bot||G.visit.length)return;const k=+t.dataset.ah,pp=P0();
     snaps.push(JSON.stringify(G));if(snaps.length>200)snaps.shift();beep(k?NT.E5:NT.C5,.06,0,.5);
     for(let i=0;i<3;i++){if(!G||G.over||P0()!==pp||G.lock)break;applyDart(i<k?{n:atcT(pp),m:1}:{n:0,m:1})}return}
+  if(t.dataset.as!==undefined){if(G.over||G.lock||P0().bot||G.visit.length>=3)return;const k=+t.dataset.as,tg=atcT(P0());if(tg===25&&k===3)return;
+    snaps.push(JSON.stringify(G));if(snaps.length>200)snaps.shift();beep(k?NT.E5:NT.C5,.06,0,.5);applyDart(k?{n:tg,m:tg===25?Math.min(2,k):k}:{n:0,m:1});return}
   if(t.dataset.k===undefined||G.over||G.lock||P0().bot||G.visit.length>=3)return;
   const n=+t.dataset.k;
   snaps.push(JSON.stringify(G));if(snaps.length>200)snaps.shift();
@@ -2933,7 +2937,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v135';
+const BUILD='dartsman-v136';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
