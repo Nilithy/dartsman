@@ -1377,7 +1377,7 @@ function ensureQuests(){const d=dayStr(),w=weekKey();S.q=S.q||{};let ch=false;
 function qEvent(ev,n,day){if(!(n>0))return;ensureQuests();let any=false;
   for(const q of [...S.q.dq,...S.q.wq]){const d=QID[q.id];if(d[2]!==ev||q.p>=d[3])continue;
     if(ev==='day'){q.ds=q.ds||[];if(q.ds.includes(day))continue;q.ds.push(day);q.p=q.ds.length}else q.p=Math.min(d[3],Math.round((q.p+n)*10)/10);
-    any=true;if(q.p>=d[3]){bQ.push({lab:'Quest geschafft!',icon:`<span class="bdg big" style="display:grid;place-items:center;font-size:30px">${d[5]}</span>`,t:T(d[1]),s:(isEn()?'Collect ':'Hol dir ')+d[4]+(isEn()?' gems on the home screen':' Gems auf dem Startbildschirm ab')});setTimeout(bNext,400)}}
+    any=true;if(q.p>=d[3]){bQ.push({lab:'Quest geschafft!',icon:`<span class="bdg big" style="display:grid;place-items:center;font-size:30px">${d[5]}</span>`,t:T(d[1]),s:(isEn()?'Collect ':'Hol dir ')+d[4]+(isEn()?' gems in the Quests tab':' Gems im Quests-Tab ab')});setTimeout(bNext,400)}}
   if(any){save();try{renderQuests()}catch(e){}}}
 /* eigene Quest-Symbole je Ereignis: [Hintergrundfarbe, SVG] */
 const QIC={
@@ -1998,7 +1998,9 @@ function sessWin(p){
   w.classList.remove('offer','hide');
   $('#wNext').onclick=()=>{w.classList.add('hide');$('#skip').click()};
 }
-function visitBadges(v,p){p=p||{pid:'me'};if(p.pid==='me'&&G&&!G.sess){if(v>=100)qEvent('ton',1);if(v>=140)qEvent('ton40',1)}if(v>=100)aw(p,'ton');if(v>=140)aw(p,'ton40');if(v===180){aw(p,'max180');if(p.pid!=='me')return;const k=dayStr();S.n180=S.n180&&S.n180.d===k?{d:k,n:S.n180.n+1}:{d:k,n:1};feedPost('v180',k,S.n180.n)}}
+function visitBadges(v,p){p=p||{pid:'me'};if(p.pid==='me'&&G&&!G.sess){if(v>=100)qEvent('ton',1);if(v>=140)qEvent('ton40',1)}
+  /* Quest-Fortschritt für Freunde mit Account mitzählen (geht mit dem Geschenk raus) */
+  else if(p.pid!=='me'&&G&&!G.sess&&accOf(p)){if(v>=100)p.qt=(p.qt||0)+1;if(v>=140)p.qf=(p.qf||0)+1}if(v>=100)aw(p,'ton');if(v>=140)aw(p,'ton40');if(v===180){aw(p,'max180');if(p.pid!=='me')return;const k=dayStr();S.n180=S.n180&&S.n180.d===k?{d:k,n:S.n180.n+1}:{d:k,n:1};feedPost('v180',k,S.n180.n)}}
 function win(p){
   jumpI=G.ps.indexOf(p);G.over=true;G.winner=p;p.last={d:G.visit.slice(),bust:false};renderGame();
   if(G.sess){if(p.pid==='me'){const vs=G.visit.reduce((a,d)=>a+dval(d),0);if(G.type!=='cricket'&&G.type!=='atc')visitBadges(vs);if(G.type==='x01'&&vs>=100)award('co100');award('win1');const bl=Math.max(0,...G.ps.filter(q=>q.bot).map(q=>q.bot));if(bl>=1)award('bot1');if(bl>=5)award('bot5');if(bl>=10)award('bot10');feedWin(vs,bl)}sessWin(p);return}
@@ -2020,7 +2022,7 @@ function win(p){
   /* Serie: Minuten aus vorherigen Runden zählen mit, solange man weiterspielt */
   const total=(G.series||0)+exact,gct=chestFor(total),nt=gct+1<CHESTS.length?gct+1:-1,offer=nt>=0,rk=gameRanks(p),nP=G.ps.length;
   const meQ=G.ps.find(q=>q.pid==='me'),co=[];
-  G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc){const a=gct>=0?placeGems(gct,rk.get(q),nP):0;co.push({to:pl.acc,a});const bm=q.bd&&q.bd.length?' [B'+bMask(q.bd)+']':'',tt=title().slice(0,bm?22:28)+bm;(S.giftQ=S.giftQ||[]).push({to:pl.acc,xp,st:ms>=90000,day:today,g:offer?tt+' [T-1]':gct>=0?tt+` [T${gct}:${a}]`:tt})}});
+  G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc){const a=gct>=0?placeGems(gct,rk.get(q),nP):0;co.push({to:pl.acc,a});const bm=q.bd&&q.bd.length?' [B'+bMask(q.bd)+']':'',qm=' [Q'+(q===p?1:0)+Math.min(9,q.qt||0)+Math.min(9,q.qf||0)+']',tt=title().slice(0,bm?12:20)+qm+bm;(S.giftQ=S.giftQ||[]).push({to:pl.acc,xp,st:ms>=90000,day:today,g:offer?tt+' [T-1]':gct>=0?tt+` [T${gct}:${a}]`:tt})}});
   if(S.giftQ&&S.giftQ.length)setTimeout(flushGifts,300);
   S.held=null;
   if(offer)S.held={t:gct,a:gct>=0&&meQ?placeGems(gct,rk.get(meQ),nP):0,co:gct>=0?co:[],ttl:title(),min:total};
@@ -2467,7 +2469,8 @@ async function claimGifts(){
   if(!cloudOn()||!S.acc||claiming)return;let r;claiming=true;try{r=await rpc('dm_claim',{p_token:S.acc.token})}catch(e){return}finally{claiming=false}
   if(!Array.isArray(r)||!r.length)return;
   let ch=false;const oldSt=liveStreak();
-  r.forEach(g=>{if(g.xp>0)addXp(g.xp,g.day);const mk=/\s*\[T(-?\d)(?::(\d{1,3}))?\]$/.exec(g.game||'');const gc=mk?+mk[1]:chestFor(g.xp||0);if(mk)g.game=g.game.replace(mk[0],'');const bk=/\s*\[B([0-9a-z]{1,8})\]$/.exec(g.game||'');if(bk){g.game=g.game.replace(bk[0],'');const ids=bUnmask(bk[1]);if(ids.includes('win1')){S.wins=(S.wins||0)+1;if(S.wins>=10)ids.push('win10')}ids.forEach(award)}if(gc>=0&&gc<CHESTS.length)S.chests.push(mk&&mk[2]?{t:gc,a:+mk[2]}:gc);if(g.streak&&g.day&&!S.days.includes(g.day)){S.days.push(g.day);ch=true}
+  r.forEach(g=>{if(g.xp>0)addXp(g.xp,g.day);const mk=/\s*\[T(-?\d)(?::(\d{1,3}))?\]$/.exec(g.game||'');const gc=mk?+mk[1]:chestFor(g.xp||0);if(mk)g.game=g.game.replace(mk[0],'');const bk=/\s*\[B([0-9a-z]{1,8})\]$/.exec(g.game||'');if(bk){g.game=g.game.replace(bk[0],'');const ids=bUnmask(bk[1]);if(ids.includes('win1')){S.wins=(S.wins||0)+1;if(S.wins>=10)ids.push('win10')}ids.forEach(award)}
+    const qk=/\s*\[Q(\d)(\d)(\d)\]$/.exec(g.game||'');if(qk){g.game=g.game.replace(qk[0],'');qEvent('game',1);qEvent('day',1,g.day||dayStr());if(+qk[1])qEvent('win',1);if(+qk[2])qEvent('ton',+qk[2]);if(+qk[3])qEvent('ton40',+qk[3])}if(gc>=0&&gc<CHESTS.length)S.chests.push(mk&&mk[2]?{t:gc,a:+mk[2]}:gc);if(g.streak&&g.day&&!S.days.includes(g.day)){S.days.push(g.day);ch=true}
     bQ.push({gift:1,t:`${g.from} hat mit dir gespielt`,s:[g.game,g.xp?'+'+g.xp+' XP':'',g.streak?'zählt für deinen Streak':''].filter(Boolean).join(' · ')})});
   if(ch){recompute();S.back=false}
   /* Mitspieler-Gerät: erst Streak-Flamme (falls verlängert), dann Truhe */
@@ -2937,7 +2940,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v136';
+const BUILD='dartsman-v137';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
