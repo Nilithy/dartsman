@@ -1358,12 +1358,14 @@ function bdTarget(){
   const n=ORDER[Math.floor(Math.random()*20)],a=seg(n)+(Math.random()*12-6),outer=Math.random()<.5,r=outer?(112+Math.random()*44)*K:(24+Math.random()*68)*K;
   return {l:String(n),meh:1,p:pt(r,a).map(Number)};
 }
+/* beim Dartsman-Training zählen alle 12 Sekunden 3 Darts (für die Darts-Quests) */
+const bdDarts=ms=>Math.floor(ms/12000)*3;
 function bdElapsed(){return B?B.acc+(B.run?Date.now()-B.run:0):0}
 function bdRender(){
   if(!B)return;const ms=bdElapsed(),min=ms/60000,today=dayStr();
   const before=(S.dayMin&&S.dayMin.d===today?S.dayMin.m:0),done=S.days.includes(today)||before+min>=MINSTREAK;
   $('#bdTime').textContent=fmt(Math.floor(ms/1000)*1000);$('#bdTime').classList.toggle('paused',!B.run);
-  $('#bdXp').textContent='+'+Math.floor(min)+' XP';
+  $('#bdXp').textContent='+'+Math.floor(min)+' XP · '+bdDarts(ms)+' Darts';
   const st=$('#bdSt');st.classList.toggle('ok',done);st.textContent=done?'Zählt für deinen Streak ✓':'Noch '+fmt((MINSTREAK-before-min)*60000)+' bis zum Streak';
 
   $('#bdPause').textContent=B.run?'Pause':'Weiter';
@@ -1409,7 +1411,8 @@ function bdStop(save){
   if(!B)return;const ms=bdElapsed(),b=B;clearInterval(b.timer);B=null;
   BD.hero.querySelectorAll('.hdartf').forEach(x=>x.remove());settle(BD.fig,'idle');
   if(!save||ms<30000){try{wake&&wake.release()}catch(e){}show('home');renderHome();return}
-  const xp=Math.floor(ms/60000),day=dayStr();(b.fr||[]).forEach(id=>{(S.giftQ=S.giftQ||[]).push({to:id,xp,st:ms>=MINSTREAK*60000,day,g:'Training mit Dartsman [M'+Math.min(999,xp)+']'})});if(S.giftQ&&S.giftQ.length)setTimeout(flushGifts,300);
+  const xp=Math.floor(ms/60000),day=dayStr();(b.fr||[]).forEach(id=>{(S.giftQ=S.giftQ||[]).push({to:id,xp,st:ms>=MINSTREAK*60000,day,g:'Training mit Dartsman [M'+Math.min(999,xp)+':'+Math.min(999,bdDarts(ms))+']'})});if(S.giftQ&&S.giftQ.length)setTimeout(flushGifts,300);
+  qEvent('darts',bdDarts(ms));
   R={blocks:[{t:'buddy',m:ms/60000,darts:0,hits:0,dg:b.good,dd:b.darts}]};finish();
 }
 $('#buddyBtn').onclick=bdStart;
@@ -2611,7 +2614,7 @@ async function claimGifts(){
   let ch=false;const oldSt=liveStreak();
   r.forEach(g=>{if(g.xp>0)addXp(g.xp,g.day);const mk=/\s*\[T(-?\d)(?::(\d{1,3}))?\]$/.exec(g.game||'');const gc=mk?+mk[1]:chestFor(g.xp||0);if(mk)g.game=g.game.replace(mk[0],'');const bk=/\s*\[B([0-9a-z]{1,8})\]$/.exec(g.game||'');if(bk){g.game=g.game.replace(bk[0],'');const ids=bUnmask(bk[1]);if(ids.includes('win1')){S.wins=(S.wins||0)+1;if(S.wins>=10)ids.push('win10')}ids.forEach(award)}
     const qk=/\s*\[Q(\d)(\d)(\d)(?::(\d{1,3}))?\]$/.exec(g.game||'');if(qk){g.game=g.game.replace(qk[0],'');qEvent('game',1);qEvent('day',1,g.day||dayStr());if(+qk[1])qEvent('win',1);if(+qk[2])qEvent('ton',+qk[2]);if(+qk[3])qEvent('ton40',+qk[3]);if(qk[4])qEvent('darts',+qk[4])}
-    const mq=/\s*\[M(\d{1,3})\]$/.exec(g.game||'');if(mq){g.game=g.game.replace(mq[0],'');g.tr=1;qEvent('min',+mq[1]);qEvent('day',1,g.day||dayStr())}if(gc>=0&&gc<CHESTS.length)S.chests.push(mk&&mk[2]?{t:gc,a:+mk[2]}:gc);if(g.streak&&g.day&&!S.days.includes(g.day)){S.days.push(g.day);ch=true}
+    const mq=/\s*\[M(\d{1,3})(?::(\d{1,3}))?\]$/.exec(g.game||'');if(mq){g.game=g.game.replace(mq[0],'');g.tr=1;qEvent('min',+mq[1]);if(mq[2])qEvent('darts',+mq[2]);qEvent('day',1,g.day||dayStr())}if(gc>=0&&gc<CHESTS.length)S.chests.push(mk&&mk[2]?{t:gc,a:+mk[2]}:gc);if(g.streak&&g.day&&!S.days.includes(g.day)){S.days.push(g.day);ch=true}
     bQ.push({gift:1,t:g.tr?`${g.from} hat mit dir trainiert`:`${g.from} hat mit dir gespielt`,s:[g.game,g.xp?'+'+g.xp+' XP':'',g.streak?'zählt für deinen Streak':''].filter(Boolean).join(' · ')})});
   if(ch){recompute();S.back=false}
   /* Mitspieler-Gerät: erst Streak-Flamme (falls verlängert), dann Truhe */
@@ -3081,7 +3084,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v142';
+const BUILD='dartsman-v143';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
