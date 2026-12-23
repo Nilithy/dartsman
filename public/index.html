@@ -380,7 +380,8 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .blab .ico{display:inline-grid;width:auto;height:auto;padding:4px 10px;font-size:14px;border-radius:10px;vertical-align:middle;margin-right:8px}
 .timer{flex:none;font-size:clamp(42px,12.5vw,96px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 .timer.warn{color:var(--r)}
-.target{position:relative;flex:1;cursor:pointer;user-select:none;display:grid;place-items:center;text-align:center;margin:8px 0}
+/* Mittig nur über auto-Abstände: kein gestrecktes Grid, das auf dem iPad verrutschen und die Statistik überdecken kann */
+.target{flex:none;cursor:pointer;user-select:none;text-align:center;margin:auto 0;padding:8px 0}
 .target small{display:block;font-size:18px;font-weight:900;color:var(--mute);letter-spacing:.04em}
 .tval{font-size:clamp(110px,38vw,240px);font-weight:900;line-height:.95;color:var(--ink)}
 .tval.dbl{color:var(--r)}.tval.sgl{color:var(--g)}.tval.atc{color:var(--b)}.tval.fix{color:#ff9600}.tval.bull{color:#e5383b}
@@ -992,7 +993,7 @@ body:has(#done:not(.hide)) #doneBtn{bottom:calc(58px + env(safe-area-inset-botto
 #game{gap:4px;padding-top:2px;padding-bottom:4px}#game .bigsc{font-size:46px}#game .pc .sc{font-size:22px}#game .pc{padding:3px 8px}#game .keys{gap:4px}#game .nums5{gap:4px}
 #game.crm .ctab{border-spacing:4px 2px}#game.crm .ctab td{height:21px;font-size:14px}#game.crm .mk{font-size:14px;line-height:1}#game.crm .slot{height:24px}#game.crm .nums5.cr{gap:4px}#game.crm .nums5.cr button{min-height:38px;height:38px}
 #game .vsum{display:none}#game .co{min-height:20px;font-size:15px}#game .slot{height:30px}#game .mult button,#game .krow .btn{min-height:38px;height:38px}#game .nums5 button{min-height:37px}
-#sess .hits{margin-top:8px}#sess .target{margin:2px 0}
+#sess .hits{margin-top:8px}#sess .target{padding:2px 0}
 }
 /* Handy quer: links Punktestand, rechts Tasten */
 @media (max-height:500px) and (min-width:560px){
@@ -3084,7 +3085,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v143';
+const BUILD='dartsman-v144';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
