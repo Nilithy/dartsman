@@ -938,7 +938,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .pnin{width:150px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:800}
 .pnov{display:grid;gap:10px;padding:12px;border-radius:16px;background:light-dark(#f5f1ff,#211b36)}.pngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.pngrid b{display:block;font-size:20px}.pngrid small{color:var(--mute);font-weight:800}
 .pnrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pnrow>span{font-weight:900}.pnstep{display:flex;gap:4px;align-items:center}.pnstep button{min-width:38px;padding:0 4px;height:38px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:13px}.pnstep .pnin{width:64px;text-align:center;padding:8px 4px}
-.pnbdg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.pnbdg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;opacity:.35;filter:grayscale(1)}.pnbdg button.on{opacity:1;filter:none;border-color:#8b5cf6}.pnbdg small{font-size:10px;font-weight:800;line-height:1.1}.pnbdg .bdg{width:36px;height:36px}
+.pnitc{font-size:12px;font-weight:800;color:var(--mute,#8a9aa5);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}.pnit{display:flex;flex-wrap:wrap;gap:6px}.pnit button{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:800;font-size:13px;opacity:.4}.pnit button.on{opacity:1;border-color:#8b5cf6}.pnit small{font-size:10px;font-weight:700}.pnbdg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.pnbdg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;opacity:.35;filter:grayscale(1)}.pnbdg button.on{opacity:1;filter:none;border-color:#8b5cf6}.pnbdg small{font-size:10px;font-weight:800;line-height:1.1}.pnbdg .bdg{width:36px;height:36px}
 .bpop.out{animation:bpopOut .35s ease-in both}
 .bpop small{display:block;color:#e0a800;font-weight:900;font-size:12px;letter-spacing:.04em}
 .bpop b{display:block;font-size:19px;font-weight:900;line-height:1.15}
@@ -2379,7 +2379,7 @@ function mergeRemote(R){
   O.gems=Math.max(0,(R.gems||0)+((L.gems||0)-(L.gemsBase==null?0:L.gemsBase)));
   if((L.wipe||0)>(R.wipe||0)&&shopVal(R)>=1000){O.gems=L.gems||0;O.owned=Object.assign({},L.owned||{})}
   O.wipe=Math.max(L.wipe||0,R.wipe||0);O.gemsBase=O.gems;
-  if((R.adm||0)>(L.adm||0)){O.days=(R.days||[]).slice();O.frozen=(R.frozen||[]).slice();O.cut=R.cut||null;O.cutAt=R.cutAt||null;O.vac=R.vac||null;O.badges=Object.assign({},R.badges||{});O.xpd=Object.assign({},R.xpd||{});O.bsel=(O.bsel||[]).filter(id=>O.badges[id])}
+  if((R.adm||0)>(L.adm||0)){O.days=(R.days||[]).slice();O.frozen=(R.frozen||[]).slice();O.cut=R.cut||null;O.cutAt=R.cutAt||null;O.vac=R.vac||null;O.badges=Object.assign({},R.badges||{});O.xpd=Object.assign({},R.xpd||{});O.bsel=(O.bsel||[]).filter(id=>O.badges[id]);O.owned=Object.assign({},R.owned||{});O.shields=R.shields||0;O.skin=Object.assign({},R.skin||O.skin)}
   O.adm=Math.max(L.adm||0,R.adm||0);O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
   const dm=[L.dayMin,R.dayMin].filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.m||0)-(b.m||0));O.dayMin=dm.pop()||null;
   for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];O.chests=L.chests||[];
@@ -2835,11 +2835,13 @@ function renderAdm(){
    <div class="pngrid"><div><b>${adT.xp}</b><small>XP</small></div><div><b>${d.gems||0}</b><small>Gems</small></div><div><b>${adCurStreak(d)}</b><small>Streak</small></div><div><b>${(d.days||[]).length}</b><small>Trainingstage</small></div><div><b>${(d.sessions||[]).length}</b><small>Sessions</small></div><div><b>${(d.games||[]).length}</b><small>Spiele</small></div></div></div>
    ${st('XP','xp',[-100,-10,10,100])}${st('Gems','gems',[-100,-10,10,100])}${st('Streak','streak',[-1,1])}
    <div><b>Badges</b> <small class="mute">(antippen zum Geben/Wegnehmen)</small><div class="pnbdg">${BADGES.map(x=>`<button data-pnb="${x.id}" class="${adE.badges.has(x.id)?'on':''}" title="${esc(x.n)}">${bIcon(x.id)}<small>${esc(x.n)}</small></button>`).join('')}</div></div>
+   <div><b>Items</b> <small class="mute">(antippen zum Geben/Wegnehmen)</small>${Object.entries({col:'Farbe',pat:'Mütze',pfp:'Profilbild',dart:'Pfeil'}).map(([c,cn])=>`<div class="pnitc">${cn}</div><div class="pnit">${SHOP[c].filter(x=>x[2]).map(x=>`<button data-pni="${c}:${x[0]}" class="${adE.owned.has(c+':'+x[0])?'on':''}">${esc(x[1])}<small>${x[2]} 💎</small></button>`).join('')}</div>`).join('')}</div>
+   ${st('Schutzschilde','shields',[-1,1])}
    <button class="btn" id="admSave" style="min-height:48px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">ÄNDERUNGEN SPEICHERN</button>
    ${adMsg?`<p class="note" style="margin:0">${esc(adMsg)}</p>`:''}`;
 }
 async function admLoad(){const n=$('#admName').value.trim();if(!n)return;adMsg='Lade…';adT=null;renderAdm();
-  try{const r=await rpc('dm_admin_get',{p_token:S.acc.token,p_name:n});adT=r;const d=r.data||{};adE={xp:r.xp,gems:d.gems||0,streak:adCurStreak(d),badges:new Set(Object.keys(d.badges||{}).filter(k=>BID[k]))};adMsg=''}
+  try{const r=await rpc('dm_admin_get',{p_token:S.acc.token,p_name:n});adT=r;const d=r.data||{};adE={xp:r.xp,gems:d.gems||0,streak:adCurStreak(d),shields:d.shields||0,badges:new Set(Object.keys(d.badges||{}).filter(k=>BID[k])),owned:new Set(Object.keys(d.owned||{}))};adMsg=''}
   catch(e){adMsg=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die neue SQL-Datei (admin-panel.sql) in Supabase ausführen.':e.message}
   renderAdm()}
 $('#admin').addEventListener('keydown',e=>{if(e.target.id==='admName'&&e.key==='Enter')admLoad()});
@@ -2847,12 +2849,13 @@ $('#admin').addEventListener('input',e=>{const k=e.target.dataset.pnin;if(k&&adE
 $('#admin').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='admLoad'){admLoad();return}
   if(t.dataset.pn&&adE){const k=t.dataset.pn;adE[k]=Math.max(0,(adE[k]||0)+(+t.dataset.v));renderAdm();return}
+  if(t.dataset.pni&&adE){const k=t.dataset.pni;adE.owned.has(k)?adE.owned.delete(k):adE.owned.add(k);t.classList.toggle('on');return}
   if(t.dataset.pnb&&adE){const id=t.dataset.pnb;adE.badges.has(id)?adE.badges.delete(id):adE.badges.add(id);t.classList.toggle('on');return}
   if(t.id==='admSave'&&adT){
     const d=structuredClone(adT.data||{}),old=d.badges||{};
     d.xp=adE.xp;d.gems=adE.gems;d.xpd=Object.assign({},d.xpd||{});{const old=(adT.data&&adT.data.xp!=null)?adT.data.xp:adT.xp,dx=adE.xp-old,td=dayStr();if(dx>0)d.xpd[td]=(d.xpd[td]||0)+dx;let sum=Object.values(d.xpd).reduce((a,v)=>a+(v||0),0);for(const k of Object.keys(d.xpd).sort().reverse()){if(sum<=d.xp)break;const cut=Math.min(d.xpd[k],sum-d.xp);d.xpd[k]-=cut;sum-=cut;if(!d.xpd[k])delete d.xpd[k]}}
     const wk=(()=>{const keep=S;try{S={xpd:d.xpd};return weekXp()}finally{S=keep}})();d.badges={};adE.badges.forEach(id=>d.badges[id]=old[id]||Date.now());
-    d.bsel=(d.bsel||[]).filter(id=>d.badges[id]);
+    d.bsel=(d.bsel||[]).filter(id=>d.badges[id]);d.owned={};adE.owned.forEach(k=>d.owned[k]=1);d.shields=adE.shields;d.skin=Object.assign({col:'def',pat:'def',dart:'def'},d.skin||{});for(const c in SHOP){const id=d.skin[c]||'def',it=SHOP[c].find(x=>x[0]===id);if(id!=='def'&&(!it||(it[2]&&!d.owned[c+':'+id])))d.skin[c]='def'}
     if(adE.streak!==adCurStreak(adT.data||{}))adStreakDays(d,adE.streak);
     d.adm=Date.now();
     t.disabled=true;
@@ -3244,7 +3247,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v151';
+const BUILD='dartsman-v152';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
