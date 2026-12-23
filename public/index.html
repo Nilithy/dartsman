@@ -35,6 +35,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .hide{display:none!important}
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fnum .o{opacity:0}.fnum .n{transform:none!important}}
+.trov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s}
+.trov.on{opacity:1}.trbox{background:#1b2a33;border:2px solid #e5484d;border-radius:20px;padding:26px 22px 20px;max-width:340px;width:100%;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.trov.on .trbox{transform:scale(1)}.tric{font-size:46px;animation:trsh .5s 2}.trbox p{font-size:18px;font-weight:800;margin:10px 0 18px;line-height:1.35}
+.trok{width:100%;min-height:50px;background:#e5484d;box-shadow:0 4px 0 #a8282c}.trbar{height:10px;border-radius:6px;background:#2c3e48;overflow:hidden}.trbar i{display:block;height:100%;width:0;background:#e5484d;animation:trfill 2s linear forwards}
+@keyframes trsh{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes trfill{to{width:100%}}
 </style>
 </head>
 <body>
@@ -322,6 +327,12 @@ details summary::before{content:"⚙ ";color:var(--mute)}
     <div id="admAcc"></div>
   </section>
   <section class="sec card devcard" id="mailBox"></section>
+  <section class="sec card devcard" id="trollAdm"><b style="font-size:18px">🚨 Cheat-Warnung</b>
+    <small class="mute">Beim nächsten Öffnen kommt 3× die Warnung, danach wird alles zurückgesetzt. An dich selbst (Nilithy) kommen nur die Popups, es wird nichts gelöscht. Wer Benachrichtigungen an hat, bekommt zusätzlich einen Push.</small>
+    <input id="trName" class="pnin" style="width:100%;box-sizing:border-box" maxlength="16" placeholder="Name des Accounts" autocomplete="off">
+    <button class="btn" id="trSend" style="min-height:46px;background:#e5484d;box-shadow:0 4px 0 #a8282c">WARNUNG SENDEN</button>
+    <p class="note" id="trMsg" style="margin:0"></p>
+  </section>
   <section class="sec card devcard" id="pushAdm"><b style="font-size:18px">📲 Push testen</b>
     <small class="mute">Schickt sofort eine Benachrichtigung mit deinem Text. Die Person muss Erinnerungen in den Einstellungen aktiviert haben.</small>
     <input id="paName" class="pnin" style="width:100%;box-sizing:border-box" maxlength="16" placeholder="Name (leer = an dich selbst)" autocomplete="off">
@@ -380,8 +391,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .blab .ico{display:inline-grid;width:auto;height:auto;padding:4px 10px;font-size:14px;border-radius:10px;vertical-align:middle;margin-right:8px}
 .timer{flex:none;font-size:clamp(42px,12.5vw,96px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 .timer.warn{color:var(--r)}
-/* Mittig nur über auto-Abstände: kein gestrecktes Grid, das auf dem iPad verrutschen und die Statistik überdecken kann */
-.target{flex:none;cursor:pointer;user-select:none;text-align:center;margin:auto 0;padding:8px 0}
+.target{position:relative;flex:1;cursor:pointer;user-select:none;display:grid;place-items:center;text-align:center;margin:8px 0}
 .target small{display:block;font-size:18px;font-weight:900;color:var(--mute);letter-spacing:.04em}
 .tval{font-size:clamp(110px,38vw,240px);font-weight:900;line-height:.95;color:var(--ink)}
 .tval.dbl{color:var(--r)}.tval.sgl{color:var(--g)}.tval.atc{color:var(--b)}.tval.fix{color:#ff9600}.tval.bull{color:#e5383b}
@@ -1018,7 +1028,7 @@ body:has(#done:not(.hide)) #doneBtn{bottom:calc(58px + env(safe-area-inset-botto
 #game{gap:4px;padding-top:2px;padding-bottom:4px}#game .bigsc{font-size:46px}#game .pc .sc{font-size:22px}#game .pc{padding:3px 8px}#game .keys{gap:4px}#game .nums5{gap:4px}
 #game.crm .ctab{border-spacing:4px 2px}#game.crm .ctab td{height:21px;font-size:14px}#game.crm .mk{font-size:14px;line-height:1}#game.crm .slot{height:24px}#game.crm .nums5.cr{gap:4px}#game.crm .nums5.cr button{min-height:38px;height:38px}
 #game .vsum{display:none}#game .co{min-height:20px;font-size:15px}#game .slot{height:30px}#game .mult button,#game .krow .btn{min-height:38px;height:38px}#game .nums5 button{min-height:37px}
-#sess .hits{margin-top:8px}#sess .target{padding:2px 0}
+#sess .hits{margin-top:8px}#sess .target{margin:2px 0}
 }
 /* Handy quer: links Punktestand, rechts Tasten */
 @media (max-height:500px) and (min-width:560px){
@@ -2343,7 +2353,13 @@ function cloudSoon(){if(!cloudOn()||!S.acc)return;clearTimeout(cloudT);cloudT=se
 const LOCAL_KEYS=['bdFr','acc','giftQ','music','mt','xpBase','xpAcc','bOpen','gemsBase','chests','fp','n180','push','pushAsk','held'];
 function mergeRemote(R){
   if(!R||typeof R!=='object')return;
-  const L=S,newer=(R.mt||0)>(L.mt||0),B=newer?R:L,O=Object.assign(structuredClone(DEF),structuredClone(B));
+  const L=S;
+  if((L.wiped||0)!==(R.wiped||0)){const W=(L.wiped||0)>(R.wiped||0)?L:R,O=Object.assign(structuredClone(DEF),structuredClone(W));
+    for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];if(W!==L){O.chests=[];O.held=null}
+    O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);
+    O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp||0;O.gemsBase=O.gems||0;O.set=Object.assign({},DEF.set,W.set||{},{lang:(L.set||{}).lang||'de'});
+    S=O;fixSkin();applySkin();recompute();saveRaw();setTimeout(checkTroll,600);return}
+  const newer=(R.mt||0)>(L.mt||0),B=newer?R:L,O=Object.assign(structuredClone(DEF),structuredClone(B));
   O.set=Object.assign({},DEF.set,B.set||{},{lang:(L.set||{}).lang||'de'});
   O.skin=Object.assign({},(newer?L:R).skin||{},B.skin||{});
   O.days=[...new Set([...(L.days||[]),...(R.days||[])])].sort();
@@ -2359,11 +2375,11 @@ function mergeRemote(R){
   if((L.wipe||0)>(R.wipe||0)&&shopVal(R)>=1000){O.gems=L.gems||0;O.owned=Object.assign({},L.owned||{})}
   O.wipe=Math.max(L.wipe||0,R.wipe||0);O.gemsBase=O.gems;
   if((R.adm||0)>(L.adm||0)){O.days=(R.days||[]).slice();O.frozen=(R.frozen||[]).slice();O.cut=R.cut||null;O.cutAt=R.cutAt||null;O.vac=R.vac||null;O.badges=Object.assign({},R.badges||{});O.xpd=Object.assign({},R.xpd||{});O.bsel=(O.bsel||[]).filter(id=>O.badges[id])}
-  O.adm=Math.max(L.adm||0,R.adm||0);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
+  O.adm=Math.max(L.adm||0,R.adm||0);O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
   const dm=[L.dayMin,R.dayMin].filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.m||0)-(b.m||0));O.dayMin=dm.pop()||null;
   for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];O.chests=L.chests||[];
   O.acc=L.acc;O.giftQ=L.giftQ;O.music=L.music;O.bOpen=L.bOpen;O.xpAcc=L.xpAcc;O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp;
-  S=O;fixSkin();applySkin();recompute();saveRaw();
+  S=O;fixSkin();applySkin();recompute();saveRaw();setTimeout(checkTroll,600);
 }
 function cloudData(){const o={};for(const k in S)if(!LOCAL_KEYS.includes(k))o[k]=S[k];o.mt=S.mt||0;return o}
 let syncing=null;
@@ -2374,7 +2390,8 @@ async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncin
     if(before!==JSON.stringify([S.xp,S.days,S.sessions.length,(S.games||[]).length,S.plan])){if(!$('#home').classList.contains('hide')||!$('#settings').classList.contains('hide'))renderHome();else if(!$('#play').classList.contains('hide'))renderPlay()}
   }catch(e){}
   finally{syncing=null}})();return syncing}
-async function cloudSyncOld(){if(!cloudOn()||!S.acc)return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:[skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{})),...S.bsel].join(',')})}catch(e){}}
+const trollPend=()=>S.troll&&S.troll.t>(S.trollDone||0);
+async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:[skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{})),...S.bsel].join(',')})}catch(e){}}
 async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends()}
 let fGlow=false;
 
@@ -2502,6 +2519,32 @@ $('#inBody').addEventListener('click',async e=>{
   if(t.dataset.rqok||t.dataset.rqno){const ok=!!t.dataset.rqok,id=t.dataset.rqok||t.dataset.rqno;t.disabled=true;try{await rpc('dm_request_answer',{p_token:S.acc.token,p_id:id,p_ok:ok});if(fReq)fReq.in=fReq.in.filter(x=>x.id!==id);if(ok){beep(NT.C6,.2,0,.5);fBoard=null;try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(er){}}reqDot();renderInbox()}catch(er){t.disabled=false}return}
 });
 /* ---------- PUSH-BENACHRICHTIGUNGEN ---------- */
+let trollOn=false;
+function trollBox(txt,btn){return new Promise(res=>{const o=document.createElement('div');o.className='trov';
+  o.innerHTML=`<div class="trbox"><div class="tric">${btn?'🚨':'⚠️'}</div><p>${txt}</p>${btn?'<button class="btn trok">OK</button>':'<div class="trbar"><i></i></div>'}</div>`;
+  document.body.appendChild(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));
+  const close=()=>{o.classList.remove('on');setTimeout(()=>{o.remove();res()},250)};
+  if(btn)o.querySelector('.trok').onclick=close;else setTimeout(close,2000)})}
+async function checkTroll(){if(trollOn||!trollPend())return;trollOn=true;const tr=S.troll,twait=ms=>new Promise(r=>setTimeout(r,ms));
+  try{for(let i=0;i<3;i++){if(i)await twait(1000);await trollBox('Bro du bist nt sneaky. Mach den shit vernünftig und cheate nicht.',true)}
+    await twait(300);await trollBox('Deine Data wird resetet...',false);
+    if(tr.w){const keep={acc:S.acc,set:S.set,tut:1,push:S.push,pushAsk:S.pushAsk,music:S.music,feedSeen:S.feedSeen};
+      S=Object.assign(structuredClone(DEF),keep,{gems:0,badges:{},owned:{},skin:{},bsel:[],games:[],xpd:{},frozen:[],chests:[],held:null,wins:0,r123:0,n180:0,dayMin:null,
+        troll:tr,trollDone:tr.t,wiped:Date.now(),mt:Date.now(),xpBase:0,gemsBase:0});
+      fixSkin();applySkin();recompute();save();setGems();$('#tXp').textContent=S.xp;$('#tStreak').textContent=liveStreak();renderHome();
+      try{await rpc('dm_save',{p_token:S.acc.token,p_data:cloudData()})}catch(e){}cloudSyncOld()}
+    else{S.trollDone=tr.t;save()}
+  }finally{trollOn=false}}
+$('#trSend').onclick=async()=>{const m=$('#trMsg'),b=$('#trSend'),n=$('#trName').value.trim();if(!S.acc||!n)return;m.textContent='';b.disabled=true;b.style.opacity=.6;
+  try{const r=await rpc('dm_admin_get',{p_token:S.acc.token,p_name:n});const me=r.name.toLowerCase()===S.acc.name.toLowerCase(),d=structuredClone(r.data||{});
+    d.troll={t:Date.now(),w:!me};
+    const bad=me?(r.badges||''):(skinCode({})+'g0b0');
+    await rpc('dm_admin_save',{p_token:S.acc.token,p_name:r.name,p_data:d,p_xp:me?r.xp:0,p_streak:me?r.streak:0,p_badges:bad,p_week_xp:me?null:0,p_week:me?null:weekKey()});
+    let pushed=0;try{const pr=await rpc('dm_admin_push',{p_token:S.acc.token,p_name:r.name,p_title:'🎯 Dartsman',p_body:'Hey '+r.name+', schau mal kurz in die App. Da wartet was auf dich 👀'});pushed=pr&&pr.devices||0}catch(e){}
+    m.textContent='✓ Gesendet an '+r.name+(me?' (nur Popups, nichts wird gelöscht)':'')+'. '+(pushed?'Push ging an '+pushed+' Gerät'+(pushed>1?'e':'')+'.':'Kein Push, Benachrichtigungen sind bei '+(me?'dir':r.name)+' aus.');
+    if(me)await cloudSync()}
+  catch(e){m.textContent=e.message}
+  b.disabled=false;b.style.opacity=1}
 $('#paSend').onclick=async()=>{const m=$('#paMsg'),b=$('#paSend');if(!S.acc)return;m.textContent='';b.disabled=true;b.style.opacity=.6;
   try{const r=await rpc('dm_admin_push',{p_token:S.acc.token,p_name:$('#paName').value.trim(),p_title:$('#paTitle').value.trim(),p_body:$('#paBody').value.trim()});
     if(!r.devices){m.textContent=(isEn()?r.name+' has no reminders turned on (no device registered).':r.name+' hat keine Erinnerungen aktiviert (kein Gerät angemeldet).')}
@@ -3167,7 +3210,7 @@ if((S.wipe||0)<1){if(shopVal(S)>=1000){S.gems=0;S.owned={};S.skin={col:'def',pat
 applySkin();
 if(S.held&&!G)grantHeld();
 if(S.chests&&S.chests.length)setTimeout(openPending,1800);
-if(!S.tut)setTimeout(showTut,500);
+if(!S.tut)setTimeout(showTut,500);setTimeout(checkTroll,800);
 /* ---------- Musik ---------- */
 const TRACKS=['music1.mp3','music2.mp3','music3.mp3','music4.mp3'];
 const MUS=document.createElement('audio');MUS.setAttribute('playsinline','');MUS.preload='auto';MUS.volume=.45;document.body.appendChild(MUS);let musI=Math.floor(Math.random()*TRACKS.length),musOn=false,musErr=0,musUrl=null,musTok=0;
