@@ -714,7 +714,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .tutov.tout{transform:translateX(-110%);opacity:0;transition:transform .45s cubic-bezier(.6,0,.4,1),opacity .45s}
 .tpopa{animation:tpop .5s cubic-bezier(.3,1.6,.5,1) both}.tpopb{animation:tpop .5s .12s cubic-bezier(.3,1.6,.5,1) both}.tpopc{animation:tup .45s .25s both}@keyframes tup{from{transform:translateY(16px);opacity:0}}
 .tutblk{position:fixed;inset:0;z-index:78}
-body.touring main{transition:opacity .26s ease}body.tvfade main{opacity:0}
+html:has(body.touring),body.touring{overscroll-behavior:none;touch-action:none}body.touring main{transition:opacity .26s ease}body.tvfade main{opacity:0}
 .tutov.tin2{transform:translateX(110%);opacity:0}.tutov{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
 .tutspot.tdim{opacity:.0}.tutspot{transition:top .45s cubic-bezier(.4,0,.2,1),left .45s cubic-bezier(.4,0,.2,1),width .45s cubic-bezier(.4,0,.2,1),height .45s cubic-bezier(.4,0,.2,1),opacity .25s}
 .tuttip{transition:top .45s cubic-bezier(.4,0,.2,1),opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}.tuttip.tswap>*{opacity:0;transition:opacity .16s}.tuttip>*{transition:opacity .2s}
@@ -1397,6 +1397,10 @@ const TOUR=[
  {tab:'friends',sel:'[data-tab="friends"]',h:'Profil & Freunde',p:'Erstell einen Account, füg Freunde hinzu und vergleich dich in der Rangliste. In der Inbox feierst du ihre Erfolge.'}];
 let tutI=-1;
 function tutEls(){let o=$('#tutOv');if(!$('#tutSpot')){document.body.insertAdjacentHTML('beforeend','<div class="tutblk hide" id="tutBlk"></div><div class="tutspot hide" id="tutSpot"></div><div class="tuttip hide" id="tutTip"></div>')}return o}
+const tutOn=()=>document.body.classList.contains('touring')||!!($('#tutOv')&&!$('#tutOv').classList.contains('hide'));
+{const stop=e=>{if(tutOn()&&e.cancelable)e.preventDefault()};
+ addEventListener('wheel',stop,{passive:false});addEventListener('touchmove',stop,{passive:false});
+ addEventListener('keydown',e=>{if(tutOn()&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()},{passive:false});}
 function showTut(){tutEls();tutI=-1;const o=$('#tutOv');
   o.innerHTML=`<button class="tskip" id="tutSkip">${T('Überspringen')}</button><div class="tart"><svg class="mz cheer tpopa" viewBox="0 0 200 250">${fig()}</svg></div><h1 class="tpopb">${T('Hi, ich bin Dartsman!')}</h1><p class="tpopc">${T('Ich helfe dir, jeden Tag ein bisschen besser zu werden. Komm, ich zeig dir kurz, wo du alles findest.')}</p>
    <div class="tbtns" style="grid-template-columns:1fr"><button class="btn tpopc" id="tutNext">${T('ZEIG MIR ALLES')}</button></div>`;
@@ -3240,7 +3244,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v150';
+const BUILD='dartsman-v151';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
