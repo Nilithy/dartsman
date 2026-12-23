@@ -2226,7 +2226,7 @@ async function rpc(fn,args){
 let fReq=null,fFeed=null,cloudT=null,fBoard=null,fMode='week',fEdit=false,fTab='new';
 function cloudSoon(){if(!cloudOn()||!S.acc)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,1500)}
 /* Fortschritt im Account: holen, zusammenführen, hochladen */
-const LOCAL_KEYS=['bdFr','acc','giftQ','music','mt','xpBase','xpAcc','bOpen','gemsBase','chests','fp','feedSeen','n180','push','pushAsk','held'];
+const LOCAL_KEYS=['bdFr','acc','giftQ','music','mt','xpBase','xpAcc','bOpen','gemsBase','chests','fp','n180','push','pushAsk','held'];
 function mergeRemote(R){
   if(!R||typeof R!=='object')return;
   const L=S,newer=(R.mt||0)>(L.mt||0),B=newer?R:L,O=Object.assign(structuredClone(DEF),structuredClone(B));
@@ -2245,7 +2245,7 @@ function mergeRemote(R){
   if((L.wipe||0)>(R.wipe||0)&&shopVal(R)>=1000){O.gems=L.gems||0;O.owned=Object.assign({},L.owned||{})}
   O.wipe=Math.max(L.wipe||0,R.wipe||0);O.gemsBase=O.gems;
   if((R.adm||0)>(L.adm||0)){O.days=(R.days||[]).slice();O.frozen=(R.frozen||[]).slice();O.cut=R.cut||null;O.cutAt=R.cutAt||null;O.vac=R.vac||null;O.badges=Object.assign({},R.badges||{});O.xpd=Object.assign({},R.xpd||{});O.bsel=(O.bsel||[]).filter(id=>O.badges[id])}
-  O.adm=Math.max(L.adm||0,R.adm||0);O.chests=L.chests||[];
+  O.adm=Math.max(L.adm||0,R.adm||0);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
   const dm=[L.dayMin,R.dayMin].filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.m||0)-(b.m||0));O.dayMin=dm.pop()||null;
   for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];O.chests=L.chests||[];
   O.acc=L.acc;O.giftQ=L.giftQ;O.music=L.music;O.bOpen=L.bOpen;O.xpAcc=L.xpAcc;O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp;
@@ -2319,7 +2319,8 @@ $('#fBody').addEventListener('click',async e=>{
   if(t.id==='fOut'){if(t.dataset.sure){try{pushOff(true)}catch(er){}S.acc=null;syncMeName();fBoard=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Wirklich abmelden?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Abmelden'}},2500)}return}
   if(t.id==='fDel'){if(t.dataset.sure){try{await rpc('dm_delete',{p_token:S.acc.token})}catch(er){delete t.dataset.sure;t.textContent='Account löschen';if(S.acc){alertMsg(er.message);const m=$('#fAddMsg');m&&m.scrollIntoView({block:'center'});return}}S.acc=null;syncMeName();fBoard=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Sicher? Nochmal tippen';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Account löschen'}},3000)}return}
 });
-function inUnread(){const rin=fReq&&fReq.in?fReq.in.length:0,seen=S.feedSeen||0,fu=Array.isArray(fFeed)?fFeed.filter(e=>!e.me&&e.at>seen).length:0;return rin+fu}
+const feedOk=e=>!(e.kind==='xpday'&&(+e.val||0)<70);
+function inUnread(){const rin=fReq&&fReq.in?fReq.in.length:0,seen=S.feedSeen||0,fu=Array.isArray(fFeed)?fFeed.filter(e=>feedOk(e)&&!e.me&&e.at>seen).length:0;return rin+fu}
 function reqDot(){const n=S.acc?inUnread():0;[document.querySelector('[data-tab="friends"]'),$('#inBtn')].forEach(tb=>{if(!tb)return;let d=tb.querySelector('.reqdot');if(!n){d&&d.remove();return}if(!d){d=document.createElement('span');d.className='reqdot';tb.appendChild(d)}d.textContent=n>9?'9+':n})}
 /* ---------- INBOX: Anfragen + Feed mit besonderen Leistungen ---------- */
 const FEED_BADGES=['atc_clean','sess60','ton40','win10','cricket','bot5','lvl5','lvl10'];
@@ -2329,7 +2330,7 @@ function feedPost(kind,k,val,txt){
   S.fp[key]=val;const cut=Object.keys(S.fp);if(cut.length>80)cut.slice(0,cut.length-80).forEach(x=>delete S.fp[x]);saveRaw();
   rpc('dm_feed_post',{p_token:S.acc.token,p_kind:kind,p_k:String(k),p_val:val|0,p_txt:txt||null}).catch(()=>{delete S.fp[key];saveRaw()});
 }
-function feedCheck(){if(!S.acc)return;const t=dayStr(),x=(S.xpd||{})[t]||0;if(x>=50)feedPost('xpday',t,Math.min(3000,Math.round(x)));const st=S.streak||0;if(FEED_ST.includes(st))feedPost('streak','s'+st,st)}
+function feedCheck(){if(!S.acc)return;const t=dayStr(),x=(S.xpd||{})[t]||0;if(x>=70)feedPost('xpday',t,Math.min(3000,Math.round(x)));const st=S.streak||0;if(FEED_ST.includes(st))feedPost('streak','s'+st,st)}
 let feedT=null;function feedSoon(){clearTimeout(feedT);feedT=setTimeout(feedCheck,4000)}
 function feedWin(vs,bl){try{if(G&&G.type==='x01'&&vs>=100&&vs<=170)feedPost('co',dayStr()+'-'+vs,vs);if(bl>=7)feedPost('botwin',dayStr()+'-'+bl,bl)}catch(e){}}
 function fAgo(at){const m=Math.max(0,Math.floor((Date.now()-at)/60000)),en=isEn();if(m<1)return en?'just now':'gerade eben';if(m<60)return en?m+' min ago':'vor '+m+' Min.';const h=Math.floor(m/60);if(h<24)return en?h+' h ago':'vor '+h+' Std.';const d=Math.floor(h/24);return en?(d===1?'1 day ago':d+' days ago'):(d===1?'gestern':'vor '+d+' Tagen')}
@@ -2350,8 +2351,9 @@ function feedArt(e){
   const board=(cx,cy,r)=>{let g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1d1d1d"/>`;for(let i=0;i<20;i++){const a0=(-99+18*i)*Math.PI/180,a1=a0+18*Math.PI/180,f=(rr,a)=>[(cx+rr*Math.cos(a)).toFixed(1),(cy+rr*Math.sin(a)).toFixed(1)],w=(r1,r2,c)=>{const[p1,p2]=[f(r1,a0),f(r1,a1)],[p3,p4]=[f(r2,a1),f(r2,a0)];g+=`<path d="M${p1}A${r1} ${r1} 0 0 1 ${p2}L${p3}A${r2} ${r2} 0 0 0 ${p4}z" fill="${c}"/>`};const d=i%2===0;w(r*.93,r*.85,d?'#e5383b':'#2fb344');w(r*.85,r*.6,d?'#1d1d1d':'#f4e7c8');w(r*.6,r*.53,d?'#e5383b':'#2fb344');w(r*.53,r*.1,d?'#1d1d1d':'#f4e7c8')}return g+`<circle cx="${cx}" cy="${cy}" r="${r*.1}" fill="#2fb344"/><circle cx="${cx}" cy="${cy}" r="${r*.045}" fill="#e5383b"/>`};
   const dart=(x,y,a,c='#1cb0f6')=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(1.35)"><path d="M0 0l-6 -1.2v2.4z" fill="#9aa4ab"/><rect x="-20" y="-2" width="14" height="4" rx="2" fill="#6b7680"/><path d="M-20 0l-10 -6h6l6 6-6 6h-6z" fill="${c}"/></g>`;
   let g='',g0='',bg='#fff4cc';
-  if(k==='xpday'){bg='#fff4cc';g=`<path d="M58 8L26 54h20l-8 38 34-50H52z" fill="#ffc800" stroke="#e0a800" stroke-width="4" stroke-linejoin="round"/>${sp(22,24,8,'#ffc800')}${sp(80,70,7,'#ff9600')}${sp(84,24,5,'#ffc800')}<rect x="22" y="72" width="44" height="20" rx="10" fill="#ff9600"/><text x="44" y="86.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">+${v}</text>`}
-  else if(k==='streak'){bg='#ffe6cc';g=`<path d="M50 6c4 14 26 22 26 48a26 26 0 0 1-52 0c0-14 9-22 13-31 0 9 5 13 9 13 0-13 0-22 4-30z" fill="#ff9600"/><path d="M50 40c2 7 13 11 13 22a13 13 0 0 1-26 0c0-7 4-10 6-14 0 4 2 6 4 6 0-6 0-10 3-14z" fill="#ffc800"/><text x="50" y="${String(v).length>2?80:82}" text-anchor="middle" font-size="${String(v).length>2?18:22}" font-weight="900" fill="#fff" stroke="#d97d00" stroke-width="4" paint-order="stroke">${v}</text>`}
+  if(k==='xpday'){/* je mehr XP, desto edler die Farbe */const C=v>=400?['#ffe0ea','#ff4d8d','#d61f69','#c2185b','#ffc800']:v>=250?['#ece3ff','#a78bfa','#7c3aed','#6d28d9','#ffc800']:v>=150?['#dcf3ff','#38bdf8','#0284c7','#0369a1','#ffc800']:v>=100?['#ffe8d1','#ff9600','#d97706','#ea580c','#ffc800']:['#fff4cc','#ffc800','#e0a800','#ff9600','#ff9600'];
+    bg=C[0];g=`<path d="M58 8L26 54h20l-8 38 34-50H52z" fill="${C[1]}" stroke="${C[2]}" stroke-width="4" stroke-linejoin="round"/>${sp(22,24,8,C[4])}${sp(80,70,7,C[1])}${sp(84,24,5,C[4])}<rect x="22" y="72" width="${String(v).length>3?52:44}" height="20" rx="10" fill="${C[3]}"/><text x="${String(v).length>3?48:44}" y="86.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">+${v}</text>`}
+  else if(k==='streak'){const C=v>=100?['#ece3ff','#8b5cf6','#c4b5fd','#6d28d9']:v>=30?['#dcf3ff','#1cb0f6','#7fd3ff','#0369a1']:v>=7?['#ffe0e0','#e5383b','#ff9600','#b91c1c']:['#ffe6cc','#ff9600','#ffc800','#d97d00'];bg=C[0];g=`<path d="M50 6c4 14 26 22 26 48a26 26 0 0 1-52 0c0-14 9-22 13-31 0 9 5 13 9 13 0-13 0-22 4-30z" fill="${C[1]}"/><path d="M50 40c2 7 13 11 13 22a13 13 0 0 1-26 0c0-7 4-10 6-14 0 4 2 6 4 6 0-6 0-10 3-14z" fill="${C[2]}"/><text x="50" y="${String(v).length>2?80:82}" text-anchor="middle" font-size="${String(v).length>2?18:22}" font-weight="900" fill="#fff" stroke="${C[3]}" stroke-width="4" paint-order="stroke">${v}</text>`}
   else if(k==='v180'){bg='#ffd9d9';g=board(50,48,36)+dart(50,24,-58)+dart(46,22,-50,'#e5383b')+dart(54,23,-64,'#ffc800')+`<rect x="24" y="78" width="52" height="18" rx="9" fill="#e5383b"/><text x="50" y="91.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${v>1?v+'× ':''}180</text>`}
   else if(k==='co'){bg='#d6f0ff';g=board(44,46,34)+dart(44,13,-40)+`<circle cx="76" cy="72" r="18" fill="#2fb344" stroke="#fff" stroke-width="3"/><path d="M68 72l6 6 10-11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="80" width="40" height="17" rx="8.5" fill="#1cb0f6"/><text x="28" y="92.5" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${v}</text>`}
   else if(k==='botwin'){bg='#ece3ff';g=`<path d="M50 14v-6" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="4" fill="#ffc800"/><rect x="20" y="16" width="60" height="50" rx="14" fill="#8b5cf6" transform="rotate(-8 50 41)"/><g transform="rotate(-8 50 41)" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M32 32l9 9M41 32l-9 9M59 32l9 9M68 32l-9 9"/><path d="M38 54q12 -6 24 0" fill="none"/></g>${sp(16,16,6,'#ffc800')}${sp(84,14,5,'#ffc800')}${sp(88,40,4,'#ffc800')}<rect x="22" y="76" width="56" height="18" rx="9" fill="#6236d1"/><text x="50" y="89.5" text-anchor="middle" font-size="${v>9?10.5:12}" font-weight="900" fill="#fff">${isEn()?"LEVEL":"STUFE"} ${v}</text>`}
@@ -2365,9 +2367,9 @@ function renderInbox(){
   let h='';
   if(rin.length)h+=`<section class="card reqcard"><h2 style="margin:0 0 8px">Freundschaftsanfragen</h2>${rin.map(q=>`<div class="reqrow">${av(q)}<span class="nm" data-notr>${esc(q.name)}</span><button class="btn" data-rqok="${esc(q.id)}">Annehmen</button><button class="btn ghost" data-rqno="${esc(q.id)}" aria-label="Ablehnen">×</button></div><button class="linkbtn rqblk" data-rqblock="${esc(q.id)}" data-nm="${esc(q.name)}">Blockieren</button>`).join('')}</section>`;
   if(fFeed===null)h+='<p class="empty">Lade …</p>';
-  else if(!Array.isArray(fFeed)||!fFeed.length)h+=`<section class="card" style="text-align:center"><svg class="mz idle" viewBox="0 0 200 250" style="width:96px" aria-hidden="true">${fig()}</svg><p class="mute" style="margin:6px 0 0">Hier siehst du, wenn deine Freunde etwas Besonderes schaffen, zum Beispiel eine 180, einen langen Streak oder richtig viele XP an einem Tag.</p></section>`;
+  else if(!Array.isArray(fFeed)||!fFeed.filter(feedOk).length)h+=`<section class="card" style="text-align:center"><svg class="mz idle" viewBox="0 0 200 250" style="width:96px" aria-hidden="true">${fig()}</svg><p class="mute" style="margin:6px 0 0">Hier siehst du, wenn deine Freunde etwas Besonderes schaffen, zum Beispiel eine 180, einen langen Streak oder richtig viele XP an einem Tag.</p></section>`;
   else{const seen=S.feedSeen||0;
-    h+='<div class="fcards">'+fFeed.map(e=>{const lk=e.likes||0,names=(e.likers||[]).join(', ');
+    h+='<div class="fcards">'+fFeed.filter(feedOk).map(e=>{const lk=e.likes||0,names=(e.likers||[]).join(', ');
       const foot=e.me?(lk?`<p class="flk" data-notr>🎉 ${esc(names)}${lk>3?(isEn()?' and others':' und weitere'):''} ${isEn()?(lk===1?'celebrated this':'celebrated this'):(lk===1?'hat gefeiert':'haben gefeiert')}</p>`:''):`<button class="feier${e.liked?' on':''}" data-like="${e.id}" aria-pressed="${!!e.liked}"><span>🎉</span>${e.liked?'GEFEIERT':'FEIERN'}</button>${lk?`<span class="fcnt">🎉 ${lk}</span>`:''}`;
       return`<article class="fcard${!e.me&&e.at>seen?' new':''}"><div class="fcm"><div class="fch">${av(e)}<div><b data-notr>${e.me?(isEn()?'You':'Du'):esc(e.name)}</b><small data-notr>${fAgo(e.at)}</small></div></div><p class="ftx" data-notr>${esc(feedText(e))}</p>${foot}</div><div class="fart">${feedArt(e)}</div></article>`}).join('')+'</div>'}
   el.innerHTML=h;
@@ -2375,7 +2377,7 @@ function renderInbox(){
 async function openInbox(){show('inbox');renderInbox();
   if(S.acc&&cloudOn()){try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){if(fFeed===null)fFeed=[]}}
   if($('#inbox').classList.contains('hide'))return;renderInbox();
-  S.feedSeen=Math.max(S.feedSeen||0,...(Array.isArray(fFeed)?fFeed.map(e=>e.at):[0]));saveRaw();reqDot()}
+  const ns=Math.max(+S.feedSeen||0,...(Array.isArray(fFeed)?fFeed.map(e=>+e.at||0):[0]));if(ns!==S.feedSeen){S.feedSeen=ns;S.mt=Date.now();save();try{cloudSoon()}catch(e){}}reqDot()}
 $('#inBtn').onclick=openInbox;
 $('#inBack').onclick=()=>{show('friends');renderFriends();if(S.acc&&cloudOn())loadBoard()};
 $('#inBody').addEventListener('click',async e=>{
