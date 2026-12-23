@@ -702,10 +702,16 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .tutov.tout{transform:translateX(-110%);opacity:0;transition:transform .45s cubic-bezier(.6,0,.4,1),opacity .45s}
 .tpopa{animation:tpop .5s cubic-bezier(.3,1.6,.5,1) both}.tpopb{animation:tpop .5s .12s cubic-bezier(.3,1.6,.5,1) both}.tpopc{animation:tup .45s .25s both}@keyframes tup{from{transform:translateY(16px);opacity:0}}
 .tutblk{position:fixed;inset:0;z-index:78}
+body.touring main{transition:opacity .26s ease}body.tvfade main{opacity:0}
+.tutov.tin2{transform:translateX(110%);opacity:0}.tutov{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.tutspot.tdim{opacity:.0}.tutspot{transition:top .45s cubic-bezier(.4,0,.2,1),left .45s cubic-bezier(.4,0,.2,1),width .45s cubic-bezier(.4,0,.2,1),height .45s cubic-bezier(.4,0,.2,1),opacity .25s}
+.tuttip{transition:top .45s cubic-bezier(.4,0,.2,1),opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}.tuttip.tswap>*{opacity:0;transition:opacity .16s}.tuttip>*{transition:opacity .2s}
+.tuttip.tfrom{opacity:0;transform:translateY(40px)}.tnoanim,.tnoanim>*{transition:none!important}
+.tuttip .tdots{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.tuttip .tdots i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .3s,background .3s}.tuttip .tdots i.on{background:var(--b);width:22px}
 .tutspot{position:fixed;z-index:79;border-radius:18px;box-shadow:0 0 0 9999px rgba(8,14,18,.72);pointer-events:none;transition:top .4s cubic-bezier(.4,0,.2,1),left .4s cubic-bezier(.4,0,.2,1),width .4s cubic-bezier(.4,0,.2,1),height .4s cubic-bezier(.4,0,.2,1)}
 .tutspot:after{content:"";position:absolute;inset:-4px;border:3px solid #ffc800;border-radius:22px;animation:tpulse 1.4s ease-in-out infinite}@keyframes tpulse{50%{inset:-9px;opacity:.35}}
 .tuttip{position:fixed;z-index:80;left:12px;right:12px;max-width:420px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:top .35s cubic-bezier(.4,0,.2,1)}
-.tuttip.tin{animation:tpop .4s cubic-bezier(.3,1.5,.5,1) both}
+
 .tuttip .tth{display:flex;align-items:center;gap:10px}.tuttip .tth svg{width:44px;height:55px;flex:none}.tuttip .tth b{display:block;font-size:19px}.tuttip .tth small{color:var(--mute);font-weight:800}
 .tuttip .tskip2{margin-left:auto;background:none;border:0;color:var(--mute);font:inherit;font-weight:800;font-size:14px;cursor:pointer;align-self:flex-start;padding:4px}
 .tuttip p{margin:8px 0 12px;font-weight:700;line-height:1.4}.tuttip .tbtns{display:grid;grid-template-columns:1fr 2fr;gap:10px}.tuttip .btn{min-height:48px}
@@ -1385,23 +1391,37 @@ function showTut(){tutEls();tutI=-1;const o=$('#tutOv');
   o.classList.remove('hide','tout');
   $('#tutSkip').onclick=endTut;
   $('#tutNext').onclick=()=>{beep(NT.E5,.06,0,.4);o.classList.add('tout');setTimeout(()=>{o.classList.add('hide');o.classList.remove('tout');o.innerHTML='';tourStep(0)},450)}}
-function tourStep(i){tutI=i;const st=TOUR[i];if(!st){tourEnd();return}
-  const tb=document.querySelector(`[data-tab="${st.tab}"]`);if(tb&&$('#'+st.tab).classList.contains('hide'))tb.click();
-  const blk=$('#tutBlk'),sp=$('#tutSpot'),tip=$('#tutTip');blk.classList.remove('hide');tip.classList.add('hide');
-  setTimeout(()=>{const el=document.querySelector(st.sel);if(!el){tourStep(i+1);return}
-    el.scrollIntoView({block:'center',behavior:'instant'});
-    setTimeout(()=>{const r=el.getBoundingClientRect(),pad=8,vh=innerHeight,vw=innerWidth;
-      const tp=Math.max(4,r.top-pad);sp.style.cssText=`top:${tp}px;left:${Math.max(4,r.left-pad)}px;width:${Math.min(vw-8,r.width+pad*2)}px;height:${r.bottom+pad-tp}px`;sp.classList.remove('hide');
-      tip.innerHTML=`<div class="tth"><svg class="mz idle tbob" viewBox="0 0 200 250">${fig()}</svg><div><b>${T(st.h)}</b><small>${i+1} / ${TOUR.length}</small></div><button class="tskip2" id="tipSkip">${T('Überspringen')}</button></div><p>${T(st.p)}</p>
-        <div class="tbtns">${i?`<button class="btn ghost" id="tipBack">${T('Zurück')}</button>`:'<span></span>'}<button class="btn" id="tipNext">${i===TOUR.length-1?T('FERTIG'):T('WEITER')}</button></div>`;
-      tip.classList.remove('hide','tin');void tip.offsetWidth;tip.classList.add('tin');
-      const th=tip.offsetHeight,below=r.bottom+pad+14+th<vh-8;
-      tip.style.top=(below?r.bottom+pad+14:Math.max(8,r.top-pad-14-th))+'px';
-      $('#tipNext').onclick=()=>{beep(NT.E5,.06,0,.4);tourStep(i+1)};const b=$('#tipBack');if(b)b.onclick=()=>tourStep(i-1);$('#tipSkip').onclick=endTut},380)},220)}
-function tourEnd(){['tutBlk','tutSpot','tutTip'].forEach(id=>$('#'+id)&&$('#'+id).classList.add('hide'));$('#tutTip').innerHTML='';const o=$('#tutOv');show('home');renderHome();scrollTo(0,0);
+const twait=ms=>new Promise(r=>setTimeout(r,ms));
+let tourTok=0;
+async function tourStep(i){tutI=i;const st=TOUR[i];if(!st){tourEnd();return}const tok=++tourTok;
+  const blk=$('#tutBlk'),sp=$('#tutSpot'),tip=$('#tutTip');document.body.classList.add('touring');blk.classList.remove('hide');
+  const first=tip.classList.contains('hide');
+  /* Box blendet den alten Inhalt kurz aus, bleibt aber stehen und gleitet gleich weiter */
+  if(!first){tip.classList.add('tswap');await twait(180)}
+  const view=$('#'+st.tab),tabChange=view&&view.classList.contains('hide');
+  if(tabChange){document.body.classList.add('tvfade');await twait(260);if(tok!==tourTok)return;
+    const tb=document.querySelector(`[data-tab="${st.tab}"]`);tb&&tb.click()}
+  const el=document.querySelector(st.sel);if(!el){tourStep(i+1);return}
+  el.scrollIntoView({block:'center',behavior:tabChange?'instant':'smooth'});
+  await twait(tabChange?60:120);{let last=-1;for(let k=0;k<20;k++){const y=el.getBoundingClientRect().top;if(Math.abs(y-last)<1)break;last=y;await twait(60)}}if(tok!==tourTok)return;
+  if(tabChange)document.body.classList.remove('tvfade');
+  const r=el.getBoundingClientRect(),pad=8,vh=innerHeight,vw=innerWidth,tp=Math.max(4,r.top-pad);
+  sp.style.top=tp+'px';sp.style.left=Math.max(4,r.left-pad)+'px';sp.style.width=Math.min(vw-8,r.width+pad*2)+'px';sp.style.height=(r.bottom+pad-tp)+'px';
+  if(sp.classList.contains('hide')){sp.classList.add('tnoanim');sp.classList.remove('hide');void sp.offsetWidth;sp.classList.remove('tnoanim')}
+  sp.classList.remove('tdim');
+  tip.innerHTML=`<div class="tth"><svg class="mz idle tbob" viewBox="0 0 200 250">${fig()}</svg><div><b>${T(st.h)}</b><small>${i+1} / ${TOUR.length}</small></div><button class="tskip2" id="tipSkip">${T('Überspringen')}</button></div><p>${T(st.p)}</p>
+    <div class="tdots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <div class="tbtns">${i?`<button class="btn ghost" id="tipBack">${T('Zurück')}</button>`:'<span></span>'}<button class="btn" id="tipNext">${i===TOUR.length-1?T('FERTIG'):T('WEITER')}</button></div>`;
+  if(first){tip.classList.add('tnoanim','tswap','tfrom');tip.classList.remove('hide')}
+  const th=tip.offsetHeight,below=r.bottom+pad+14+th<vh-8,top=Math.min(vh-th-8,Math.max(8,below?r.bottom+pad+14:r.top-pad-14-th));
+  if(first){tip.style.top=top+'px';void tip.offsetWidth;tip.classList.remove('tnoanim')}
+  tip.style.top=top+'px';await twait(first?30:200);tip.classList.remove('tswap','tfrom');
+  $('#tipNext').onclick=()=>{beep(NT.E5,.06,0,.4);tourStep(i+1)};const b=$('#tipBack');if(b)b.onclick=()=>tourStep(i-1);$('#tipSkip').onclick=endTut}
+async function tourEnd(){const tok=++tourTok,tip=$('#tutTip'),sp=$('#tutSpot');tip.classList.add('tswap','tfrom');sp.classList.add('tdim');document.body.classList.add('tvfade');await twait(300);if(tok!==tourTok)return;
+  ['tutBlk','tutSpot','tutTip'].forEach(id=>$('#'+id)&&$('#'+id).classList.add('hide'));tip.innerHTML='';tip.classList.remove('tswap','tfrom');sp.classList.remove('tdim');show('home');renderHome();scrollTo(0,0);document.body.classList.remove('tvfade','touring');const o=$('#tutOv');
   o.innerHTML=`<div class="tart"><svg class="mz cheer tpopa" viewBox="0 0 200 250">${fig()}</svg></div><h1 class="tpopb">${T('Jetzt bist du dran!')}</h1><p class="tpopc">${T('Wirf ein paar Darts und starte deinen Streak. Viel Spaß!')}</p><div class="tbtns" style="grid-template-columns:1fr"><button class="btn tpopc" id="tutNext">${T('LOS GEHT’S')}</button></div>`;
-  o.classList.remove('hide');arp(['C5','E5','G5','C6'],.09,0,.14);$('#tutNext').onclick=endTut}
-function endTut(){tutI=-1;['tutOv','tutBlk','tutSpot','tutTip'].forEach(id=>$('#'+id)&&$('#'+id).classList.add('hide'));$('#tutOv').innerHTML='';$('#tutTip')&&($('#tutTip').innerHTML='');if(!S.tut){S.tut=1;save()}if($('#home').classList.contains('hide')){show('home');renderHome()}}
+  o.classList.add('tin2');o.classList.remove('hide');void o.offsetWidth;o.classList.remove('tin2');arp(['C5','E5','G5','C6'],.09,0,.14);$('#tutNext').onclick=endTut}
+function endTut(){tutI=-1;tourTok++;document.body.classList.remove('tvfade','touring');['tutOv','tutBlk','tutSpot','tutTip'].forEach(id=>$('#'+id)&&$('#'+id).classList.add('hide'));$('#tutOv').innerHTML='';$('#tutTip')&&($('#tutTip').innerHTML='');if(!S.tut){S.tut=1;save()}if($('#home').classList.contains('hide')){show('home');renderHome()}}
 addEventListener('resize',()=>{if(tutI>=0)tourStep(tutI)});
 
 /* ---------- TRAINING MIT DARTSMAN ---------- */
@@ -3175,7 +3195,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v146';
+const BUILD='dartsman-v148';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
