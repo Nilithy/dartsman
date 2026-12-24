@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fnum .o{opacity:0}.fnum .n{transform:none!important}}
 .trov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s}
-.trov.on{opacity:1}.trbox{background:#1b2a33;border:2px solid #e5484d;border-radius:20px;padding:26px 22px 20px;max-width:340px;width:100%;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.trov.on{opacity:1}.trbox{background:#1b2a33;color:#fff;border:2px solid #e5484d;border-radius:20px;padding:26px 22px 20px;max-width:340px;width:100%;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .trov.on .trbox{transform:scale(1)}.tric{font-size:46px;animation:trsh .5s 2}.trbox p{font-size:18px;font-weight:800;margin:10px 0 18px;line-height:1.35}
 .trok{width:100%;min-height:50px;background:#e5484d;box-shadow:0 4px 0 #a8282c}.trbar{height:10px;border-radius:6px;background:#2c3e48;overflow:hidden}.trbar i{display:block;height:100%;width:0;background:#e5484d;animation:trfill 2s linear forwards}
 @keyframes trsh{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes trfill{to{width:100%}}
@@ -2268,7 +2268,7 @@ function win(p){
   if(offer)S.held={t:gct,a:gct>=0&&meQ?placeGems(gct,rk.get(meQ),nP):0,co:gct>=0?co:[],ttl:title(),min:total};
   const newChest=!offer&&gct>=0&&!pd.chest?(meQ?{t:gct,a:placeGems(gct,rk.get(meQ),nP)}:gct):null;if(newChest!=null)S.chests.push(newChest);
   const gAt=pd.at||Date.now();S.games=S.games.filter(g=>g.at!==gAt);
-  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts}:{})});S.games=S.games.slice(-60);
+  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts}:{})});S.games=S.games.slice(-60);
   save();
   try{wake&&wake.release()}catch(e){}
   arp(['C5','E5','G5','C6'],.13,0,.16);beep(NT.E6,.3,.55,.6);vib([80,60,80,60,240]);
@@ -2365,7 +2365,7 @@ function mergeRemote(R){
   const L=S;
   if((L.wiped||0)!==(R.wiped||0)){const W=(L.wiped||0)>(R.wiped||0)?L:R,O=Object.assign(structuredClone(DEF),structuredClone(W));
     for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];if(W!==L){O.chests=[];O.held=null}
-    O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);
+    O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);mergeWarn(O,L,R);
     O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp||0;O.gemsBase=O.gems||0;O.set=Object.assign({},DEF.set,W.set||{},{lang:(L.set||{}).lang||'de'});
     S=O;fixSkin();applySkin();recompute();saveRaw();setTimeout(checkTroll,600);return}
   const newer=(R.mt||0)>(L.mt||0),B=newer?R:L,O=Object.assign(structuredClone(DEF),structuredClone(B));
@@ -2387,12 +2387,16 @@ function mergeRemote(R){
   /* Server hat unmögliche XP gekürzt (dm_save): gekürzte Tage übernehmen, nur seitdem Gesammeltes kommt dazu */
   if((R.cl||0)>(L.cl||0)){O.xpd=Object.assign({},R.xpd||{});if(delta>0){const t=dayStr();O.xpd[t]=(O.xpd[t]||0)+delta}}
   O.cl=Math.max(L.cl||0,R.cl||0);
-  O.adm=Math.max(L.adm||0,R.adm||0);O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
+  O.adm=Math.max(L.adm||0,R.adm||0);O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);mergeWarn(O,L,R);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
   const dm=[L.dayMin,R.dayMin].filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.m||0)-(b.m||0));O.dayMin=dm.pop()||null;
   for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];O.chests=L.chests||[];
   O.acc=L.acc;O.giftQ=L.giftQ;O.music=L.music;O.bOpen=L.bOpen;O.xpAcc=L.xpAcc;O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp;
   S=O;fixSkin();applySkin();recompute();saveRaw();setTimeout(checkTroll,600);
 }
+/* Verwarnung vom Admin (dm_admin_warn): entfernte Spiele (rm) kommen auch von anderen Geräten nicht zurück */
+function mergeWarn(O,L,R){O.warn=[L.warn,R.warn].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.warnDone=Math.max(L.warnDone||0,R.warnDone||0);
+  O.rm=[...new Set([...(L.rm||[]),...(R.rm||[])])];if(O.rm.length){const ok=x=>!O.rm.includes(x.at);O.sessions=(O.sessions||[]).filter(ok);O.games=(O.games||[]).filter(ok)}
+  setTimeout(checkWarn,700)}
 function cloudData(){const o={};for(const k in S)if(!LOCAL_KEYS.includes(k))o[k]=S[k];o.mt=S.mt||0;return o}
 let syncing=null;
 async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncing;syncing=(async()=>{
@@ -2431,7 +2435,7 @@ function renderFriends(){
   else{
     const k=fMode==='all'?'xp':'week_xp';
     const rows=world?bd.rows:[...fBoard].sort((x,y)=>y[k]-x[k]||x.name.localeCompare(y.name));
-    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?`${n} ${n===1?'player':'players'} this week`:`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?` · you are #${m.rank}`:` · du bist Platz ${m.rank}`):''}</p>`}
+    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?`${n} ${n===1?'player':'players'} this week`:`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?` · you are #${m.rank}`:` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?'You are banned from the worldwide leaderboard. Others cannot see you here.':'Du bist für die Weltrangliste gesperrt. Andere sehen dich hier nicht.'}</p>`}
     list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak)}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
     if(!world&&rows.length<2)list+='<p class="empty">Noch keine Freunde. Gib unten den Code eines Freundes ein oder schick ihm deinen.</p>';
   }
@@ -2549,11 +2553,20 @@ async function checkTroll(){if(trollOn||!trollPend())return;trollOn=true;const t
     await twait(300);await trollBox('Deine Data wird resetet...',false);
     if(tr.w){const keep={acc:S.acc,set:S.set,tut:1,push:S.push,pushAsk:S.pushAsk,music:S.music,feedSeen:S.feedSeen};
       S=Object.assign(structuredClone(DEF),keep,{gems:0,badges:{},owned:{},skin:{},bsel:[],games:[],xpd:{},frozen:[],chests:[],held:null,wins:0,r123:0,n180:0,dayMin:null,
-        troll:tr,trollDone:tr.t,wiped:Date.now(),mt:Date.now(),xpBase:0,gemsBase:0});
+        troll:tr,trollDone:tr.t,warn:S.warn,warnDone:S.warnDone,rm:S.rm||[],cl:S.cl||0,wiped:Date.now(),mt:Date.now(),xpBase:0,gemsBase:0});
       fixSkin();applySkin();recompute();save();setGems();$('#tXp').textContent=S.xp;$('#tStreak').textContent=liveStreak();renderHome();
       try{await rpc('dm_save',{p_token:S.acc.token,p_data:cloudData()})}catch(e){}cloudSyncOld()}
     else{S.trollDone=tr.t;save();cloudSync()}
   }finally{trollOn=false}}
+let warnOn=false;
+async function checkWarn(){const w=S.warn;if(warnOn||trollOn||trollPend()||!w||!(w.t>(S.warnDone||0)))return;if(R||G||!$('#buddy').classList.contains('hide')){setTimeout(checkWarn,5000);return}
+  warnOn=true;const en=isEn(),xp=+w.xp||0,g=+w.gems||0,what=[xp?xp+' XP':'',g?g+' Gems':''].filter(Boolean).join(en?' and ':' und ');
+  try{await trollBox(`<b style="display:block;font-size:21px;margin-bottom:8px">${en?'Suspicious activity detected':'Auffälliges Verhalten gesehen'}</b>`
+    +(en?`The progress from it${what?' ('+what+')':''} has been removed.`:`Der Fortschritt daraus${what?' ('+what+')':''} wurde rausgenommen.`)+'<br><br>'
+    +(w.ban?(en?'Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.':'Weil das nochmal passiert ist, bist du für die Weltrangliste gesperrt und wirst dort nicht mehr angezeigt.')
+      :(en?'If it happens again, you will be banned from the worldwide leaderboard.':'Passiert das nochmal, wirst du für die Weltrangliste gesperrt.')),true);
+    S.warnDone=Math.max(S.warnDone||0,w.t);save();cloudSync()}finally{warnOn=false}
+  checkWarn()}
 $('#trSend').onclick=async()=>{const m=$('#trMsg'),b=$('#trSend'),n=$('#trName').value.trim();if(!S.acc||!n)return;m.textContent='';b.disabled=true;b.style.opacity=.6;
   try{const r=await rpc('dm_admin_get',{p_token:S.acc.token,p_name:n});const me=r.name.toLowerCase()===S.acc.name.toLowerCase(),d=structuredClone(r.data||{});
     d.troll={t:Date.now(),w:!me};
@@ -2939,7 +2952,7 @@ $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('butto
   if(t.dataset.mdel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Löschen'}},2500);return}
     const id=+t.dataset.mdel;mailL=(mailL||[]).filter(m=>m.id!==id);renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:id,p_done:null,p_delete:true})}catch(er){}return}});
 /* Auffälliges (nur Nilithy): der Server markiert, entschieden wird von Hand */
-let flagL=null,flagErr='';
+let flagL=null,flagErr='',banL=[],flagMsg='';
 const FLAGT={xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
   darts:f=>`${f.val} Darts in ${f.ref} Min. eingetragen. Gezählt werden höchstens 20 pro Minute.`,
   hits:f=>`${Math.round(f.val)} % Treffer auf Doppel oder Bull bei ${f.ref} Darts.`,
@@ -2947,15 +2960,24 @@ const FLAGT={xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${
   days:f=>`${f.val} neue Trainingstage auf einmal. Vielleicht wurde die Handy-Uhr verstellt.`,
   new:f=>`Neuer Account, der direkt mit ${f.val} XP angefangen hat.`,
   gift:f=>`Wollte einem Freund ${f.val} XP an einem Tag geben. Erlaubt sind ${f.ref}.`};
-async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr=''}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
+async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr='';banL=await rpc('dm_admin_bans',{p_token:S.acc.token})||[]}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
+const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f.days+(f.days===1?' Trainingstag':' Trainingstage'):''].filter(Boolean).join(', ');
+  return (f.ban?'Schon gesperrt. ':f.strikes?'Schon einmal verwarnt. ':'')+(w?'Warnen nimmt weg: '+w:'Hier gibt es nichts wegzunehmen, es kommt nur das Popup.')};
 function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
   b.innerHTML=`<b style="font-size:18px">🔎 Auffälliges ${l.length?`<span class="mcount">${l.length}</span>`:''}</b>
-   <small class="mute">Das ist nur ein Hinweis, manche sind einfach gut. Gesperrt oder gelöscht wird nichts von allein.</small>
-   <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-n="${esc(f.name)}">🚨 Warnen</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>`}
+   <small class="mute">Das ist nur ein Hinweis, manche sind einfach gut. Von allein passiert nichts. „Warnen“ nimmt nur den Fortschritt daraus weg und zeigt der Person ein Popup. Beim zweiten Mal fliegt sie aus der Weltrangliste.</small>
+   <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><small class="mute">${flagTake(f)}</small><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-id="${f.id}">${f.strikes&&!f.ban?'⛔ Sperren':'🚨 Warnen'}</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>
+   ${flagMsg?`<p class="note" style="margin:0" data-notr>${esc(flagMsg)}</p>`:''}
+   ${banL.length?`<div><b>Aus der Weltrangliste gesperrt</b><div class="reqout">${banL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unban" data-id="${esc(x.id)}" aria-label="Sperre aufheben" title="Sperre aufheben">×</button></span>`).join('')}</div></div>`:''}`}
 $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.fl==='see'){$('#admName').value=t.dataset.n;admLoad();scrollTo({top:0,behavior:'smooth'});return}
-  /* nur vorausfüllen: abgeschickt wird die Warnung erst mit dem roten Knopf */
-  if(t.dataset.fl==='warn'){$('#trName').value=t.dataset.n;$('#trMsg').textContent='';$('#trollAdm').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(t.dataset.fl==='warn'||t.dataset.fl==='unban'){const un=t.dataset.fl==='unban';
+    if(!t.dataset.sure){const o=t.textContent;t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent=o}},3000);return}
+    t.disabled=true;
+    try{if(un){await rpc('dm_admin_unban',{p_token:S.acc.token,p_id:t.dataset.id});flagMsg='✓ Sperre aufgehoben.'}
+      else{const w=await rpc('dm_admin_warn',{p_token:S.acc.token,p_id:+t.dataset.id});flagMsg=`✓ ${w.name} sieht beim nächsten Öffnen das Popup. Weggenommen: ${w.xp} XP, ${w.gems} Gems.${w.ban?' Aus der Weltrangliste gesperrt.':''}`}}
+    catch(er){flagMsg=er.message}
+    await loadFlags();return}
   if(t.dataset.fl==='ok'){t.disabled=true;try{await rpc('dm_admin_flag_done',{p_token:S.acc.token,p_id:+t.dataset.id});flagL=(flagL||[]).filter(f=>String(f.id)!==t.dataset.id)}catch(er){flagErr=er.message}renderFlags();renderAdmLink()}});
 /* ---------- bottom tab bar ---------- */
 $('#tabbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const id=t.dataset.tab;
@@ -3251,7 +3273,7 @@ if((S.wipe||0)<1){if(shopVal(S)>=1000){S.gems=0;S.owned={};S.skin={col:'def',pat
 applySkin();
 if(S.held&&!G)grantHeld();
 if(S.chests&&S.chests.length)setTimeout(openPending,1800);
-if(!S.tut)setTimeout(showTut,500);setTimeout(checkTroll,800);
+if(!S.tut)setTimeout(showTut,500);setTimeout(checkTroll,800);setTimeout(checkWarn,900);
 /* ---------- Musik ---------- */
 const TRACKS=['music1.mp3','music2.mp3','music3.mp3','music4.mp3'];
 const MUS=document.createElement('audio');MUS.setAttribute('playsinline','');MUS.preload='auto';MUS.volume=.45;document.body.appendChild(MUS);let musI=Math.floor(Math.random()*TRACKS.length),musOn=false,musErr=0,musUrl=null,musTok=0;
@@ -3280,7 +3302,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v154';
+const BUILD='dartsman-v155';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
