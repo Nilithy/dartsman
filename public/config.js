@@ -10,4 +10,4 @@ window.DARTSMAN_CLOUD = {
 /* Dartsman Pro: Preise in Euro (month = pro Monat, year = pro Jahr).
    open: false = nur der Account Nilithy sieht Pro, true = alle sehen es.
    stripe: veröffentlichbarer Schlüssel von Stripe (pk_…), damit Apple Pay und Google Pay direkt in der App gehen. */
-window.DARTSMAN_PRO = { month: 5, year: 19.99, open: false, stripe: "" };
+window.DARTSMAN_PRO = { month: 5, year: 19.99, open: false, stripe: "pk_test_51Uq7ftRs0XOo9Z0iyLopCseAjn3zN7w4aBHsE46wVjX0M03ftrvlGe1Q4ErnvuAVNy8qIJFVdHtnDPEk9oh8gdV40070TLnczc" };
