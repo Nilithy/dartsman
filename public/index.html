@@ -1867,8 +1867,9 @@ let recM='',recD=null,recErr='',recBlob=null,recUrl='',recTok=0,recMsg='';
 const recShift=(m,k)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+k,1);return dayStr(d).slice(0,7)};
 const recMs=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).getTime();
 const recName=(m,y)=>new Date(recMs(m)).toLocaleDateString(LOC(),y?{month:'long',year:'numeric'}:{month:'long'});
-/* in der ersten Woche liegt der Rückblick für den letzten Monat auf der Startseite, bis man ihn ansieht */
-const recNew=()=>{const l=recShift(giftMonth(),-1);return isPro()&&new Date().getDate()<=7&&(S.recSeen||'')<l&&(S.days||[]).some(d=>d.startsWith(l))};
+/* ab 5 Tage vor Monatsende liegt der Rückblick auf der Startseite, bis man ihn ansieht, spätestens bis zum 7. des nächsten Monats */
+const recDue=()=>{const d=new Date(),c=giftMonth(),l=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()>=l-5?c:d.getDate()<=7?recShift(c,-1):''};
+const recNew=()=>{const l=recDue();return l&&isPro()&&(S.recSeen||'')<l&&(S.days||[]).some(d=>d.startsWith(l))?l:''};
 const recCap=s=>s[0].toUpperCase()+s.slice(1);
 const recCard=(m,a)=>`<div class="ccard gcardp" data-notr><i aria-hidden="true">${PICO.recap}</i><div><b>${L2(`Dein Rückblick für ${recName(m)}`,`Your ${recName(m)} recap`)}</b><small>${L2('Deine besten Momente als Karte zum Teilen','Your best moments as a card to share')}</small></div><button class="btn" ${a} style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('ANSEHEN','VIEW')}</button></div>`;
 /* ältere Einträge haben noch keine Angaben zu Sieg und Feld. Was eindeutig aus ihnen hervorgeht, wird hier ergänzt */
@@ -1939,7 +1940,7 @@ async function openRec(m,pv){if(!isPro()&&!(pv&&isDev())){openPro();return}const
   try{if(isPro()){await cloudSync();recD=await proCall('dm_pro_stats',{})}else recD={s:S.sessions||[],g:S.games||[]};recD=recOld(recD)}catch(e){recErr=e.message||L2('Das hat nicht geklappt.','That did not work.')}
   if(tok===recTok)recShow(recM)}
 async function recShow(m){recM=m;recBlob=null;recMsg='';const tok=++recTok;
-  if(m<giftMonth()&&(S.recSeen||'')<m&&isPro()){S.recSeen=m;save();renderChests()}
+  if((m<giftMonth()||m===recDue())&&(S.recSeen||'')<m&&isPro()){S.recSeen=m;save();renderChests()}
   renderRec();if(!recD||recErr)return;const c=recCalc(m);if(!c.has)return;
   const b=await recDraw(c);if(tok!==recTok)return;if(b){if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(b);recBlob=b}else recErr=L2('Das Bild konnte nicht erstellt werden.','The image could not be created.');renderRec()}
 const recFile=()=>new File([recBlob],`dartsman-${recM}.png`,{type:'image/png'});
@@ -3259,7 +3260,7 @@ function renderProAdm(){const b=$('#proAdm');if(!b)return;if(!isDev()){b.innerHT
    <small class="mute">${L2('Funktioniert auch, wenn dein Pro-Test gerade aus ist.','Works even if your Pro test is off.')}</small>
    <div class="devfr"><button data-pro="page">${PICO.star}${L2('Pro-Seite','Pro page')}</button><button data-pro="stats">${PICO.stats}${L2('Statistiken','Statistics')}</button></div>
    <b>${L2('Monatsgeschenk','Monthly gift')}</b>${giftCard('data-gift="pv"')}<small class="mute" style="margin-top:-14px">${L2('So steht es auf der Startseite. Hier bekommst du nichts gutgeschrieben.','This is how it looks on the home screen. You don’t get anything here.')}</small><button class="btn ghost" data-gift="pvf">${L2('ÖFFNEN MIT VOLLEN SCHILDEN','OPEN WITH FULL SHIELDS')}</button>
-   <b>${L2('Monatsrückblick','Monthly recap')}</b>${recCard(giftMonth(),'data-rec="pv"')}<small class="mute" style="margin-top:-14px">${L2('Die Karte liegt mit Pro in der ersten Woche eines Monats für den letzten Monat auf der Startseite. Hier siehst du den aktuellen Monat mit deinen echten Daten.','With Pro, this card is on the home screen in the first week of a month, for the month before. Here you see the current month with your real data.')}</small>
+   <b>${L2('Monatsrückblick','Monthly recap')}</b>${recCard(giftMonth(),'data-rec="pv"')}<small class="mute" style="margin-top:-14px">${L2('Die Karte liegt mit Pro ab 5 Tage vor Monatsende auf der Startseite, bis man sie ansieht, spätestens bis zum 7. des nächsten Monats. Hier siehst du den aktuellen Monat mit deinen echten Daten.','With Pro, this card is on the home screen from 5 days before the end of the month until you open it, at the latest until the 7th of the next month. Here you see the current month with your real data.')}</small>
    <b>${L2('Bot auf deinem Niveau','Bot at your level')}</b>
    <small class="mute">${m.n?L2(`Dein Average: ${m.av} (${m.n===1?'letztes X01-Spiel':`letzte ${m.n} X01-Spiele`})`,`Your average: ${m.av} (last ${m.n} X01 game${m.n===1?'':'s'})`):L2(`Du hast noch kein X01-Spiel, der Bot startet bei ${m.av}.`,`No X01 games yet, the bot starts at ${m.av}.`)}. ${L2('Stell hier einen anderen ein, um zu sehen, wie er dann wirft.','Change it here to see how the bot throws then.')}</small>
    <div class="pnrow"><span>Average</span><div class="pnstep"><button data-pvav="-10">-10</button><button data-pvav="-1">-1</button><b style="min-width:44px;text-align:center;font-size:20px">${pvAv}</b><button data-pvav="1">+1</button><button data-pvav="10">+10</button></div></div>
@@ -3543,7 +3544,7 @@ function renderChests(){
     hc.innerHTML=`<div class="serbox">${chestSvg(nt)}<div><b>Serie läuft!</b><small>${L2(`Trainier oder spiel noch ca. ${m} Min., dann bekommst du die ${T(CHESTS[nt].n)}.`,`Play or train about ${m} more min. and you get the ${T(CHESTS[nt].n)}.`)}</small></div>${h.t>=0?`<button class="btn ghost" id="serTakeH">${L2(T(CHESTS[h.t].n)+' nehmen','Take '+T(CHESTS[h.t].n))}</button>`:''}</div>`}
   else if(hc){const n=0;hc.innerHTML=n?`<button class="ccard" id="hChestGo">${chestSvg(S.chests[0])}<div><b>${n>1?n+' Truhen warten auf dich':CHESTS[S.chests[0]].n+' wartet auf dich'}</b><small>Tipp zum Öffnen</small></div><span class="btn" style="background:#1cb0f6;box-shadow:0 4px 0 #1899d6">ÖFFNEN</span></button>`:''}
   const hr=$('#hRepair');if(hr){const gap=streakBroken(),free=isPro()&&S.pro.rep;hr.innerHTML=gap?`<div class="ccard rcard"><svg class="rfl" viewBox="0 0 24 24"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z"/></svg><div><b>Dein Streak von ${S.streak} ${S.streak===1?'Tag':'Tagen'} ist gerissen</b><small>${free||S.gems>=100?'Hol ihn dir zurück, bevor du wieder trainierst.':'Du brauchst 100 Gems, du hast '+S.gems+'.'}</small><small id="repMsg" role="status" style="color:var(--r)"></small></div>${free?`<button class="btn" id="repairPro" data-notr style="background:#ff9600;box-shadow:0 4px 0 #d97d00">${L2('KOSTENLOS','FREE')}</button>`:`<button class="btn" id="repairGo" style="background:#ff9600;box-shadow:0 4px 0 #d97d00"${S.gems>=100?'':' disabled'}>100 ${GEMSVG}</button>`}</div>`:''}
-  {const g=$('#hGift');if(g)g.innerHTML=(recNew()?recCard(recShift(giftMonth(),-1),`data-rec="${recShift(giftMonth(),-1)}"`):'')+(giftOpen()?giftCard('data-gift="1"'):'')}
+  {const g=$('#hGift');if(g)g.innerHTML=(recNew()?recCard(recNew(),`data-rec="${recNew()}"`):'')+(giftOpen()?giftCard('data-gift="1"'):'')}
   const cp=$('#cPrev');if(cp&&!cp.childElementCount)cp.innerHTML=CHESTS.map((c,i)=>`<button data-chestprev="${i}">${chestSvg(i)}${c.min<60?c.min+' Min.':'1 Std.'}</button>`).join('');
 }
 /* ein Geschenk pro Kalendermonat, der Monat wird mit dem Fortschritt gespeichert */
@@ -3778,7 +3779,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v182';
+const BUILD='dartsman-v183';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
