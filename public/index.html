@@ -352,10 +352,10 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 </main>
 <main id="settings" class="wrap hide">
   <div class="ptop"><button class="back" id="setBack" aria-label="Zurück">←</button><h1>Einstellungen</h1></div>
+  <div id="setPro"></div>
   <section class="card" style="margin-top:6px">
     <div class="row"><span><b>Sprache</b></span><div class="seg" id="langSeg" style="margin:0;min-width:200px"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div></div>
   </section>
-  <div id="setPro"></div>
   <div id="admLink"></div>
   <section class="sec card">
       <div class="set">
@@ -1684,7 +1684,7 @@ function proPaint(){proCards();if(!$('#proOv').classList.contains('hide'))render
   if(!$('#home').classList.contains('hide'))renderChests();if(!$('#shop').classList.contains('hide')&&!buyKey){const y=scrollY;renderShop();scrollTo(0,y)}}
 function proCards(){const h=$('#hPro'),s=$('#setPro'),v=proVis();$('#rateBdg').innerHTML=rateLock()?PROB:'';
   h.innerHTML=v?`<button class="setlink prolink" data-pro="stats" data-notr><b aria-hidden="true">📈</b><span>${L2('Ausführliche Statistiken','In-depth statistics')}</span>${PROB}<i>›</i></button>`:'';
-  s.innerHTML=v?`<button class="setlink prolink" data-pro="page" data-notr style="margin-top:12px"><b aria-hidden="true">⭐</b><span>Dartsman Pro</span>${isPro()?PROB:''}<i>›</i></button>`:''}
+  s.innerHTML=v?`<button class="setlink prolink" data-pro="page" data-notr style="margin:6px 0 16px"><b aria-hidden="true">⭐</b><span>Dartsman Pro</span>${isPro()?PROB:''}<i>›</i></button>`:''}
 function openPro(){proMsg='';const o=$('#proOv');renderPro();o.classList.remove('hide');o.scrollTop=0;proLoad()}
 function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1-PRO.year/(12*PRO.month))*100),dev=isDev();
   const ft=(ic,t,d,x='')=>`<div class="proft"><i aria-hidden="true">${ic}</i><div><b>${t}</b><small>${d}</small>${x?`<small class="prost">${x}</small>`:''}</div></div>`;
@@ -3479,7 +3479,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v158';
+const BUILD='dartsman-v159';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
