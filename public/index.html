@@ -1849,7 +1849,7 @@ function recCalc(m){const from=recMs(m),nx=recShift(m,1),to=recMs(nx),keep=stDat
   let bl=0;const inM=x=>x.at>=from&&x.at<to;(recD.g||[]).filter(x=>inM(x)&&x.mw).forEach(x=>{bl=Math.max(bl,+x.bl||0,...[...String(x.ps||'').matchAll(/(?:^|, )Bot (\d+)(?=,|$)/g)].map(q=>Math.min(10,+q[1])))});
   (recD.s||[]).filter(inM).forEach(x=>(Array.isArray(x.blocks)?x.blocks:[]).forEach(b=>{if(b.t==='bot'&&b.wins)bl=Math.max(bl,+b.lv||0)}));
   if(bl)mom(10+bl*9,L2(`Bot auf Stufe ${bl} besiegt`,`Beat the level ${bl} bot`));
-  if(hv&&hv.st.hv>=60)mom(hv.st.hv/2.2,L2(`${hv.st.hv} Punkte in einer Aufnahme`,`${hv.st.hv} points in one visit`));
+  if(hv&&hv.st.hv>=60)mom(hv.st.hv>=100?60+(hv.st.hv-100)/2:hv.st.hv/2.2,L2(`${hv.st.hv} Punkte in einer Aufnahme`,`${hv.st.hv} points in one visit`));
   if(av)mom(20,L2(`Ein Spiel mit Average ${n1(+av.av)}`,`A game with a ${n1(+av.av)} average`));
   if(fl&&fl[1][1])mom(10,L2(`${fl[0]} zu ${Math.round(fl[1][1]/fl[1][0]*100)} % getroffen`,`Hit ${fl[0]} ${Math.round(fl[1][1]/fl[1][0]*100)}% of the time`));
   /* eine ganze Runde Around the Clock (1 bis 20 und Bull) und zur Not das Training mit den meisten Treffern */
@@ -3716,7 +3716,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v175';
+const BUILD='dartsman-v176';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
