@@ -1121,7 +1121,12 @@ body:has(#done:not(.hide)) #doneBtn{bottom:calc(58px + env(safe-area-inset-botto
 <div class="sheetov hide" id="frSheet"></div>
 <button class="mus" id="musBtn" aria-label="Musik" aria-pressed="false" title="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 2.7v13.3a3 3 0 1 1-2-2.83V6.03l-8 2z"/></svg></button>
 <script src="config.js"></script>
-<script>try{const l=JSON.parse(localStorage.dartlingo).set.lang;if(/^(fr|es|it|nl|pt)$/.test(l))document.write('<script src="lang-'+l+'.js"><\/script>')}catch(e){}</script>
+<script>
+/* Sprache: gespeicherte Wahl, beim allerersten Öffnen die Sprache des Geräts (sonst Englisch). Bestehende Nutzer ohne Wahl bleiben bei Deutsch */
+(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('dartlingo'))}catch(e){}
+  let l=d&&d.set&&d.set.lang;if(!d){const ok=['de','en','fr','es','it','nl','pt'];l=(navigator.languages||[navigator.language||'']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>ok.includes(x))||'en';window.DM_FIRST=l}
+  if(/^(fr|es|it|nl|pt)$/.test(l))document.write('<script src="lang-'+l+'.js"><\/script>')})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1142,6 +1147,7 @@ const ALLS=['T20','T19','T18','T17','T16','T15','S20','S19','S18','S17','S16','S
 const DEF={xp:0,streak:0,last:null,days:[],sessions:[],plan:PRESETS[0].p.map(mk),preset:0,set:{sound:true,vibe:true,bull:true,dpt:9,dbl:['D20','D16','D8','D10','D12','D18','D4','D2'],sgl:['T20','T19','T18','S20','Bull']}};
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('dartlingo')||'{}'));S.set=Object.assign(structuredClone(DEF.set),S.set||{})}catch(e){S=structuredClone(DEF)}
+if(window.DM_FIRST&&!S.set.lang)S.set.lang=DM_FIRST;
 /* Streak-Animation heute schon gesehen? (Bestandsnutzer: ja, wenn heute schon zählt) */
 if(S.fireSeen===undefined){const n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');S.fireSeen=(S.days||[]).includes(t)?t:''}
 if(S.tut===undefined&&((S.sessions||[]).length||(S.games||[]).length||S.xp>0))S.tut=1;
@@ -2285,7 +2291,7 @@ const closeRM=()=>$('#resetModal').classList.add('hide');
 $('#rmNo').onclick=closeRM;
 $('#resetModal').addEventListener('click',e=>{if(e.target.id==='resetModal')closeRM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRM()});
-$('#rmYes').onclick=()=>{try{localStorage.removeItem('dartlingo')}catch(e){}S=structuredClone(DEF);openBlk=-1;closeRM();renderHome();window.scrollTo(0,0);$('#greet').textContent='Alles zurückgesetzt. Frischer Start!'};
+$('#rmYes').onclick=()=>{const lg=S.set.lang;try{localStorage.removeItem('dartlingo')}catch(e){}S=structuredClone(DEF);if(lg)S.set.lang=lg;openBlk=-1;closeRM();renderHome();window.scrollTo(0,0);$('#greet').textContent='Alles zurückgesetzt. Frischer Start!'};
 $('#doneBtn').onclick=()=>{$('#conf').innerHTML='';const got=grantHeld();show('home');renderHome();if(got)setTimeout(openPending,400)};
 $('#done').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='dMoreT'){$('#conf').innerHTML='';show('home');renderHome();scrollTo(0,0);return}
@@ -3742,7 +3748,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v177';
+const BUILD='dartsman-v178';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
