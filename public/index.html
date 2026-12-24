@@ -1691,9 +1691,10 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1
   const plan=(k,n,pr,sub,tag)=>`<button class="proplan${proPlan===k?' on':''}" data-pplan="${k}" aria-pressed="${proPlan===k}">${tag?`<em>${tag}</em>`:''}<b>${n}</b><strong>${pr}</strong><small>${sub}</small></button>`;
   o.innerHTML=`<div class="profwrap" data-notr><div class="rhead"><button class="back" data-pro="close" aria-label="${L2('Zurück','Back')}">←</button><h1>Dartsman Pro</h1></div>
    <div class="prohero"><svg class="mz ${on?'cheer':'idle'}" viewBox="0 0 200 250" aria-hidden="true">${fig()}</svg><h2>${on?L2('Du hast Pro!','You have Pro!'):L2('Hol mehr aus deinem Training','Get more out of your training')}</h2></div>
+   ${ft('📈',L2('Ausführliche Statistiken','In-depth statistics'),L2('Verlauf deiner Trefferquoten, Average, First 9, Checkout-Quote, stärkste und schwächste Felder und deine Treffer auf der Scheibe.','Hit rate history, average, first 9, checkout rate, best and worst fields and your hits on the board.'))}
    ${ft(SHIELDSVG,L2('Ein Schutzschild mehr','One extra shield'),L2('3 Plätze statt 2 für Streak-Schilde.','3 slots instead of 2 for streak shields.'),on?L2(`${S.shields} von 3 Plätzen belegt`,`${S.shields} of 3 slots filled`):'')}
    ${ft('🔥',L2('Kostenlose Streak-Reparatur','Free streak repair'),L2('Einmal im Monat, ohne Gems.','Once a month, no gems needed.'),on?(p.rep?L2('Für diesen Monat noch verfügbar','Still available this month'):L2('Wieder da am ','Back on ')+proDay(parseDay(p.next))):'')}
-   ${ft('📈',L2('Ausführliche Statistiken','In-depth statistics'),L2('Verlauf deiner Trefferquoten, Average, First 9, Checkout-Quote, stärkste und schwächste Felder und deine Treffer auf der Scheibe.','Hit rate history, average, first 9, checkout rate, best and worst fields and your hits on the board.'))}
+   <p class="note" style="margin:8px 4px 0">${L2('Hinweis: Die Statistiken bringen dir nicht so viel, wenn du nur wenig X01 (z. B. 301 oder 501) spielst.','Note: the statistics are less useful if you rarely play X01 (e.g. 301 or 501).')}</p>
    ${on?`<button class="btn blue prowide" data-pro="stats">${L2('STATISTIKEN ANSEHEN','SEE STATISTICS')}</button>
      <div class="card prosub"><b>${p.plan==='year'?L2('Jahresabo','Yearly plan'):L2('Monatsabo','Monthly plan')} · ${eur(PRO[p.plan])}</b><small>${p.canceled?L2('Gekündigt. Pro läuft noch bis ','Cancelled. Pro stays active until '):p.src==='test'?L2('Test läuft bis ','Test runs until '):L2('Nächste Verlängerung: ','Next renewal: ')}${proDay(p.until)}</small>
      <button class="btn ghost" data-pact="${p.canceled?'resume':'cancel'}">${p.canceled?L2('Kündigung zurücknehmen','Undo cancellation'):L2('Abo kündigen','Cancel plan')}</button></div>`
@@ -3478,7 +3479,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v157';
+const BUILD='dartsman-v158';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
