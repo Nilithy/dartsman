@@ -43,6 +43,8 @@ window.DM_LANG={lang:"fr",d:{
 "Monthly plan":"Abonnement mensuel",
 "Cancelled, active until":"Résilié, actif jusqu’au",
 "Test runs until":"Test jusqu’au",
+"Gifted Pro":"Pro offert",
+"Active until":"Actif jusqu’au",
 "Renews on":"Renouvellement le",
 "Undo cancellation":"Annuler la résiliation",
 "Cancel plan":"Résilier l’abonnement",

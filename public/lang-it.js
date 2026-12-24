@@ -43,6 +43,8 @@ window.DM_LANG={lang:"it",d:{
 "Monthly plan":"Piano mensile",
 "Cancelled, active until":"Disdetto, attivo fino al",
 "Test runs until":"Prova fino al",
+"Gifted Pro":"Pro in regalo",
+"Active until":"Attivo fino al",
 "Renews on":"Si rinnova il",
 "Undo cancellation":"Annulla la disdetta",
 "Cancel plan":"Disdici il piano",
