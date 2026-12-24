@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .chestov .btn.show{opacity:1;pointer-events:auto;transition:opacity .3s}
 .chestov h2{color:#fff;letter-spacing:.04em;text-shadow:0 3px 0 #0002}
 .chestov .csub{color:#fff;opacity:.95}
-.chestov .cgot{color:#fff;text-shadow:0 3px 0 #0002}
+.chestov .cgot{color:#fff;text-shadow:0 3px 0 #0002}.cpro{position:relative;z-index:3;text-align:center;color:#fff;font-weight:800;margin:2px 0 10px}.cprow{opacity:0;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:17px;line-height:1.3}.cprow b{font-weight:900;font-size:24px}.cprow .shld{width:46px;height:46px}.cprow .gem{width:22px;height:22px;vertical-align:-4px}.cpro p{opacity:0;margin:8px 0 0;font-size:17px;font-weight:900;color:#ffe27a}
 .chestov .spk{position:absolute;background:#fff;opacity:.85;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twk 2.4s ease-in-out infinite;pointer-events:none}
 @keyframes twk{0%,100%{transform:scale(.5) rotate(0);opacity:.35}50%{transform:scale(1.15) rotate(45deg);opacity:1}}
 .chest .lid{transform-box:view-box;transform-origin:70px 20px}.chest .lidin{transform-box:view-box;transform-origin:70px 38px}
@@ -985,6 +985,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .empty{text-align:center;color:var(--mute);padding:14px}
 .ftabs{display:flex;gap:8px;margin-bottom:12px}
 .ftabs button{flex:1}
+.chestov:has(.cpro) .cstage{width:min(78vw,36dvh)}
 </style>
 <main id="shop" class="wrap hide"></main>
 <main id="qtab" class="wrap hide"><div class="fhead"><h1>Quests</h1></div><div id="quests"></div><p class="note" style="margin-top:14px">Quests zählen automatisch mit, wenn du trainierst oder spielst. Ist eine geschafft, holst du dir hier die Gems ab.</p></main>
@@ -1686,6 +1687,7 @@ const PRO=Object.assign({month:5,year:19.99,open:false},window.DARTSMAN_PRO||{})
 const proVis=()=>cloudOn()&&(PRO.open||isDev());
 const isPro=()=>!!(S.acc&&proVis()&&S.pro&&S.pro.on&&new Date(S.pro.until)>new Date());
 const shieldMax=()=>isPro()?3:2;
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
 const L2=(de,en)=>isEn()?en:de;
 const eur=n=>n.toLocaleString(LOC(),{style:'currency',currency:'EUR'});
 const proDay=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
@@ -1711,7 +1713,7 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1
    ${ft(SHIELDSVG,L2('Ein Schutzschild mehr','One extra shield'),L2('3 Plätze statt 2 für Streak-Schilde.','3 slots instead of 2 for streak shields.'),on?L2(`${S.shields} von 3 Plätzen belegt`,`${S.shields} of 3 slots filled`):'')}
    ${ft('🔥',L2('Kostenlose Streak-Reparatur','Free streak repair'),L2('Einmal im Monat, ohne Gems.','Once a month, no gems needed.'),on?(p.rep?L2('Für diesen Monat noch verfügbar','Still available this month'):L2('Wieder da am ','Back on ')+proDay(parseDay(p.next))):'')}
    ${ft('🤖',L2('Bot auf deinem Niveau','Bot at your level'),L2('Spielt immer so gut wie du und wird mit dir besser.','Always plays as well as you and gets better with you.'),on?L2(`Spielt gerade Ø ${myAvg().av}`,`Currently plays Ø ${myAvg().av}`):'')}
-   ${ft(`<span class="gch">${chestSvg('pro')}</span>`,L2('Monatliches Geschenk','Monthly gift'),L2(`Jeden Monat eine Pro-Truhe mit ${PROCH.g[0]} Gems.`,`A Pro chest with ${PROCH.g[0]} gems every month.`),on&&!giftOpen()?L2('Das nächste gibt es am ','Next one on ')+proDay(giftNext()):'')}
+   ${ft(`<span class="gch">${chestSvg('pro')}</span>`,L2('Monatliches Geschenk','Monthly gift'),L2(`Jeden Monat eine Pro-Truhe mit ${PROCH.g[0]} Gems und einem Streak-Schild.`,`A Pro chest with ${PROCH.g[0]} gems and a streak shield every month.`),on&&!giftOpen()?L2('Das nächste gibt es am ','Next one on ')+proDay(giftNext()):'')}
    ${giftOpen()?`<button class="btn prowide" data-gift="1" style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('GESCHENK ÖFFNEN','OPEN GIFT')}</button>`:''}
    ${ft('🎉',L2('Monatsrückblick','Monthly recap'),L2('Deine besten Momente des Monats als Karte zum Teilen.','Your best moments of the month as a card to share.'))}
    ${on?`<button class="btn ghost prowide" data-rec="${giftMonth()}">${L2('RÜCKBLICK ANSEHEN','VIEW RECAP')}</button>`:''}
@@ -1785,7 +1787,7 @@ function recFig(){const dark=x=>x.replace(/light-dark\([^,()]+,([^()]+)\)/g,'$1'
   const x=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="750" viewBox="0 0 200 250" style="${v};--fig:var(--skfig,#f1f7fb);--hf:#1b2b32"><style>.ln{fill:none;stroke:var(--fig);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.cap{display:var(--capd,none)}</style>${defs}${dark(fig())}</svg>`;
   const doc=new DOMParser().parseFromString(x,'text/html').querySelector('svg'),out=new XMLSerializer().serializeToString(doc);
   return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),4000);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(out)})}
-async function recDraw(c){try{await Promise.race([Promise.all([document.fonts.load('900 60px Nunito'),document.fonts.load('800 30px Nunito')]),wait(2500)])}catch(e){}
+async function recDraw(c){try{await Promise.race([Promise.all([document.fonts.load('900 60px Nunito'),document.fonts.load('800 30px Nunito')]),nap(2500)])}catch(e){}
   const im=await recFig(),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F=(w,z)=>`${w} ${z}px Nunito,system-ui,sans-serif`;
   const tx=(t,X,Y,z,col,max,w=900,al='left')=>{x.textAlign=al;x.fillStyle=col;x.font=F(w,z);while(max&&z>20&&x.measureText(t).width>max)x.font=F(w,z-=2);x.fillText(t,X,Y)};
   const box=(X,Y,w,h,rad,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(X+rad,Y);x.arcTo(X+w,Y,X+w,Y+h,rad);x.arcTo(X+w,Y+h,X,Y+h,rad);x.arcTo(X,Y+h,X,Y,rad);x.arcTo(X,Y,X+w,Y,rad);x.fill()};
@@ -3121,7 +3123,7 @@ function renderProAdm(){const b=$('#proAdm');if(!b)return;if(!isDev()){b.innerHT
   b.innerHTML=`<b style="font-size:18px">⭐ ${L2('Pro-Vorschau','Pro preview')}</b>
    <small class="mute">${L2('Funktioniert auch, wenn dein Pro-Test gerade aus ist.','Works even if your Pro test is off.')}</small>
    <div class="devfr"><button data-pro="page">⭐ ${L2('Pro-Seite','Pro page')}</button><button data-pro="stats">📈 ${L2('Statistiken','Statistics')}</button></div>
-   <b>${L2('Monatsgeschenk','Monthly gift')}</b>${giftCard('data-gift="pv"')}<small class="mute" style="margin-top:-14px">${L2('So steht es auf der Startseite. Hier bekommst du keine Gems gutgeschrieben.','This is how it looks on the home screen. You don’t get any gems here.')}</small>
+   <b>${L2('Monatsgeschenk','Monthly gift')}</b>${giftCard('data-gift="pv"')}<small class="mute" style="margin-top:-14px">${L2('So steht es auf der Startseite. Hier bekommst du nichts gutgeschrieben.','This is how it looks on the home screen. You don’t get anything here.')}</small><button class="btn ghost" data-gift="pvf">${L2('ÖFFNEN MIT VOLLEN SCHILDEN','OPEN WITH FULL SHIELDS')}</button>
    <b>${L2('Monatsrückblick','Monthly recap')}</b>${recCard(giftMonth(),'data-rec="pv"')}<small class="mute" style="margin-top:-14px">${L2('Die Karte liegt mit Pro in der ersten Woche eines Monats für den letzten Monat auf der Startseite. Hier siehst du den aktuellen Monat mit deinen echten Daten.','With Pro, this card is on the home screen in the first week of a month, for the month before. Here you see the current month with your real data.')}</small>
    <b>${L2('Bot auf deinem Niveau','Bot at your level')}</b>
    <small class="mute">${m.n?L2(`Dein Average: ${m.av} (${m.n===1?'letztes X01-Spiel':`letzte ${m.n} X01-Spiele`})`,`Your average: ${m.av} (last ${m.n} X01 game${m.n===1?'':'s'})`):L2(`Du hast noch kein X01-Spiel, der Bot startet bei ${m.av}.`,`No X01 games yet, the bot starts at ${m.av}.`)}. ${L2('Stell hier einen anderen ein, um zu sehen, wie er dann wirft.','Change it here to see how the bot throws then.')}</small>
@@ -3299,8 +3301,8 @@ var CHESTS=[
  {n:'Silbertruhe',min:20,g:[18,30],c:'#2f9be6',d:'#1a74b8',l:'#5cb9f5',t:'#ffd23f',td:'#e0a800',bg:'#49bdf7',lk:'#1cb0f6'},
  {n:'Goldtruhe',min:30,g:[30,50],c:'#f2542d',d:'#c23a18',l:'#ff7a4f',t:'#ffd23f',td:'#e0a800',bg:'#ff9600',lk:'#f2542d'},
  {n:'Diamanttruhe',min:60,g:[60,100],c:'#8b5cf6',d:'#6236d1',l:'#a685ff',t:'#ffd23f',td:'#e0a800',bg:'#a77bf3',lk:'#8b5cf6'}];
-/* Pro: Monatsgeschenk. Eigene Truhe, liegt nicht in CHESTS, damit man sie nicht erspielen kann */
-const PROCH={n:'Pro-Truhe',g:[150,150],c:'#2a2145',d:'#171029',l:'#4b3b86',t:'#ffd23f',td:'#e0a800',bg:'#6b4fd0',lk:'#ffc800'},chOf=t=>t==='pro'?PROCH:CHESTS[t];
+/* Pro: Monatsgeschenk: Gems und ein Streak-Schild, bei vollen Schilden stattdessen x Gems mehr. Eigene Truhe, liegt nicht in CHESTS, damit man sie nicht erspielen kann */
+const PROCH={n:'Pro-Truhe',g:[50,50],x:25,c:'#2a2145',d:'#171029',l:'#4b3b86',t:'#ffd23f',td:'#e0a800',bg:'#6b4fd0',lk:'#ffc800'},chOf=t=>t==='pro'?PROCH:CHESTS[t];
 const GEMSVG='<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11l4.5 6-10 12L2 9z" fill="#1cb0f6"/><path d="M2 9h20L12 21z" fill="#1899d6"/><path d="M6.5 3 9 9h6l2.5-6z" fill="#7fd3ff"/><path d="M9 9l3 12 3-12z" fill="#4fc3ff"/><path d="M7.5 5.2 8.3 7" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>';
 if(S.gems==null)S.gems=0;if(!S.chests)S.chests=[];
 /* Spiele: Gems nach Platzierung. Platz 1 bekommt das Maximum der Truhe, jeder Platz danach mindestens 3 weniger */
@@ -3400,20 +3402,21 @@ function renderChests(){
 /* ein Geschenk pro Kalendermonat, der Monat wird mit dem Fortschritt gespeichert */
 const giftMonth=()=>dayStr().slice(0,7),giftOpen=()=>isPro()&&(S.proGift||'')<giftMonth();
 const giftNext=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1)};
-const giftCard=(a)=>`<div class="ccard gcardp" data-notr>${chestSvg('pro')}<div><b>${L2('Dein Geschenk ist da!','Your gift is here!')}</b><small>${L2(`Pro-Truhe mit ${PROCH.g[0]} Gems`,`Pro chest with ${PROCH.g[0]} gems`)}</small></div><button class="btn" ${a} style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('ÖFFNEN','OPEN')}</button></div>`;
+const giftCard=(a)=>`<div class="ccard gcardp" data-notr>${chestSvg('pro')}<div><b>${L2('Dein Geschenk ist da!','Your gift is here!')}</b><small>${L2(`${PROCH.g[0]} Gems und ein Streak-Schild`,`${PROCH.g[0]} gems and a streak shield`)}</small></div><button class="btn" ${a} style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('ÖFFNEN','OPEN')}</button></div>`;
 let giftBusy=false;
 async function takeGift(){if(giftBusy||chestBusy||!giftOpen())return;giftBusy=true;
   try{await cloudSync();if(giftOpen()){await openChest('pro');cloudSoon()}}finally{giftBusy=false;renderChests();if(!$('#proOv').classList.contains('hide'))renderPro()}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-gift]');if(t)t.dataset.gift==='pv'?openChest('pro',true):takeGift()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-gift]');if(t)t.dataset.gift==='pv'?openChest('pro',true):t.dataset.gift==='pvf'?openChest('pro','full'):takeGift()});
 function doneChest(t){const el=$('#dChest');el.innerHTML=t>=0?`<button class="ccard" id="dChestGo" style="margin-top:4px">${chestSvg(t)}<div><b>${CHESTS[t].n} verdient!</b><small>Tipp zum Öffnen</small></div><span class="btn" style="background:#1cb0f6;box-shadow:0 4px 0 #1899d6">ÖFFNEN</span></button>`:''}
 let chestBusy=false;
 async function openChest(entry,preview){
   const t=entry&&typeof entry==='object'?entry.t:entry;
   if(chestBusy)return;chestBusy=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   const c=chOf(t),amt=entry&&typeof entry==='object'&&entry.a>0?entry.a:c.g[0]+Math.floor(Math.random()*(c.g[1]-c.g[0]+1)),ov=$('#chestOv');
+  const pro=t==='pro',full=pro&&(preview?preview==='full':S.shields>=shieldMax()),again=!!(preview||S.proGift);
   ov.style.setProperty('--cc','#fff');ov.style.background=`radial-gradient(circle at 50% 42%,${c.l},${c.bg} 60%)`;
   const sp=[[12,22,18],[82,18,14],[88,52,20],[8,60,12],[24,78,16],[78,82,12],[50,12,10]].map(([x,y,z],k)=>`<i class="spk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${k*.35}s"></i>`).join('');
-  ov.innerHTML=sp+`<h2>${c.n.toUpperCase()}</h2><p class="csub" id="cSub">Tippe zum Öffnen!</p><div class="cstage" id="cStage"><div class="rays"></div><div class="glow"></div>${chestSvg(t)}</div><div class="cgot" id="cGot">+<span>0</span>${GEMSVG}</div><button class="btn" id="cDone" style="background:#fff;color:${c.d};box-shadow:0 4px 0 ${c.d}">${preview?'SCHLIESSEN':'EINSAMMELN'}</button>`;
+  ov.innerHTML=sp+`<h2>${c.n.toUpperCase()}</h2><p class="csub" id="cSub">Tippe zum Öffnen!</p><div class="cstage" id="cStage"><div class="rays"></div><div class="glow"></div>${chestSvg(t)}</div><div class="cgot" id="cGot">+<span>0</span>${GEMSVG}</div>${pro?`<div class="cpro" id="cPro" data-notr><div class="cprow">${full?`<span>${L2('Deine Schilde sind schon voll,<br>dafür bekommst du','Your shields are already full,<br>so you get')} <b>+${c.x}</b> ${GEMSVG}</span>`:`${SHIELDSVG}<b>${L2('+1 Streak-Schild','+1 streak shield')}</b>`}</div><p>${again?L2('Danke, dass du noch Pro bist!','Thanks for staying Pro!'):L2('Danke, dass du Pro bist!','Thanks for being Pro!')} 💛</p></div>`:''}<button class="btn" id="cDone" style="background:#fff;color:${c.d};box-shadow:0 4px 0 ${c.d}">${preview?'SCHLIESSEN':'EINSAMMELN'}</button>`;
   ov.classList.remove('hide');
   const st=$('#cStage'),ch=st.querySelector('.chest'),lid=ch.querySelector('.lid'),rays=st.querySelector('.rays'),glow=st.querySelector('.glow');
   await ch.animate([{transform:'translateY(-120%) scale(.6)',opacity:0},{transform:'translateY(4%) scale(1.06,.92)',opacity:1,offset:.7},{transform:'translateY(-3%) scale(.97,1.03)',offset:.85},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.3,.7,.4,1)'}).finished;
@@ -3444,7 +3447,11 @@ async function openChest(entry,preview){
     fl.push(a.finished.then(()=>{g.remove();const target=Math.round(amt*(k+1)/N);const from=shown;shown=target;num.textContent=target;got.animate([{transform:'scale(1.15)'},{transform:'none'}],{duration:180});coin(0,1+(Math.random()-.5)*.06,.8)}))}
   await Promise.all(fl);num.textContent=amt;
   coin(0,1.0,1);coin(.09,1.12,.9);coin(.18,1.25,.8);
-  if(!preview){if(t==='pro')S.proGift=giftMonth();S.gems+=amt;const i=S.chests.indexOf(entry);if(i>=0)S.chests.splice(i,1);if(t===4)award('sess60');save();setGems()}
+  if(!preview){if(pro){S.proGift=giftMonth();if(full)S.gems+=c.x;else S.shields++}S.gems+=amt;const i=S.chests.indexOf(entry);if(i>=0)S.chests.splice(i,1);if(t===4)award('sess60');save();setGems()}
+  if(pro){const [row,thx]=$('#cPro').children,pop=el=>el.animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.12)',offset:.6},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out',fill:'forwards'}).finished;
+    await nap(350);arp(['E5','G5','C6'],.08,0,.14);await pop(row);
+    if(full){await nap(500);for(let k=1;k<=5;k++){num.textContent=amt+Math.round(c.x*k/5);got.animate([{transform:'scale(1.15)'},{transform:'none'}],{duration:120});coin(0,1+k*.05,.7);await nap(110)}}
+    await nap(250);await pop(thx)}
   const btn=$('#cDone');btn.classList.add('show');
   await new Promise(r=>btn.onclick=r);
   ov.classList.add('hide');ov.innerHTML='';chestBusy=false;
@@ -3624,7 +3631,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v162';
+const BUILD='dartsman-v163';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
