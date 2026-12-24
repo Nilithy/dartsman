@@ -847,7 +847,7 @@ body:not(.nonav){padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 body.nonav{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 body.nonav .mus{bottom:calc(9px + env(safe-area-inset-bottom))}
 body:has(#game:not(.hide)),body:has(#winOv:not(.hide)){padding-bottom:0!important}
-body:has(#profOv:not(.hide)) #musBtn,body:has(#rateOv:not(.hide)) #musBtn,body:has(#proOv:not(.hide)) #musBtn,body:has(#stOv:not(.hide)) #musBtn{display:none!important}
+body:has(#profOv:not(.hide)) #musBtn,body:has(#rateOv:not(.hide)) #musBtn,body:has(#proOv:not(.hide)) #musBtn,body:has(#stOv:not(.hide)) #musBtn,body:has(#recOv:not(.hide)) #musBtn{display:none!important}
 body:has(#play:not(.hide)) .mus{display:none}
 body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-inset-bottom))}
 #play .ptop .back{display:none}
@@ -857,7 +857,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .profov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;animation:fin .25s both}
 .probdg{flex:none!important;background:#ffc800;color:#3c2a00;font-size:12px;font-weight:900;border-radius:8px;padding:2px 8px;letter-spacing:.04em}
 .probdg{display:inline-block;vertical-align:middle;line-height:1.5}
-.prolink{border-color:#ffc800}.gcardp{border-color:#ffc800}.gcardp>div{min-width:0}@media(max-width:375px){.gcardp{flex-wrap:wrap}.gcardp>.btn{width:100%;justify-content:center}}.gch{display:grid;place-items:center}.gch .chest{width:44px;height:42px}.adbot{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid #ffc800;border-radius:16px;padding:10px 12px;margin-top:10px;background:var(--card)}.adbot>i{font-style:normal;font-size:24px;text-align:center}.adbot b{display:block;font-weight:900}.adbot small{display:block;color:var(--mute);font-weight:700;font-size:13px;line-height:1.3}.adbot .btn{min-height:44px;padding:0 14px;font-size:15px}.pvthr{display:flex;flex-wrap:wrap;gap:5px}.pvthr span{min-width:34px;text-align:center;padding:3px 6px;border-radius:8px;background:var(--line);font-weight:900;font-size:14px;font-variant-numeric:tabular-nums}.pvthr .hi{background:#ff9600;color:#1d1d1d}.pvthr .no{color:var(--mute)}.prolink>b{font-size:22px;line-height:1}
+.recnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.recnav b{font-size:18px;font-weight:900}.recnav button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:20px}.recnav button:disabled{opacity:.3}.recimg{display:block;width:100%;aspect-ratio:4/5;border-radius:20px;background:#1a1240}.recbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.recbtn .btn:only-child{grid-column:1/-1}.prolink{border-color:#ffc800}.gcardp{border-color:#ffc800}.gcardp>div{min-width:0}@media(max-width:375px){.gcardp{flex-wrap:wrap}.gcardp>.btn{width:100%;justify-content:center}}.gch{display:grid;place-items:center}.gch .chest{width:44px;height:42px}.adbot{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid #ffc800;border-radius:16px;padding:10px 12px;margin-top:10px;background:var(--card)}.adbot>i{font-style:normal;font-size:24px;text-align:center}.adbot b{display:block;font-weight:900}.adbot small{display:block;color:var(--mute);font-weight:700;font-size:13px;line-height:1.3}.adbot .btn{min-height:44px;padding:0 14px;font-size:15px}.pvthr{display:flex;flex-wrap:wrap;gap:5px}.pvthr span{min-width:34px;text-align:center;padding:3px 6px;border-radius:8px;background:var(--line);font-weight:900;font-size:14px;font-variant-numeric:tabular-nums}.pvthr .hi{background:#ff9600;color:#1d1d1d}.pvthr .no{color:var(--mute)}.prolink>b{font-size:22px;line-height:1}
 .prohero{text-align:center;margin:0 0 14px}.prohero svg{width:120px}.prohero h2{font-size:24px;margin-top:6px}
 .proft{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:18px;padding:12px;margin-top:8px;background:var(--card)}.proft>i{flex:none;width:44px;height:44px;display:grid;place-items:center;font-style:normal;font-size:30px;line-height:1}.proft .shld{width:44px;height:44px}.proft b{display:block;font-weight:900;font-size:17px;line-height:1.2}.proft small{display:block;color:var(--mute);font-weight:700;line-height:1.3;margin-top:2px}.proft .prost{color:var(--ink);font-weight:900}
 .proplans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
@@ -1109,7 +1109,7 @@ body:has(#done:not(.hide)) #doneBtn{bottom:calc(58px + env(safe-area-inset-botto
 }
 </style>
 <div class="chestov hide" id="chestOv"></div>
-<div class="profov hide" id="profOv"></div><div class="profov hide" id="rateOv"></div><div class="profov hide" id="proOv"></div><div class="profov hide" id="stOv"></div>
+<div class="profov hide" id="profOv"></div><div class="profov hide" id="rateOv"></div><div class="profov hide" id="proOv"></div><div class="profov hide" id="stOv"></div><div class="profov hide" id="recOv"></div>
 <div class="sheetov hide" id="frSheet"></div>
 <button class="mus" id="musBtn" aria-label="Musik" aria-pressed="false" title="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 2.7v13.3a3 3 0 1 1-2-2.83V6.03l-8 2z"/></svg></button>
 <script src="config.js"></script>
@@ -1713,6 +1713,8 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1
    ${ft('🤖',L2('Bot auf deinem Niveau','Bot at your level'),L2('Spielt immer so gut wie du und wird mit dir besser.','Always plays as well as you and gets better with you.'),on?L2(`Spielt gerade Ø ${myAvg().av}`,`Currently plays Ø ${myAvg().av}`):'')}
    ${ft(`<span class="gch">${chestSvg('pro')}</span>`,L2('Monatliches Geschenk','Monthly gift'),L2(`Jeden Monat eine Pro-Truhe mit ${PROCH.g[0]} Gems.`,`A Pro chest with ${PROCH.g[0]} gems every month.`),on&&!giftOpen()?L2('Das nächste gibt es am ','Next one on ')+proDay(giftNext()):'')}
    ${giftOpen()?`<button class="btn prowide" data-gift="1" style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('GESCHENK ÖFFNEN','OPEN GIFT')}</button>`:''}
+   ${ft('🎉',L2('Monatsrückblick','Monthly recap'),L2('Deine besten Momente des Monats als Karte zum Teilen.','Your best moments of the month as a card to share.'))}
+   ${on?`<button class="btn ghost prowide" data-rec="${giftMonth()}">${L2('RÜCKBLICK ANSEHEN','VIEW RECAP')}</button>`:''}
    <p class="note" style="margin:8px 4px 0">${L2('Hinweis: Die Statistiken bringen dir nicht so viel, wenn du nur wenig X01 (z. B. 301 oder 501) spielst.','Note: the statistics are less useful if you rarely play X01 (e.g. 301 or 501).')}</p>
    ${on?`<button class="btn blue prowide" data-pro="stats">${L2('STATISTIKEN ANSEHEN','SEE STATISTICS')}</button>
      <div class="card prosub"><b>${p.plan==='year'?L2('Jahresabo','Yearly plan'):L2('Monatsabo','Monthly plan')} · ${eur(PRO[p.plan])}</b><small>${p.canceled?L2('Gekündigt. Pro läuft noch bis ','Cancelled. Pro stays active until '):p.src==='test'?L2('Test läuft bis ','Test runs until '):L2('Nächste Verlängerung: ','Next renewal: ')}${proDay(p.until)}</small>
@@ -1745,6 +1747,82 @@ function stDart(p,d){if(p.pid!=='me'||G.type!=='x01')return;const s=p.st||(p.st=
 function stVisit(p,bust,won){const s=p.st;if(!s||G.type!=='x01'||!G.visit.length)return;const v=bust?0:G.visit.reduce((a,d)=>a+dval(d),0);
   s.n++;if(v>=60)s.b[v>=180?3:v>=140?2:v>=100?1:0]++;s.hv=Math.max(s.hv,v);if(s.lv<3){s.f+=v;s.fd+=G.visit.length}s.lv++;if(won)s.co=Math.max(s.co,v)}
 function stOut(p){if(!p||!p.st||!p.st.n)return {};const s=Object.assign({},p.st);delete s.lv;return{st:s}}
+
+/* ---------- Monatsrückblick (Pro) ---------- */
+let recM='',recD=null,recErr='',recBlob=null,recUrl='',recTok=0,recMsg='';
+const recShift=(m,k)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+k,1);return dayStr(d).slice(0,7)};
+const recMs=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).getTime();
+const recName=(m,y)=>new Date(recMs(m)).toLocaleDateString(LOC(),y?{month:'long',year:'numeric'}:{month:'long'});
+/* in der ersten Woche liegt der Rückblick für den letzten Monat auf der Startseite, bis man ihn ansieht */
+const recNew=()=>{const l=recShift(giftMonth(),-1);return isPro()&&new Date().getDate()<=7&&(S.recSeen||'')<l&&(S.days||[]).some(d=>d.startsWith(l))};
+const recCard=(m,a)=>`<div class="ccard gcardp" data-notr><i aria-hidden="true" style="font-style:normal;font-size:40px;line-height:1">🎉</i><div><b>${L2(`Dein Rückblick für ${recName(m)}`,`Your ${recName(m)} recap`)}</b><small>${L2('Deine besten Momente als Karte zum Teilen','Your best moments as a card to share')}</small></div><button class="btn" ${a} style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('ANSEHEN','VIEW')}</button></div>`;
+/* alles für einen Monat zusammenrechnen */
+function recCalc(m){const from=recMs(m),nx=recShift(m,1),to=recMs(nx),keep=stData;let A,V;stData=recD;try{A=stAgg(from,to);V=stAgg(recMs(recShift(m,-1)),from)}finally{stData=keep}
+  const days=new Set((S.days||[]).filter(d=>d.startsWith(m))),fz=frozen();let run=0,best=0;
+  for(const d=new Date(from);d.getTime()<to;d.setDate(d.getDate()+1)){const k=dayStr(d);if(days.has(k))best=Math.max(best,++run);else if(!fz.has(k))run=0}
+  const g=[];(recD.g||[]).forEach(x=>{if(x.dn)g.push(x)});(recD.s||[]).forEach(x=>(Array.isArray(x.blocks)?x.blocks:[]).forEach(b=>(b.x||[]).forEach(y=>g.push(Object.assign({at:x.at},y)))));
+  const mg=g.filter(x=>x.at>=from&&x.at<to),top=(l,f)=>l.reduce((a,x)=>f(x)>(a?f(a):0)?x:a,null);
+  const av=top(mg.filter(x=>x.dn>=9),x=>+x.av||0),hv=top(mg,x=>+((x.st||{}).hv)||0),co=top(mg,x=>+((x.st||{}).co)||0);
+  const fl=Object.entries(A.f).filter(([,v])=>v[0]>=30).sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0])[0],day=Object.entries(A.mins).sort((a,b)=>b[1]-a[1])[0];
+  const on=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'long'});
+  let mo=null;const n180=A.b[3]||0;
+  if(n180){const x=mg.filter(x=>(x.st||{}).b&&x.st.b[3]).sort((a,b)=>a.at-b.at)[0];mo=n180>1?L2(`${n180}× die 180 geworfen!`,`Hit ${n180} × 180!`):L2(`180 geworfen am ${on(x.at)}!`,`Hit a 180 on ${on(x.at)}!`)}
+  else if(co&&co.st.co>=100)mo=L2(`${co.st.co} ausgecheckt am ${on(co.at)}`,`Checked out ${co.st.co} on ${on(co.at)}`);
+  else if(hv&&hv.st.hv>=100)mo=L2(`${hv.st.hv} Punkte in einer Aufnahme`,`${hv.st.hv} points in one visit`);
+  else if(best>=7)mo=L2(`${best} Tage am Stück trainiert`,`Trained ${best} days in a row`);
+  else if(av)mo=L2(`Ein Spiel mit Average ${n1(+av.av)}`,`A game with a ${n1(+av.av)} average`);
+  else if(day&&day[1]>=1)mo=L2(`${n0(day[1])} Minuten am ${on(parseDay(day[0]))}`,`${n0(day[1])} minutes on ${on(parseDay(day[0]))}`);
+  const t=[];const add=(v,l)=>t.push([v,l]);
+  if(days.size)add(n0(days.size),L2(days.size===1?'Trainingstag':'Trainingstage',days.size===1?'training day':'training days'));if(A.darts)add(n0(A.darts),L2('Darts geworfen','darts thrown'));
+  if(best>1)add(L2(`${best} Tage`,`${best} days`),L2('längste Serie','longest streak'));if(av)add(n1(+av.av),L2('bester Average','best average'));
+  if(A.co)add(n0(A.co),L2('höchster Checkout','highest checkout'));if(A.w)add(n0(A.w),L2(A.w===1?'Spiel gewonnen':'Spiele gewonnen',A.w===1?'game won':'games won'));
+  if(A.hv)add(n0(A.hv),L2('höchste Aufnahme','highest visit'));if(fl&&fl[1][1])add(`${fl[0]} · ${Math.round(fl[1][1]/fl[1][0]*100)} %`,L2('bestes Trainingsfeld','best practice field'));
+  const up=V.min>=10&&A.min>V.min*1.05?Math.round((A.min/V.min-1)*100):0;
+  return{m,min:Math.round(A.min),mo,t:t.slice(0,6),up:up&&up<1000?L2(`${up} % mehr als im ${recName(recShift(m,-1))}`,`${up}% more than in ${recName(recShift(m,-1))}`):'',has:A.min>=1||days.size>0}}
+const recTime=n=>n<60?L2(`${n} Min.`,`${n} min`):L2(`${Math.floor(n/60)} Std. ${n%60} Min.`,`${Math.floor(n/60)} h ${n%60} min`);
+/* Dartsman mit eigenem Skin als Bild: das SVG braucht dafür seine Farben und Muster selbst */
+function recFig(){const dark=x=>x.replace(/light-dark\([^,()]+,([^()]+)\)/g,'$1'),v=dark(skStyle(Object.assign({col:'def',pat:'def',dart:'def'},S.skin||{}))),defs=document.getElementById('skStripe').closest('svg').innerHTML;
+  const x=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="750" viewBox="0 0 200 250" style="${v};--fig:var(--skfig,#f1f7fb);--hf:#1b2b32"><style>.ln{fill:none;stroke:var(--fig);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.cap{display:var(--capd,none)}</style>${defs}${dark(fig())}</svg>`;
+  const doc=new DOMParser().parseFromString(x,'text/html').querySelector('svg'),out=new XMLSerializer().serializeToString(doc);
+  return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),4000);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(out)})}
+async function recDraw(c){try{await Promise.race([Promise.all([document.fonts.load('900 60px Nunito'),document.fonts.load('800 30px Nunito')]),wait(2500)])}catch(e){}
+  const im=await recFig(),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F=(w,z)=>`${w} ${z}px Nunito,system-ui,sans-serif`;
+  const tx=(t,X,Y,z,col,max,w=900,al='left')=>{x.textAlign=al;x.fillStyle=col;x.font=F(w,z);while(max&&z>20&&x.measureText(t).width>max)x.font=F(w,z-=2);x.fillText(t,X,Y)};
+  const box=(X,Y,w,h,rad,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(X+rad,Y);x.arcTo(X+w,Y,X+w,Y+h,rad);x.arcTo(X+w,Y+h,X,Y+h,rad);x.arcTo(X,Y+h,X,Y,rad);x.arcTo(X,Y,X+w,Y,rad);x.fill()};
+  const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#3a2a86');g.addColorStop(.5,'#1a1d45');g.addColorStop(1,'#131f24');x.fillStyle=g;x.fillRect(0,0,W,H);
+  /* Dartscheibe als Hintergrund */
+  x.save();x.translate(862,330);for(let i=0;i<20;i++){x.beginPath();x.moveTo(0,0);x.arc(0,0,400,(i*18-9)*Math.PI/180,(i*18+9)*Math.PI/180);x.fillStyle=i%2?'rgba(255,255,255,.055)':'rgba(255,255,255,.015)';x.fill()}
+  x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=16;[392,235].forEach(q=>{x.beginPath();x.arc(0,0,q,0,7);x.stroke()});x.restore();
+  tx('dartsman',72,112,50,'#58cc6a');tx(recName(c.m),72,262,124,'#fff',600);
+  tx(c.m.slice(0,4)+' · '+((S.acc&&S.acc.name)||'Dartsman'),72,322,40,'#c4bdf0',600,800);
+  tx(recTime(c.min),72,442,84,'#ffc800',600);tx(L2('trainiert und gespielt','of practice and games'),72,492,36,'#d9e1e7',600,800);if(c.up)tx('↑ '+c.up,72,544,32,'#6fdc80',600,800);
+  if(im)x.drawImage(im,700,120,340,425);
+  let y=590;if(c.mo){box(72,y,936,146,34,'#ffc800');tx(L2('BESTER MOMENT','BEST MOMENT'),112,y+52,28,'#5c4500',0,900);tx(c.mo,112,y+112,52,'#1d1d1d',856);y+=170}
+  const n=c.t.length,rows=Math.ceil(n/2),h=Math.min(170,(1290-y-24*(rows-1))/Math.max(1,rows));
+  c.t.forEach(([v,l],i)=>{const wide=n%2&&i===n-1,X=72+(i%2)*480,Y=y+Math.floor(i/2)*(h+24),w=wide?936:456;box(X,Y,w,h,30,'rgba(255,255,255,.09)');tx(v,X+34,Y+h/2+10,66,'#fff',w-68);tx(l,X+34,Y+h/2+52,31,'#c3ced5',w-68,800)});
+  return new Promise(res=>cv.toBlob(res,'image/png'))}
+async function openRec(m,pv){if(!isPro()&&!(pv&&isDev())){openPro();return}const o=$('#recOv'),tok=++recTok;recM=m||giftMonth();recD=null;recErr='';recMsg='';recBlob=null;renderRec();o.classList.remove('hide');o.scrollTop=0;
+  try{if(isPro()){await cloudSync();recD=await proCall('dm_pro_stats',{})}else recD={s:S.sessions||[],g:S.games||[]}}catch(e){recErr=e.message||L2('Das hat nicht geklappt.','That did not work.')}
+  if(tok===recTok)recShow(recM)}
+async function recShow(m){recM=m;recBlob=null;recMsg='';const tok=++recTok;
+  if(m<giftMonth()&&(S.recSeen||'')<m&&isPro()){S.recSeen=m;save();renderChests()}
+  renderRec();if(!recD||recErr)return;const c=recCalc(m);if(!c.has)return;
+  const b=await recDraw(c);if(tok!==recTok)return;if(b){if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(b);recBlob=b}else recErr=L2('Das Bild konnte nicht erstellt werden.','The image could not be created.');renderRec()}
+const recFile=()=>new File([recBlob],`dartsman-${recM}.png`,{type:'image/png'});
+function renderRec(){const o=$('#recOv'),c=recD&&!recErr?recCalc(recM):null,cur=giftMonth(),can=recBlob&&navigator.canShare&&navigator.canShare({files:[recFile()]});
+  o.innerHTML=`<div class="profwrap" data-notr><div class="rhead"><button class="back" data-rc="close" aria-label="${L2('Zurück','Back')}">←</button><h1>${L2('Monatsrückblick','Monthly recap')}</h1>${PROB}</div>
+   <div class="recnav"><button data-rc="-1" aria-label="${L2('Monat davor','Previous month')}"${recM<=recShift(cur,-12)?' disabled':''}>‹</button><b>${recName(recM,1)}${recM===cur?L2(' (bis jetzt)',' (so far)'):''}</b><button data-rc="1" aria-label="${L2('Monat danach','Next month')}"${recM>=cur?' disabled':''}>›</button></div>
+   ${recErr?`<p class="mute">${esc(recErr)}</p><button class="btn ghost prowide" data-rc="retry">${L2('NOCHMAL VERSUCHEN','TRY AGAIN')}</button>`:c&&!c.has?`<div class="card" style="text-align:center"><svg class="mz idle" viewBox="0 0 200 250" style="width:96px" aria-hidden="true">${fig()}</svg><p class="mute" style="margin:6px 0 0">${L2('In diesem Monat ist noch nichts gespeichert. Trainier oder spiel eine Runde, dann füllt sich deine Karte.','Nothing saved for this month yet. Practice or play a round to fill your card.')}</p></div>`
+   :recBlob?`<img class="recimg" src="${recUrl}" alt="${esc([recName(recM,1),recTime(c.min),c.mo,...c.t.map(q=>q[1]+': '+q[0])].filter(Boolean).join(', '))}">
+     <div class="recbtn">${can?`<button class="btn" data-rc="share">${L2('TEILEN','SHARE')}</button>`:''}<button class="btn${can?' ghost':''}" data-rc="save">${L2('BILD SPEICHERN','SAVE IMAGE')}</button></div><p class="note" role="status" style="text-align:center">${esc(recMsg)}</p>`
+   :`<div class="recimg" role="status" aria-label="${L2('Lädt…','Loading…')}"></div>`}</div>`}
+$('#recOv').addEventListener('click',async e=>{const t=e.target.closest('[data-rc]');if(!t)return;const k=t.dataset.rc;
+  if(k==='close'){recTok++;$('#recOv').classList.add('hide')}
+  else if(k==='retry')openRec(recM,true);
+  else if(k==='1'||k==='-1'){if(recD)recShow(recShift(recM,+k))}
+  else if(k==='save'){const a=document.createElement('a');a.href=recUrl;a.download=`dartsman-${recM}.png`;document.body.appendChild(a);a.click();a.remove()}
+  else if(k==='share'){try{await navigator.share({files:[recFile()]})}catch(er){if(er.name!=='AbortError'){recMsg=L2('Teilen hat nicht geklappt. Speicher das Bild und verschick es dann.','Sharing did not work. Save the image and send it instead.');renderRec()}}}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rec]');if(t)openRec(t.dataset.rec==='pv'?'':t.dataset.rec,t.dataset.rec==='pv')});
 
 /* ---------- Ausführliche Statistiken ---------- */
 let stData=null,stR=30,stErr='';
@@ -2589,7 +2667,7 @@ function mergeRemote(R){
   O.xp=(R.xp||0)+delta;
   O.gems=Math.max(0,(R.gems||0)+((L.gems||0)-(L.gemsBase==null?0:L.gemsBase)));
   if((L.wipe||0)>(R.wipe||0)&&shopVal(R)>=1000){O.gems=L.gems||0;O.owned=Object.assign({},L.owned||{})}
-  O.proGift=[L.proGift||'',R.proGift||''].sort().pop();
+  O.recSeen=[L.recSeen||'',R.recSeen||''].sort().pop();O.proGift=[L.proGift||'',R.proGift||''].sort().pop();
   O.wipe=Math.max(L.wipe||0,R.wipe||0);O.gemsBase=O.gems;
   if((R.adm||0)>(L.adm||0)){O.days=(R.days||[]).slice();O.frozen=(R.frozen||[]).slice();O.cut=R.cut||null;O.cutAt=R.cutAt||null;O.vac=R.vac||null;O.badges=Object.assign({},R.badges||{});O.xpd=Object.assign({},R.xpd||{});O.bsel=(O.bsel||[]).filter(id=>O.badges[id]);O.owned=Object.assign({},R.owned||{});O.shields=R.shields||0;O.skin=Object.assign({},R.skin||O.skin)}
   /* Server hat unmögliche XP gekürzt (dm_save): gekürzte Tage übernehmen, nur seitdem Gesammeltes kommt dazu */
@@ -3044,6 +3122,7 @@ function renderProAdm(){const b=$('#proAdm');if(!b)return;if(!isDev()){b.innerHT
    <small class="mute">${L2('Funktioniert auch, wenn dein Pro-Test gerade aus ist.','Works even if your Pro test is off.')}</small>
    <div class="devfr"><button data-pro="page">⭐ ${L2('Pro-Seite','Pro page')}</button><button data-pro="stats">📈 ${L2('Statistiken','Statistics')}</button></div>
    <b>${L2('Monatsgeschenk','Monthly gift')}</b>${giftCard('data-gift="pv"')}<small class="mute" style="margin-top:-14px">${L2('So steht es auf der Startseite. Hier bekommst du keine Gems gutgeschrieben.','This is how it looks on the home screen. You don’t get any gems here.')}</small>
+   <b>${L2('Monatsrückblick','Monthly recap')}</b>${recCard(giftMonth(),'data-rec="pv"')}<small class="mute" style="margin-top:-14px">${L2('Die Karte liegt mit Pro in der ersten Woche eines Monats für den letzten Monat auf der Startseite. Hier siehst du den aktuellen Monat mit deinen echten Daten.','With Pro, this card is on the home screen in the first week of a month, for the month before. Here you see the current month with your real data.')}</small>
    <b>${L2('Bot auf deinem Niveau','Bot at your level')}</b>
    <small class="mute">${m.n?L2(`Dein Average: ${m.av} (${m.n===1?'letztes X01-Spiel':`letzte ${m.n} X01-Spiele`})`,`Your average: ${m.av} (last ${m.n} X01 game${m.n===1?'':'s'})`):L2(`Du hast noch kein X01-Spiel, der Bot startet bei ${m.av}.`,`No X01 games yet, the bot starts at ${m.av}.`)}. ${L2('Stell hier einen anderen ein, um zu sehen, wie er dann wirft.','Change it here to see how the bot throws then.')}</small>
    <div class="pnrow"><span>Average</span><div class="pnstep"><button data-pvav="-10">-10</button><button data-pvav="-1">-1</button><b style="min-width:44px;text-align:center;font-size:20px">${pvAv}</b><button data-pvav="1">+1</button><button data-pvav="10">+10</button></div></div>
@@ -3315,7 +3394,7 @@ function renderChests(){
     hc.innerHTML=`<div class="serbox">${chestSvg(nt)}<div><b>Serie läuft!</b><small>Trainier oder spiel noch ca. ${m} Min., dann bekommst du die ${T(CHESTS[nt].n)}.</small></div>${h.t>=0?`<button class="btn ghost" id="serTakeH">${T(CHESTS[h.t].n)} nehmen</button>`:''}</div>`}
   else if(hc){const n=0;hc.innerHTML=n?`<button class="ccard" id="hChestGo">${chestSvg(S.chests[0])}<div><b>${n>1?n+' Truhen warten auf dich':CHESTS[S.chests[0]].n+' wartet auf dich'}</b><small>Tipp zum Öffnen</small></div><span class="btn" style="background:#1cb0f6;box-shadow:0 4px 0 #1899d6">ÖFFNEN</span></button>`:''}
   const hr=$('#hRepair');if(hr){const gap=streakBroken(),free=isPro()&&S.pro.rep;hr.innerHTML=gap?`<div class="ccard rcard"><svg class="rfl" viewBox="0 0 24 24"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z"/></svg><div><b>Dein Streak von ${S.streak} ${S.streak===1?'Tag':'Tagen'} ist gerissen</b><small>${free||S.gems>=100?'Hol ihn dir zurück, bevor du wieder trainierst.':'Du brauchst 100 Gems, du hast '+S.gems+'.'}</small><small id="repMsg" role="status" style="color:var(--r)"></small></div>${free?`<button class="btn" id="repairPro" data-notr style="background:#ff9600;box-shadow:0 4px 0 #d97d00">${L2('KOSTENLOS','FREE')}</button>`:`<button class="btn" id="repairGo" style="background:#ff9600;box-shadow:0 4px 0 #d97d00"${S.gems>=100?'':' disabled'}>100 ${GEMSVG}</button>`}</div>`:''}
-  {const g=$('#hGift');if(g)g.innerHTML=giftOpen()?giftCard('data-gift="1"'):''}
+  {const g=$('#hGift');if(g)g.innerHTML=(recNew()?recCard(recShift(giftMonth(),-1),`data-rec="${recShift(giftMonth(),-1)}"`):'')+(giftOpen()?giftCard('data-gift="1"'):'')}
   const cp=$('#cPrev');if(cp&&!cp.childElementCount)cp.innerHTML=CHESTS.map((c,i)=>`<button data-chestprev="${i}">${chestSvg(i)}${c.min<60?c.min+' Min.':'1 Std.'}</button>`).join('');
 }
 /* ein Geschenk pro Kalendermonat, der Monat wird mit dem Fortschritt gespeichert */
@@ -3545,7 +3624,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v161';
+const BUILD='dartsman-v162';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
