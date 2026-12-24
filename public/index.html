@@ -1745,9 +1745,9 @@ async function repairPro(btn){const gap=streakBroken();if(!gap||proBusy)return;p
 function stDart(p,d){if(p.pid!=='me'||G.type!=='x01')return;const s=p.st||(p.st={n:0,b:[0,0,0,0],f:0,fd:0,da:0,dh:0,hv:0,co:0,lv:0,sg:{}});
   const k=d.n?(d.m===3?'T':d.m===2?'D':'S')+d.n:'0';s.sg[k]=(s.sg[k]||0)+1;
   if(G.dout){const r=p.score;if((r<=40&&r%2===0)||(r===50&&G.visit.length===3)){s.da++;if(d.m===2&&dval(d)===r)s.dh++}}}
-/* jede eigene Aufnahme: Punkte, First 9 und höchster Checkout */
+/* jede eigene Aufnahme: Punkte, First 9 und höchster Checkout (cw = der Weg, z. B. „T20 D16“) */
 function stVisit(p,bust,won){const s=p.st;if(!s||G.type!=='x01'||!G.visit.length)return;const v=bust?0:G.visit.reduce((a,d)=>a+dval(d),0);
-  s.n++;if(v>=60)s.b[v>=180?3:v>=140?2:v>=100?1:0]++;s.hv=Math.max(s.hv,v);if(s.lv<3){s.f+=v;s.fd+=G.visit.length}s.lv++;if(won)s.co=Math.max(s.co,v)}
+  s.n++;if(v>=60)s.b[v>=180?3:v>=140?2:v>=100?1:0]++;s.hv=Math.max(s.hv,v);if(s.lv<3){s.f+=v;s.fd+=G.visit.length}s.lv++;if(won&&v>=s.co){s.co=v;s.cw=G.visit.filter(d=>d.n).map(dname).join(' ')}}
 function stOut(p){if(!p||!p.st||!p.st.n)return {};const s=Object.assign({},p.st);delete s.lv;return{st:s}}
 
 /* ---------- Monatsrückblick (Pro) ---------- */
@@ -1765,15 +1765,20 @@ function recCalc(m){const from=recMs(m),nx=recShift(m,1),to=recMs(nx),keep=stDat
   const g=[];(recD.g||[]).forEach(x=>{if(x.dn)g.push(x)});(recD.s||[]).forEach(x=>(Array.isArray(x.blocks)?x.blocks:[]).forEach(b=>(b.x||[]).forEach(y=>g.push(Object.assign({at:x.at},y)))));
   const mg=g.filter(x=>x.at>=from&&x.at<to),top=(l,f)=>l.reduce((a,x)=>f(x)>(a?f(a):0)?x:a,null);
   const av=top(mg.filter(x=>x.dn>=9),x=>+x.av||0),hv=top(mg,x=>+((x.st||{}).hv)||0),co=top(mg,x=>+((x.st||{}).co)||0);
-  const fl=Object.entries(A.f).filter(([,v])=>v[0]>=30).sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0])[0],day=Object.entries(A.mins).sort((a,b)=>b[1]-a[1])[0];
+  const fl=Object.entries(A.f).filter(([,v])=>v[0]>=30).sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0])[0];
   const on=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'long'});
-  let mo=null;const n180=A.b[3]||0;
-  if(n180){const x=mg.filter(x=>(x.st||{}).b&&x.st.b[3]).sort((a,b)=>a.at-b.at)[0];mo=n180>1?L2(`${n180}× die 180 geworfen!`,`Hit ${n180} × 180!`):L2(`180 geworfen am ${on(x.at)}!`,`Hit a 180 on ${on(x.at)}!`)}
-  else if(co&&co.st.co>=100)mo=L2(`${co.st.co} ausgecheckt am ${on(co.at)}`,`Checked out ${co.st.co} on ${on(co.at)}`);
-  else if(hv&&hv.st.hv>=100)mo=L2(`${hv.st.hv} Punkte in einer Aufnahme`,`${hv.st.hv} points in one visit`);
-  else if(best>=7)mo=L2(`${best} Tage am Stück trainiert`,`Trained ${best} days in a row`);
-  else if(av)mo=L2(`Ein Spiel mit Average ${n1(+av.av)}`,`A game with a ${n1(+av.av)} average`);
-  else if(day&&day[1]>=1)mo=L2(`${n0(day[1])} Minuten am ${on(parseDay(day[0]))}`,`${n0(day[1])} minutes on ${on(parseDay(day[0]))}`);
+  /* bester Moment: immer etwas vom Board. Der höchste Wert gewinnt */
+  const n180=A.b[3]||0,M=[],mom=(w,x)=>M.push([w,x]);
+  if(n180){const x=mg.filter(x=>(x.st||{}).b&&x.st.b[3]).sort((a,b)=>a.at-b.at)[0];mom(105,n180>1?L2(`${n180}× die 180 geworfen!`,`Hit ${n180} × 180!`):L2(`180 geworfen am ${on(x.at)}!`,`Hit a 180 on ${on(x.at)}!`))}
+  if(co){const v=co.st.co,w=co.st.cw;mom(40+v/2,w?w.includes(' ')?L2(`${w} Checkout (${v})`,`${w} checkout (${v})`):L2(`${w} Checkout`,`${w} checkout`):L2(`${v} ausgecheckt am ${on(co.at)}`,`Checked out ${v} on ${on(co.at)}`))}
+  /* besiegte Bots: Stufe steht im Spiel (bl), bei alten Spielen im Namen, bei Trainings im Block */
+  let bl=0;const inM=x=>x.at>=from&&x.at<to;(recD.g||[]).filter(x=>inM(x)&&x.mw).forEach(x=>{bl=Math.max(bl,+x.bl||0,...[...String(x.ps||'').matchAll(/(?:^|, )Bot (\d+)(?=,|$)/g)].map(q=>Math.min(10,+q[1])))});
+  (recD.s||[]).filter(inM).forEach(x=>(Array.isArray(x.blocks)?x.blocks:[]).forEach(b=>{if(b.t==='bot'&&b.wins)bl=Math.max(bl,+b.lv||0)}));
+  if(bl)mom(10+bl*9,L2(`Bot auf Stufe ${bl} besiegt`,`Beat the level ${bl} bot`));
+  if(hv&&hv.st.hv>=60)mom(hv.st.hv/2.2,L2(`${hv.st.hv} Punkte in einer Aufnahme`,`${hv.st.hv} points in one visit`));
+  if(av)mom(20,L2(`Ein Spiel mit Average ${n1(+av.av)}`,`A game with a ${n1(+av.av)} average`));
+  if(fl&&fl[1][1])mom(10,L2(`${fl[0]} zu ${Math.round(fl[1][1]/fl[1][0]*100)} % getroffen`,`Hit ${fl[0]} ${Math.round(fl[1][1]/fl[1][0]*100)}% of the time`));
+  const mo=M.length?M.sort((a,b)=>b[0]-a[0])[0][1]:null;
   const t=[];const add=(v,l)=>t.push([v,l]);
   if(days.size)add(n0(days.size),L2(days.size===1?'Trainingstag':'Trainingstage',days.size===1?'training day':'training days'));if(A.darts)add(n0(A.darts),L2('Darts geworfen','darts thrown'));
   if(best>1)add(L2(`${best} Tage`,`${best} days`),L2('längste Serie','longest streak'));if(av)add(n1(+av.av),L2('bester Average','best average'));
@@ -2555,7 +2560,7 @@ function win(p){
   if(offer)S.held={t:gct,a:gct>=0&&meQ?placeGems(gct,rk.get(meQ),nP):0,co:gct>=0?co:[],ttl:title(),min:total};
   const newChest=!offer&&gct>=0&&!pd.chest?(meQ?{t:gct,a:placeGems(gct,rk.get(meQ),nP)}:gct):null;if(newChest!=null)S.chests.push(newChest);
   const gAt=pd.at||Date.now();S.games=S.games.filter(g=>g.at!==gAt);
-  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts,...stOut(meG)}:{}),...(meG&&G.ps.length>1?{mw:p.pid==='me'?1:0}:{})});S.games=S.games.slice(-60);
+  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts,...stOut(meG)}:{}),...(meG&&G.ps.length>1?{mw:p.pid==='me'?1:0}:{}),...(p.pid==='me'&&G.ps.some(q=>q.bot)?{bl:Math.max(...G.ps.map(q=>q.bot||0))}:{})});S.games=S.games.slice(-60);
   save();
   try{wake&&wake.release()}catch(e){}
   arp(['C5','E5','G5','C6'],.13,0,.16);beep(NT.E6,.3,.55,.6);vib([80,60,80,60,240]);
@@ -3631,7 +3636,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v163';
+const BUILD='dartsman-v164';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
