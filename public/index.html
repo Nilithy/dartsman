@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .stage{position:relative;min-height:160px;display:grid;align-items:center}
 .hboard{position:absolute;inset:0;margin:auto;height:100%;max-width:100%;opacity:0;pointer-events:none}
 .bdfr{margin-top:8px;border:2px solid var(--line);border-radius:16px;background:var(--card)}.bdfr summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:900;color:var(--b)}.bdfr summary::-webkit-details-marker{display:none}.bdfr summary::before{content:none}.bdfr summary{font-size:16px}.bdfr[open] summary i{transform:rotate(180deg)}.bdfr summary i{font-style:normal;transition:transform .2s}
-#bdFrList{padding:0 12px 12px}#bdFrList .saved{display:flex;flex-wrap:wrap;gap:8px}#bdFrList .sv.in{opacity:1;border-color:var(--g);background:color-mix(in srgb,var(--g) 18%,var(--card))}.bdwith{font-weight:800;color:var(--mute);margin:-4px 0 4px}
+#bdFrList{padding:0 12px 12px}#bdFrList .saved{display:flex;flex-wrap:wrap;gap:8px}#bdFrList .sv.in{opacity:1;border-color:var(--g);background:color-mix(in srgb,var(--g) 18%,var(--card))}.bdwith{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 8px}.bdwith.hide{display:none}.bdwith span{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 11px;border:2px solid var(--line);border-radius:999px;font-weight:800;font-size:14px;color:var(--mute);transition:border-color .3s,color .3s,background .3s}.bdwith i{width:10px;height:10px;border-radius:50%;flex:none}.bdwith .on{color:var(--ink);border-color:var(--g);background:color-mix(in srgb,var(--g) 18%,var(--card))}
 .bdbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;text-align:left;padding:8px 16px}
 .bdbtn svg{width:44px;height:55px;flex:none}.bdbtn span{display:block;flex:1}.bdbtn small{display:block;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:0}
 #buddy{text-align:center}
@@ -499,7 +499,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 <main id="buddy" class="wrap hide">
   <div class="bdhead"><button class="x" id="bdQuit" aria-label="Beenden">×</button><h2>Training mit Dartsman</h2></div>
   <div class="bdtime" id="bdTime">0:00</div>
-  <div class="bdwith hide" id="bdWith"></div>
+  <div class="bdwith hide" id="bdWith" data-notr></div>
   <div class="bdsub"><span id="bdXp">+0 XP</span> · <span id="bdSt">Noch 5 Min. bis zum Streak</span></div>
   <section class="hero bdhero" id="bdHero">
     <svg class="mascot mz idle" id="bdFig" viewBox="0 0 200 250" aria-hidden="true"></svg>
@@ -508,7 +508,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
       <div class="hlabel" id="bdLabel"><span style="display:inline-block"></span></div>
     </div>
   </section>
-  <p class="bdnote">Trainier einfach drauflos, Dartsman wirft nebenher mit. Du bekommst 1 XP pro Minute, ab 5 Minuten am Tag zählt es für deinen Streak.</p>
+  <p class="bdnote" id="bdNote" data-notr></p>
   <div class="bdbtns"><button class="btn ghost" id="bdPause">Pause</button><button class="btn" id="bdEnd">BEENDEN</button></div>
 </main>
 <main id="done" class="wrap hide">
@@ -1386,7 +1386,7 @@ async function throwAnim(ctx,T,opt={}){
   let a1=0.25,x1,y1;for(let k=0;k<3;k++){x1=tx-42*s*Math.cos(a1);y1=ty-42*s*Math.sin(a1);const H=Math.max(18,Math.abs(x1-x0)*.18);a1=Math.atan2((y1-y0)+4*H,x1-x0)}
   const H=Math.max(18,Math.abs(x1-x0)*.18),kf=[];
   for(let i=0;i<=24;i++){const u=i/24,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-4*H*u*(1-u),a=Math.atan2((y1-y0)-4*H*(1-2*u),x1-x0);kf.push({opacity:1,transform:`translate(${x}px,${y}px) rotate(${a}rad) scale(${s})`})}
-  const d=document.createElement('div');d.className='hdartf';d.style.opacity=0;d.innerHTML=`<svg viewBox="-20 -12 64 24" width="64" height="24">${dart('')}</svg>`;ctx.hero.appendChild(d);
+  const d=document.createElement('div');d.className='hdartf';d.style.cssText=(ctx.skin||'')+';opacity:0';d.innerHTML=`<svg viewBox="-20 -12 64 24" width="64" height="24">${dart('')}</svg>`;ctx.hero.appendChild(d);
   await d.animate(kf,{duration:440,delay:t0+D*REL,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'}).finished.catch(()=>{});
   const fl=ctx.flash;fl.setAttribute('cx',T.p[0]);fl.setAttribute('cy',T.p[1]);
   fl.animate([{opacity:1,r:4},{opacity:0,r:26}],{duration:600,easing:'cubic-bezier(.2,.7,.4,1)'});
@@ -1492,12 +1492,22 @@ function bdRender(){
 
   $('#bdPause').textContent=B.run?'Pause':'Weiter';
 }
+/* mit Freunden: nach jeder Aufnahme ist der nächste Dartsman dran, jeder mit seinem eigenen Skin */
+function bdLook(){const w=B&&B.crew.length>1?B.crew[B.turn]:null;BD.skin=w?skStyle(skinOf(w)):'';BD.fig.style.cssText=BD.skin;
+  $('#bdWith').querySelectorAll('span').forEach((e,i)=>e.classList.toggle('on',!!w&&i===B.turn))}
+async function bdNext(tok){
+  if(B.crew.length<2)return;
+  const mv=kf=>BD.fig.animate(kf,{duration:350,easing:E,fill:'forwards'}),out=mv([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-40px)'}]);
+  await wait(350);
+  if(B&&B.tok===tok){B.turn=(B.turn+1)%B.crew.length;bdLook();const i=mv([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}]);await wait(400);i.cancel()}
+  out.cancel();
+}
 async function bdLoop(tok){
   await wait(900);
   while(B&&B.tok===tok){
     if(!B.run||document.hidden){await wait(500);continue}
-    const stuck=[];
-    for(let k=0;k<3&&B&&B.tok===tok&&B.run;k++){
+    const stuck=[];let k=0;
+    for(;k<3&&B&&B.tok===tok&&B.run;k++){
       const T=bdTarget(),r=await throwAnim(BD,T,{t0:150});
       if(!B||B.tok!==tok){r.d.remove();return}
       B.darts++;if(T.good)B.good++;bdRender();
@@ -1509,7 +1519,7 @@ async function bdLoop(tok){
     }
     await wait(1400);
     stuck.forEach(r=>r.d.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}).finished.then(()=>r.d.remove()));
-    await wait(1600);
+    if(k===3&&B&&B.tok===tok){await wait(450);if(B&&B.tok===tok)await bdNext(tok);await wait(B&&B.crew.length>1?400:1150)}else await wait(1600);
   }
 }
 /* Freunde fürs Dartsman-Training: bekommen XP, Streak-Tag, Truhe und Quest-Minuten */
@@ -1524,20 +1534,24 @@ $('#bdFrList').addEventListener('click',e=>{const b=e.target.closest('[data-bdf]
 function bdStart(){
   B={tok:Math.random(),acc:0,run:Date.now(),good:0,darts:0,timer:null};
   const wf=(S.bdFr||[]).map(id=>(fBoard||[]).find(f=>f.id===id)).filter(Boolean);B.fr=wf.map(f=>f.id);
-  $('#bdWith').classList.toggle('hide',!wf.length);$('#bdWith').textContent=wf.length?(isEn()?'With ':'Mit ')+wf.map(f=>f.name).join(', '):'';
+B.crew=[{me:1,name:L2('Du','You'),col:meCol()},...wf];B.turn=0;
+  $('#bdWith').classList.toggle('hide',!wf.length);$('#bdWith').innerHTML=wf.length?B.crew.map(f=>`<span><i style="background:${esc(f.col||'#2fb344')}"></i>${esc(f.name)}</span>`).join(''):'';bdLook();
+  $('#bdNote').textContent=(wf.length?L2('Trainiert einfach drauflos, eure Dartsmans werfen abwechselnd nebenher mit. Ihr bekommt','Just start practicing, your Dartsmans take turns throwing along. You all get'):L2('Trainier einfach drauflos, Dartsman wirft nebenher mit. Du bekommst','Just start practicing, Dartsman throws along. You get'))+L2(' 1 XP pro Minute, ab 5 Minuten am Tag zählt es für ',' 1 XP per minute, and from 5 minutes a day it counts towards your streak.')+(isEn()?'':wf.length?'euren Streak.':'deinen Streak.');
   show('buddy');bdRender();getWake();
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   B.timer=setInterval(bdRender,1000);bdLoop(B.tok);
 }
 function bdStop(save){
   if(!B)return;const ms=bdElapsed(),b=B;clearInterval(b.timer);B=null;
-  BD.hero.querySelectorAll('.hdartf').forEach(x=>x.remove());settle(BD.fig,'idle');
+  BD.hero.querySelectorAll('.hdartf').forEach(x=>x.remove());settle(BD.fig,'idle');bdLook();
   if(!save||ms<30000){try{wake&&wake.release()}catch(e){}show('home');renderHome();return}
   const xp=Math.floor(ms/60000),day=dayStr();(b.fr||[]).forEach(id=>{(S.giftQ=S.giftQ||[]).push({to:id,xp,st:ms>=MINSTREAK*60000,day,g:'Training mit Dartsman [M'+Math.min(999,xp)+':'+Math.min(999,bdDarts(ms))+']'})});if(S.giftQ&&S.giftQ.length)setTimeout(flushGifts,300);
   qEvent('darts',bdDarts(ms));
   R={blocks:[{t:'buddy',m:ms/60000,darts:0,hits:0,dg:b.good,dd:b.darts}]};finish();
 }
 $('#buddyBtn').onclick=bdStart;
+/* gemerkte Freunde nach dem App-Start laden, damit sie angezeigt werden und mitwerfen */
+setTimeout(()=>{if((S.bdFr||[]).length)renderBdFr()},1500);
 $('#bdPause').onclick=()=>{if(!B)return;if(B.run){B.acc+=Date.now()-B.run;B.run=0}else B.run=Date.now();bdRender()};
 $('#bdEnd').onclick=()=>bdStop(true);
 $('#bdQuit').onclick=()=>bdStop(true);
@@ -3479,7 +3493,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v159';
+const BUILD='dartsman-v160';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
