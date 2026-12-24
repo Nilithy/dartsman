@@ -556,7 +556,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 #play .botbox{margin-top:12px;padding:10px 12px;gap:8px}
 #play .botlvl b{font-size:15px;display:grid;line-height:1.2}#play .botlvl b small{font-weight:800;color:var(--mute);font-size:12px}
 #play #addBot{min-height:40px;padding:0 14px;width:auto;font-size:15px}
-#play #playGo{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:5;margin-top:14px;min-height:56px}
+#play #playGo{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:4;margin-top:14px;min-height:56px}
 .pc .lgs{display:block;font-size:11px;font-weight:900;color:var(--b);margin-top:2px}.pc .lgs.st{color:#ff9600}
 .chiprow button{min-width:64px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:16px;box-shadow:0 3px 0 var(--line)}
 .chiprow button.on{background:var(--b);border-color:var(--bd);color:#fff;box-shadow:0 3px 0 var(--bd)}
@@ -3758,7 +3758,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v179';
+const BUILD='dartsman-v180';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
