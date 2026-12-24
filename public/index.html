@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fnum .o{opacity:0}.fnum .n{transform:none!important}}
 .trov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s}
-.trov.on{opacity:1}.trbox{background:#1b2a33;border:2px solid #e5484d;border-radius:20px;padding:26px 22px 20px;max-width:340px;width:100%;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.trov.on{opacity:1}.trbox{background:#1b2a33;color:#fff;border:2px solid #e5484d;border-radius:20px;padding:26px 22px 20px;max-width:340px;width:100%;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .trov.on .trbox{transform:scale(1)}.tric{font-size:46px;animation:trsh .5s 2}.trbox p{font-size:18px;font-weight:800;margin:10px 0 18px;line-height:1.35}
 .trok{width:100%;min-height:50px;background:#e5484d;box-shadow:0 4px 0 #a8282c}.trbar{height:10px;border-radius:6px;background:#2c3e48;overflow:hidden}.trbar i{display:block;height:100%;width:0;background:#e5484d;animation:trfill 2s linear forwards}
 @keyframes trsh{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes trfill{to{width:100%}}
@@ -327,6 +327,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
     <div id="admAcc"></div>
   </section>
   <section class="sec card devcard" id="mailBox"></section>
+  <section class="sec card devcard" id="flagBox"></section>
   <section class="sec card devcard" id="trollAdm"><b style="font-size:18px">🚨 Cheat-Warnung</b>
     <small class="mute">Beim nächsten Öffnen kommt 3× die Warnung, danach wird alles zurückgesetzt. An dich selbst (Nilithy) kommen nur die Popups, es wird nichts gelöscht. Wer Benachrichtigungen an hat, bekommt zusätzlich einen Push.</small>
     <input id="trName" class="pnin" style="width:100%;box-sizing:border-box" maxlength="16" placeholder="Name des Accounts" autocomplete="off">
@@ -1453,8 +1454,8 @@ function bdTarget(){
   const n=ORDER[Math.floor(Math.random()*20)],a=seg(n)+(Math.random()*12-6),outer=Math.random()<.5,r=outer?(112+Math.random()*44)*K:(24+Math.random()*68)*K;
   return {l:String(n),meh:1,p:pt(r,a).map(Number)};
 }
-/* beim Dartsman-Training zählen alle 12 Sekunden 3 Darts (für die Darts-Quests) */
-const bdDarts=ms=>Math.floor(ms/12000)*3;
+/* beim Dartsman-Training zählen alle 20 Sekunden 3 Darts (für die Darts-Quests) */
+const bdDarts=ms=>Math.floor(ms/20000)*3;
 function bdElapsed(){return B?B.acc+(B.run?Date.now()-B.run:0):0}
 function bdRender(){
   if(!B)return;const ms=bdElapsed(),min=ms/60000,today=dayStr();
@@ -1835,7 +1836,7 @@ function finish(){
   S.dayMin.m+=exact;                                /* minutes trained today, all sessions */
   let extended=false;
   if(S.dayMin.m>=MINSTREAK&&!S.days.includes(today)){S.days.push(today);recompute();extended=true;S.back=false}
-  addXp(xp);S.sessions.push({at:Date.now(),min,xp,blocks:bl});qEvent('min',exact);qEvent('darts',darts);qEvent('hits',hits);qEvent('dbl',bl.filter(b=>b.t==='dbl').reduce((a,b)=>a+b.hits,0));qEvent('atc',bl.reduce((a,b)=>a+(b.laps||0),0));if(exact>=1)qEvent('day',1,today);S.sessions=S.sessions.slice(-100);save();if(darts>0)award('sess1');if(exact>=60)award('sess60');
+  addXp(xp);S.sessions.push({at:Date.now(),min,xp,blocks:bl});qEvent('min',exact);const okH=b=>b.darts?Math.floor(b.hits*capDarts(b.darts,b.m)/b.darts):0;qEvent('darts',tb.reduce((a,b)=>a+capDarts(b.darts,b.m),0));qEvent('hits',tb.reduce((a,b)=>a+okH(b),0));qEvent('dbl',bl.filter(b=>b.t==='dbl').reduce((a,b)=>a+okH(b),0));qEvent('atc',bl.reduce((a,b)=>a+(b.laps||0),0));if(exact>=1)qEvent('day',1,today);S.sessions=S.sessions.slice(-100);save();if(darts>0)award('sess1');if(exact>=60)award('sess60');
   const tot=(R.series||0)+exact,ct=chestFor(tot),tnt=ct+1<CHESTS.length?ct+1:-1,toffer=tnt>=0&&!R.take;
   S.held=null;if(toffer)S.held={t:ct,a:0,co:[],ttl:'Training',min:tot};else if(ct>=0)S.chests.push(ct);save();
   const st=liveStreak(),left=Math.max(0,Math.ceil(MINSTREAK-S.dayMin.m));
@@ -2224,7 +2225,7 @@ function newLeg(){
 }
 function sessWin(p){
   const b=R.blocks[R.i];b.games++;const me=p.pid==='me';if(me)b.wins++;qEvent('game',1);if(me)qEvent('win',1);
-  const mine=G.ps.find(q=>q.pid==='me');if(mine){b.darts+=mine.darts;qEvent('darts',mine.qd||0)}
+  const mine=G.ps.find(q=>q.pid==='me');if(mine){b.darts+=mine.darts;qEvent('darts',capDarts(mine.qd,(Date.now()-G.started)/60000))}
   arp(me?['C5','E5','G5','C6']:['E5','C5'],.13,0,.16);
   const w=$('#winOv');
   w.innerHTML=`<svg class="mz ${me?'cheer':'idle'}" viewBox="0 0 200 250" style="width:120px;${figOf({pid:'me'})}" aria-hidden="true">${fig()}</svg>
@@ -2249,7 +2250,7 @@ function win(p){
     if(!(paid&&paid.meWon))S.wins=(S.wins||0)+1;award('win1');if(S.wins>=10)award('win10');if(G.type==='cricket')award('cricket');
     const bl=Math.max(0,...G.ps.filter(q=>q.bot).map(q=>q.bot));if(bl>=1)award('bot1');if(bl>=5)award('bot5');if(bl>=10)award('bot10');feedWin(vs,bl)}
   const ms=Date.now()-G.started,exact=ms/60000,pd=paid||{min:0,xp:0,qd:0,meWon:false,at:0,gifts:false,chest:false},prevHeld=S.held,meG=G.ps.find(q=>q.pid==='me');
-  if(meG){if(!paid)qEvent('game',1);qEvent('day',1,dayStr());if(p.pid==='me'&&!pd.meWon)qEvent('win',1);qEvent('darts',(meG.qd||0)-pd.qd)}
+  if(meG){if(!paid)qEvent('game',1);qEvent('day',1,dayStr());if(p.pid==='me'&&!pd.meWon)qEvent('win',1);qEvent('darts',capDarts(meG.qd,exact)-pd.qd)}
   /* streak + XP: a game of 1.5 minutes or more counts for the day */
   const today=dayStr(),old=liveStreak();
   if(!S.dayMin||S.dayMin.d!==today)S.dayMin={d:today,m:0};
@@ -2260,14 +2261,14 @@ function win(p){
   /* Serie: Minuten aus vorherigen Runden zählen mit, solange man weiterspielt */
   const total=(G.series||0)+exact,gct=chestFor(total),nt=gct+1<CHESTS.length?gct+1:-1,offer=nt>=0,rk=gameRanks(p),nP=G.ps.length;
   const meQ=G.ps.find(q=>q.pid==='me'),co=[],newGifts=[];
-  G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc){const a=gct>=0?placeGems(gct,rk.get(q),nP):0;co.push({to:pl.acc,a});const bm=q.bd&&q.bd.length?' [B'+bMask(q.bd)+']':'',qm=' [Q'+(q===p?1:0)+Math.min(9,q.qt||0)+Math.min(9,q.qf||0)+(q.qd?':'+Math.min(999,q.qd):'')+']',tt=title().slice(0,bm?8:16)+qm+bm;if(!pd.gifts)newGifts.push({to:pl.acc,xp,st:ms>=90000,day:today,g:offer?tt+' [T-1]':gct>=0?tt+` [T${gct}:${a}]`:tt})}});
+  G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc){const a=gct>=0?placeGems(gct,rk.get(q),nP):0;co.push({to:pl.acc,a});const bm=q.bd&&q.bd.length?' [B'+bMask(q.bd)+']':'',qm=' [Q'+(q===p?1:0)+Math.min(9,q.qt||0)+Math.min(9,q.qf||0)+(q.qd?':'+Math.min(999,capDarts(q.qd,exact)):'')+']',tt=title().slice(0,bm?8:16)+qm+bm;if(!pd.gifts)newGifts.push({to:pl.acc,xp,st:ms>=90000,day:today,g:offer?tt+' [T-1]':gct>=0?tt+` [T${gct}:${a}]`:tt})}});
   /* Geschenke gehen erst raus, wenn das Sieg-Fenster zu ist: bis dahin lässt sich der letzte Dart noch zurücknehmen */
   if(newGifts.length)S.giftQ=[...(S.giftQ||[]),...newGifts];
   S.held=null;
   if(offer)S.held={t:gct,a:gct>=0&&meQ?placeGems(gct,rk.get(meQ),nP):0,co:gct>=0?co:[],ttl:title(),min:total};
   const newChest=!offer&&gct>=0&&!pd.chest?(meQ?{t:gct,a:placeGems(gct,rk.get(meQ),nP)}:gct):null;if(newChest!=null)S.chests.push(newChest);
   const gAt=pd.at||Date.now();S.games=S.games.filter(g=>g.at!==gAt);
-  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact)});S.games=S.games.slice(-60);
+  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts}:{})});S.games=S.games.slice(-60);
   save();
   try{wake&&wake.release()}catch(e){}
   arp(['C5','E5','G5','C6'],.13,0,.16);beep(NT.E6,.3,.55,.6);vib([80,60,80,60,240]);
@@ -2289,7 +2290,7 @@ function win(p){
   const wu=$('#wUndo');if(wu)wu.onclick=()=>{w.classList.add('hide');
     const q0=(S.giftQ||[]).length;if(newGifts.length)S.giftQ=(S.giftQ||[]).filter(g=>!newGifts.includes(g));
     const back=q0-(S.giftQ||[]).length===newGifts.length,ci=newChest==null?-1:S.chests.indexOf(newChest);if(ci>=0&&!chestBusy)S.chests.splice(ci,1);
-    paid={min:Math.max(pd.min,exact),xp:Math.max(pd.xp,xp),qd:meG?meG.qd||0:0,meWon:pd.meWon||p.pid==='me',at:gAt,gifts:pd.gifts||!back,chest:pd.chest||(newChest!=null&&(ci<0||chestBusy))};
+    paid={min:Math.max(pd.min,exact),xp:Math.max(pd.xp,xp),qd:meG?capDarts(meG.qd,exact):0,meWon:pd.meWon||p.pid==='me',at:gAt,gifts:pd.gifts||!back,chest:pd.chest||(newChest!=null&&(ci<0||chestBusy))};
     S.held=prevHeld;save();undoDart()};
   /* Reihenfolge: Sieg → Flamme → Truhe */
   const nst=liveStreak(),chest=newChest!=null;
@@ -2318,8 +2319,8 @@ $('#keys').addEventListener('click',e=>{
 function gameEnd(ms,keep){const pd=paid||{min:0,xp:0,qd:0};paid=null;const exact=ms/60000,today=dayStr(),old=liveStreak(),tot=(G.series||0)+exact,ct=chestFor(tot);
   if(!S.dayMin||S.dayMin.d!==today)S.dayMin={d:today,m:0};S.dayMin.m+=Math.max(0,exact-pd.min);let ext=false;
   if((ms>=90000||S.dayMin.m>=MINSTREAK)&&!S.days.includes(today)){S.days.push(today);recompute();ext=true;S.back=false}
-  const xp=Math.floor(exact);addXp(Math.max(0,xp-pd.xp));{const me=G.ps.find(q=>q.pid==='me');if(me)qEvent('darts',(me.qd||0)-pd.qd)}
-  G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc&&!pd.gifts&&(xp>0||ms>=90000))(S.giftQ=S.giftQ||[]).push({to:pl.acc,xp,st:ms>=90000,day:today,g:title().slice(0,20)+(q.qd?' [Q000:'+Math.min(999,q.qd)+']':'')})});
+  const xp=Math.floor(exact);addXp(Math.max(0,xp-pd.xp));{const me=G.ps.find(q=>q.pid==='me');if(me)qEvent('darts',capDarts(me.qd,exact)-pd.qd)}
+  G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc&&!pd.gifts&&(xp>0||ms>=90000))(S.giftQ=S.giftQ||[]).push({to:pl.acc,xp,st:ms>=90000,day:today,g:title().slice(0,20)+(q.qd?' [Q000:'+Math.min(999,capDarts(q.qd,exact))+']':'')})});
   const h=S.held;S.held=null;
   /* neues Spiel wählen: Minuten bleiben als Serie stehen, Truhe wächst im nächsten Spiel weiter */
   if(keep)S.held={t:ct,a:h&&h.a||0,co:h&&h.co||[],ttl:title(),min:tot};
@@ -2338,6 +2339,8 @@ $('#gQuit').onclick=()=>{const q=$('#gQuit');if(!G)return;const ms=Date.now()-G.
   if(q.dataset.sure&&G&&G.sess){delete q.dataset.sure;q.textContent='×';$('#skip').click();return}if(q.dataset.sure){gTok++;G=null;delete q.dataset.sure;q.textContent='×';try{wake&&wake.release()}catch(e){}show('play');renderPlay();if(S.held&&S.held.t+1<CHESTS.length)heldView();else if(grantHeld())setTimeout(openPending,400)}else{q.dataset.sure=1;q.textContent='?';setTimeout(()=>{delete q.dataset.sure;q.textContent='×'},2500)}};
 
 /* ---------- XP per day (weekly leaderboard) ---------- */
+/* mehr als 20 Darts pro Minute (+6) schafft niemand: der Rest zählt nicht für Quests (gleiche Grenze wie dm_save in Supabase) */
+function capDarts(n,min){return Math.min(n||0,Math.floor(min*20)+6)}
 function addXp(n,day){feedSoon();S.xp+=n;if(!S.xpd)S.xpd={};const t=day||dayStr();S.xpd[t]=(S.xpd[t]||0)+n;const cut=dayStr(new Date(Date.now()-40*864e5));for(const k in S.xpd)if(k<cut)delete S.xpd[k];cloudSoon()}
 if(!S.xpd){S.xpd={};[...(S.sessions||[]).map(e=>[e.at,e.xp||0]),...(S.games||[]).map(e=>[e.at,Math.floor(e.min||0)])].forEach(([at,x])=>{const k=dayStr(new Date(at));S.xpd[k]=(S.xpd[k]||0)+x});save()}
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
@@ -2362,7 +2365,7 @@ function mergeRemote(R){
   const L=S;
   if((L.wiped||0)!==(R.wiped||0)){const W=(L.wiped||0)>(R.wiped||0)?L:R,O=Object.assign(structuredClone(DEF),structuredClone(W));
     for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];if(W!==L){O.chests=[];O.held=null}
-    O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);
+    O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);mergeWarn(O,L,R);
     O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp||0;O.gemsBase=O.gems||0;O.set=Object.assign({},DEF.set,W.set||{},{lang:(L.set||{}).lang||'de'});
     S=O;fixSkin();applySkin();recompute();saveRaw();setTimeout(checkTroll,600);return}
   const newer=(R.mt||0)>(L.mt||0),B=newer?R:L,O=Object.assign(structuredClone(DEF),structuredClone(B));
@@ -2381,12 +2384,19 @@ function mergeRemote(R){
   if((L.wipe||0)>(R.wipe||0)&&shopVal(R)>=1000){O.gems=L.gems||0;O.owned=Object.assign({},L.owned||{})}
   O.wipe=Math.max(L.wipe||0,R.wipe||0);O.gemsBase=O.gems;
   if((R.adm||0)>(L.adm||0)){O.days=(R.days||[]).slice();O.frozen=(R.frozen||[]).slice();O.cut=R.cut||null;O.cutAt=R.cutAt||null;O.vac=R.vac||null;O.badges=Object.assign({},R.badges||{});O.xpd=Object.assign({},R.xpd||{});O.bsel=(O.bsel||[]).filter(id=>O.badges[id]);O.owned=Object.assign({},R.owned||{});O.shields=R.shields||0;O.skin=Object.assign({},R.skin||O.skin)}
-  O.adm=Math.max(L.adm||0,R.adm||0);O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
+  /* Server hat unmögliche XP gekürzt (dm_save): gekürzte Tage übernehmen, nur seitdem Gesammeltes kommt dazu */
+  if((R.cl||0)>(L.cl||0)){O.xpd=Object.assign({},R.xpd||{});if(delta>0){const t=dayStr();O.xpd[t]=(O.xpd[t]||0)+delta}}
+  O.cl=Math.max(L.cl||0,R.cl||0);
+  O.adm=Math.max(L.adm||0,R.adm||0);O.troll=[L.troll,R.troll].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.trollDone=Math.max(L.trollDone||0,R.trollDone||0);mergeWarn(O,L,R);O.feedSeen=Math.max(+L.feedSeen||0,+R.feedSeen||0);O.chests=L.chests||[];
   const dm=[L.dayMin,R.dayMin].filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.m||0)-(b.m||0));O.dayMin=dm.pop()||null;
   for(const k of LOCAL_KEYS)if(k in L)O[k]=L[k];O.chests=L.chests||[];
   O.acc=L.acc;O.giftQ=L.giftQ;O.music=L.music;O.bOpen=L.bOpen;O.xpAcc=L.xpAcc;O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp;
   S=O;fixSkin();applySkin();recompute();saveRaw();setTimeout(checkTroll,600);
 }
+/* Verwarnung vom Admin (dm_admin_warn): entfernte Spiele (rm) kommen auch von anderen Geräten nicht zurück */
+function mergeWarn(O,L,R){O.warn=[L.warn,R.warn].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.warnDone=Math.max(L.warnDone||0,R.warnDone||0);
+  O.rm=[...new Set([...(L.rm||[]),...(R.rm||[])])];if(O.rm.length){const ok=x=>!O.rm.includes(x.at);O.sessions=(O.sessions||[]).filter(ok);O.games=(O.games||[]).filter(ok)}
+  setTimeout(checkWarn,700)}
 function cloudData(){const o={};for(const k in S)if(!LOCAL_KEYS.includes(k))o[k]=S[k];o.mt=S.mt||0;return o}
 let syncing=null;
 async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncing;syncing=(async()=>{
@@ -2425,7 +2435,7 @@ function renderFriends(){
   else{
     const k=fMode==='all'?'xp':'week_xp';
     const rows=world?bd.rows:[...fBoard].sort((x,y)=>y[k]-x[k]||x.name.localeCompare(y.name));
-    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?`${n} ${n===1?'player':'players'} this week`:`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?` · you are #${m.rank}`:` · du bist Platz ${m.rank}`):''}</p>`}
+    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?`${n} ${n===1?'player':'players'} this week`:`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?` · you are #${m.rank}`:` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?'You are banned from the worldwide leaderboard. Others cannot see you here.':'Du bist für die Weltrangliste gesperrt. Andere sehen dich hier nicht.'}</p>`}
     list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak)}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
     if(!world&&rows.length<2)list+='<p class="empty">Noch keine Freunde. Gib unten den Code eines Freundes ein oder schick ihm deinen.</p>';
   }
@@ -2543,11 +2553,20 @@ async function checkTroll(){if(trollOn||!trollPend())return;trollOn=true;const t
     await twait(300);await trollBox('Deine Data wird resetet...',false);
     if(tr.w){const keep={acc:S.acc,set:S.set,tut:1,push:S.push,pushAsk:S.pushAsk,music:S.music,feedSeen:S.feedSeen};
       S=Object.assign(structuredClone(DEF),keep,{gems:0,badges:{},owned:{},skin:{},bsel:[],games:[],xpd:{},frozen:[],chests:[],held:null,wins:0,r123:0,n180:0,dayMin:null,
-        troll:tr,trollDone:tr.t,wiped:Date.now(),mt:Date.now(),xpBase:0,gemsBase:0});
+        troll:tr,trollDone:tr.t,warn:S.warn,warnDone:S.warnDone,rm:S.rm||[],cl:S.cl||0,wiped:Date.now(),mt:Date.now(),xpBase:0,gemsBase:0});
       fixSkin();applySkin();recompute();save();setGems();$('#tXp').textContent=S.xp;$('#tStreak').textContent=liveStreak();renderHome();
       try{await rpc('dm_save',{p_token:S.acc.token,p_data:cloudData()})}catch(e){}cloudSyncOld()}
     else{S.trollDone=tr.t;save();cloudSync()}
   }finally{trollOn=false}}
+let warnOn=false;
+async function checkWarn(){const w=S.warn;if(warnOn||trollOn||trollPend()||!w||!(w.t>(S.warnDone||0)))return;if(R||G||!$('#buddy').classList.contains('hide')){setTimeout(checkWarn,5000);return}
+  warnOn=true;const en=isEn(),xp=+w.xp||0,g=+w.gems||0,what=[xp?xp+' XP':'',g?g+' Gems':''].filter(Boolean).join(en?' and ':' und ');
+  try{await trollBox(`<b style="display:block;font-size:21px;margin-bottom:8px">${en?'Suspicious activity detected':'Auffälliges Verhalten gesehen'}</b>`
+    +(en?`The progress from it${what?' ('+what+')':''} has been removed.`:`Der Fortschritt daraus${what?' ('+what+')':''} wurde rausgenommen.`)+'<br><br>'
+    +(w.ban?(en?'Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.':'Weil das nochmal passiert ist, bist du für die Weltrangliste gesperrt und wirst dort nicht mehr angezeigt.')
+      :(en?'If it happens again, you will be banned from the worldwide leaderboard.':'Passiert das nochmal, wirst du für die Weltrangliste gesperrt.')),true);
+    S.warnDone=Math.max(S.warnDone||0,w.t);save();cloudSync()}finally{warnOn=false}
+  checkWarn()}
 $('#trSend').onclick=async()=>{const m=$('#trMsg'),b=$('#trSend'),n=$('#trName').value.trim();if(!S.acc||!n)return;m.textContent='';b.disabled=true;b.style.opacity=.6;
   try{const r=await rpc('dm_admin_get',{p_token:S.acc.token,p_name:n});const me=r.name.toLowerCase()===S.acc.name.toLowerCase(),d=structuredClone(r.data||{});
     d.troll={t:Date.now(),w:!me};
@@ -2823,8 +2842,8 @@ async function renderDev(){
   if(devFr===null){devFr=[];try{const r=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()});devFr=(r||[]).filter(x=>!x.me)}catch(e){devMsgV='Freunde konnten nicht geladen werden.'}renderDev()}
 }
 let devXpV=15,devChV=1,devStV=true,devMeV=false,devMsgV='';
-function renderAdmLink(){const l=$('#admLink');if(!l)return;if(!(isDev()&&cloudOn())){l.innerHTML='';return}const n=(mailL||[]).filter(x=>!x.done).length;l.innerHTML=`<button class="setlink" id="openAdm" style="margin:12px 0 0;border-color:#8b5cf6">🛠️ Admin-Panel${n?`<span class="mcount">📬 ${n}</span>`:''}<span style="margin-left:auto;color:var(--mute)">›</span></button>`;if(mailL===null&&!renderAdmLink.busy){renderAdmLink.busy=1;loadMail().finally(()=>renderAdmLink.busy=0)}}
-$('#admLink').addEventListener('click',e=>{if(e.target.closest('#openAdm')){show('admin');devFr=null;renderDev();renderAdm();renderAnimAdm();renderMail();loadMail()}});
+function renderAdmLink(){const l=$('#admLink');if(!l)return;if(!(isDev()&&cloudOn())){l.innerHTML='';return}const n=(mailL||[]).filter(x=>!x.done).length,fn=(flagL||[]).length;l.innerHTML=`<button class="setlink" id="openAdm" style="margin:12px 0 0;border-color:#8b5cf6">🛠️ Admin-Panel${n?`<span class="mcount">📬 ${n}</span>`:''}${fn?`<span class="mcount">🔎 ${fn}</span>`:''}<span style="margin-left:auto;color:var(--mute)">›</span></button>`;if(mailL===null&&!renderAdmLink.busy){renderAdmLink.busy=1;Promise.all([loadMail(),loadFlags()]).finally(()=>renderAdmLink.busy=0)}}
+$('#admLink').addEventListener('click',e=>{if(e.target.closest('#openAdm')){show('admin');devFr=null;renderDev();renderAdm();renderAnimAdm();renderMail();loadMail();renderFlags();loadFlags()}});
 $('#admBack').onclick=()=>{show('settings');renderHome();renderAdmLink()};
 /* Account bearbeiten */
 let adT=null,adE=null,adMsg='';
@@ -2932,6 +2951,34 @@ $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('butto
   if(t.dataset.mdone){const x=(mailL||[]).find(m=>String(m.id)===t.dataset.mdone);if(!x)return;x.done=!x.done;renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:x.id,p_done:x.done,p_delete:false})}catch(er){}return}
   if(t.dataset.mdel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Löschen'}},2500);return}
     const id=+t.dataset.mdel;mailL=(mailL||[]).filter(m=>m.id!==id);renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:id,p_done:null,p_delete:true})}catch(er){}return}});
+/* Auffälliges (nur Nilithy): der Server markiert, entschieden wird von Hand */
+let flagL=null,flagErr='',banL=[],flagMsg='';
+const FLAGT={xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
+  darts:f=>`${f.val} Darts in ${f.ref} Min. eingetragen. Gezählt werden höchstens 20 pro Minute.`,
+  hits:f=>`${Math.round(f.val)} % Treffer auf Doppel oder Bull bei ${f.ref} Darts.`,
+  avg:f=>f.ref>0?`Average ${f.val}, vorher im Schnitt ${f.ref}.`:`Average ${f.val}, noch keine Spiele zum Vergleichen.`,
+  days:f=>`${f.val} neue Trainingstage auf einmal. Vielleicht wurde die Handy-Uhr verstellt.`,
+  new:f=>`Neuer Account, der direkt mit ${f.val} XP angefangen hat.`,
+  gift:f=>`Wollte einem Freund ${f.val} XP an einem Tag geben. Erlaubt sind ${f.ref}.`};
+async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr='';banL=await rpc('dm_admin_bans',{p_token:S.acc.token})||[]}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
+const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f.days+(f.days===1?' Trainingstag':' Trainingstage'):''].filter(Boolean).join(', ');
+  return (f.ban?'Schon gesperrt. ':f.strikes?'Schon einmal verwarnt. ':'')+(w?'Warnen nimmt weg: '+w:'Hier gibt es nichts wegzunehmen, es kommt nur das Popup.')};
+function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
+  b.innerHTML=`<b style="font-size:18px">🔎 Auffälliges ${l.length?`<span class="mcount">${l.length}</span>`:''}</b>
+   <small class="mute">Das ist nur ein Hinweis, manche sind einfach gut. Von allein passiert nichts. „Warnen“ nimmt nur den Fortschritt daraus weg und zeigt der Person ein Popup. Beim zweiten Mal fliegt sie aus der Weltrangliste.</small>
+   <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><small class="mute">${flagTake(f)}</small><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-id="${f.id}">${f.strikes&&!f.ban?'⛔ Sperren':'🚨 Warnen'}</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>
+   ${flagMsg?`<p class="note" style="margin:0" data-notr>${esc(flagMsg)}</p>`:''}
+   ${banL.length?`<div><b>Aus der Weltrangliste gesperrt</b><div class="reqout">${banL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unban" data-id="${esc(x.id)}" aria-label="Sperre aufheben" title="Sperre aufheben">×</button></span>`).join('')}</div></div>`:''}`}
+$('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.fl==='see'){$('#admName').value=t.dataset.n;admLoad();scrollTo({top:0,behavior:'smooth'});return}
+  if(t.dataset.fl==='warn'||t.dataset.fl==='unban'){const un=t.dataset.fl==='unban';
+    if(!t.dataset.sure){const o=t.textContent;t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent=o}},3000);return}
+    t.disabled=true;
+    try{if(un){await rpc('dm_admin_unban',{p_token:S.acc.token,p_id:t.dataset.id});flagMsg='✓ Sperre aufgehoben.'}
+      else{const w=await rpc('dm_admin_warn',{p_token:S.acc.token,p_id:+t.dataset.id});flagMsg=`✓ ${w.name} sieht beim nächsten Öffnen das Popup. Weggenommen: ${w.xp} XP, ${w.gems} Gems.${w.ban?' Aus der Weltrangliste gesperrt.':''}`}}
+    catch(er){flagMsg=er.message}
+    await loadFlags();return}
+  if(t.dataset.fl==='ok'){t.disabled=true;try{await rpc('dm_admin_flag_done',{p_token:S.acc.token,p_id:+t.dataset.id});flagL=(flagL||[]).filter(f=>String(f.id)!==t.dataset.id)}catch(er){flagErr=er.message}renderFlags();renderAdmLink()}});
 /* ---------- bottom tab bar ---------- */
 $('#tabbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const id=t.dataset.tab;
   if(id==='home'){show('home');renderHome()}else if(id==='play'){show('play');renderPlay()}else if(id==='shop'){show('shop');renderShop()}else if(id==='qtab'){show('qtab');renderQuests()}else{show('friends');renderFriends();if(S.acc&&cloudOn())loadBoard()}});
@@ -3226,7 +3273,7 @@ if((S.wipe||0)<1){if(shopVal(S)>=1000){S.gems=0;S.owned={};S.skin={col:'def',pat
 applySkin();
 if(S.held&&!G)grantHeld();
 if(S.chests&&S.chests.length)setTimeout(openPending,1800);
-if(!S.tut)setTimeout(showTut,500);setTimeout(checkTroll,800);
+if(!S.tut)setTimeout(showTut,500);setTimeout(checkTroll,800);setTimeout(checkWarn,900);
 /* ---------- Musik ---------- */
 const TRACKS=['music1.mp3','music2.mp3','music3.mp3','music4.mp3'];
 const MUS=document.createElement('audio');MUS.setAttribute('playsinline','');MUS.preload='auto';MUS.volume=.45;document.body.appendChild(MUS);let musI=Math.floor(Math.random()*TRACKS.length),musOn=false,musErr=0,musUrl=null,musTok=0;
@@ -3255,7 +3302,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn())cloudSync();setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v153';
+const BUILD='dartsman-v155';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
