@@ -306,7 +306,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
   </section>
 
   <section class="sec">
-    <h2>Trefferquote</h2>
+    <h2>Trefferquote <span id="rateBdg"></span></h2>
     <div class="rates" id="rates"></div>
     <p class="note">Alle Einheiten zusammen. Tipp auf eine Quote, um den Verlauf zu sehen. Ein Treffer bei Around the Clock zählt, wenn die aktuelle Zahl getroffen wurde.</p>
     <div id="hPro"></div>
@@ -854,6 +854,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;flex:none;box-shadow:inset 0 -3px 0 #0003}
 .profov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;animation:fin .25s both}
 .probdg{flex:none!important;background:#ffc800;color:#3c2a00;font-size:12px;font-weight:900;border-radius:8px;padding:2px 8px;letter-spacing:.04em}
+.probdg{display:inline-block;vertical-align:middle;line-height:1.5}
 .prolink{border-color:#ffc800}.prolink>b{font-size:22px;line-height:1}
 .prohero{text-align:center;margin:0 0 14px}.prohero svg{width:120px}.prohero h2{font-size:24px;margin-top:6px}
 .proft{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:18px;padding:12px;margin-top:8px;background:var(--card)}.proft>i{flex:none;width:44px;height:44px;display:grid;place-items:center;font-style:normal;font-size:30px;line-height:1}.proft .shld{width:44px;height:44px}.proft b{display:block;font-weight:900;font-size:17px;line-height:1.2}.proft small{display:block;color:var(--mute);font-weight:700;line-height:1.3;margin-top:2px}.proft .prost{color:var(--ink);font-weight:900}
@@ -1634,7 +1635,9 @@ $('#quests').addEventListener('click',e=>{const b=e.target.closest('[data-qget]'
 let rateK='atc',rateR=30;
 function rateDays(k){const m=new Map();for(const s of S.sessions||[])for(const b of s.blocks||[]){if(!(b.t===k||(k==='fix'&&b.t==='bull'))||!b.darts)continue;const d=dayStr(new Date(s.at)),o=m.get(d)||{d,h:0,n:0};o.h+=b.hits;o.n+=b.darts;m.set(d,o)}
   return [...m.values()].sort((a,b)=>a.d<b.d?-1:1)}
-function openRate(k){rateK=k;renderRate();const o=$('#rateOv');o.classList.remove('hide');o.scrollTop=0}
+/* Verlauf gehört zu Pro. Solange nur Nilithy Pro sieht (config.js: open), bleibt er für alle anderen frei. */
+const rateLock=()=>proVis()&&!isPro();
+function openRate(k){if(rateLock()){proLoad().then(()=>rateLock()?openPro():openRate(k));return}rateK=k;renderRate();const o=$('#rateOv');o.classList.remove('hide');o.scrollTop=0}
 function renderRate(){const o=$('#rateOv'),k=rateK,all=rateDays(k),cut=rateR?(()=>{const d=new Date();d.setDate(d.getDate()-rateR+1);return dayStr(d)})():'',pts=all.filter(x=>x.d>=cut);
   const prevCut=rateR?(()=>{const d=new Date();d.setDate(d.getDate()-2*rateR+1);return dayStr(d)})():'',prev=rateR?all.filter(x=>x.d>=prevCut&&x.d<cut):[];
   const sum=a=>a.reduce((t,x)=>[t[0]+x.h,t[1]+x.n],[0,0]),[h,n]=sum(pts),[ph,pn]=sum(prev),cur=n?h/n*100:null,pr=pn?ph/pn*100:null;
@@ -1679,7 +1682,7 @@ async function proLoad(){if(!proVis()||!S.acc)return;
   proPaint()}
 function proPaint(){proCards();if(!$('#proOv').classList.contains('hide'))renderPro();
   if(!$('#home').classList.contains('hide'))renderChests();if(!$('#shop').classList.contains('hide')&&!buyKey){const y=scrollY;renderShop();scrollTo(0,y)}}
-function proCards(){const h=$('#hPro'),s=$('#setPro'),v=proVis();
+function proCards(){const h=$('#hPro'),s=$('#setPro'),v=proVis();$('#rateBdg').innerHTML=rateLock()?PROB:'';
   h.innerHTML=v?`<button class="setlink prolink" data-pro="stats" data-notr><b aria-hidden="true">📈</b><span>${L2('Ausführliche Statistiken','In-depth statistics')}</span>${PROB}<i>›</i></button>`:'';
   s.innerHTML=v?`<button class="setlink prolink" data-pro="page" data-notr style="margin-top:12px"><b aria-hidden="true">⭐</b><span>Dartsman Pro</span>${isPro()?PROB:''}<i>›</i></button>`:''}
 function openPro(){proMsg='';const o=$('#proOv');renderPro();o.classList.remove('hide');o.scrollTop=0;proLoad()}
@@ -1690,7 +1693,7 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1
    <div class="prohero"><svg class="mz ${on?'cheer':'idle'}" viewBox="0 0 200 250" aria-hidden="true">${fig()}</svg><h2>${on?L2('Du hast Pro!','You have Pro!'):L2('Hol mehr aus deinem Training','Get more out of your training')}</h2></div>
    ${ft(SHIELDSVG,L2('Ein Schutzschild mehr','One extra shield'),L2('3 Plätze statt 2 für Streak-Schilde.','3 slots instead of 2 for streak shields.'),on?L2(`${S.shields} von 3 Plätzen belegt`,`${S.shields} of 3 slots filled`):'')}
    ${ft('🔥',L2('Kostenlose Streak-Reparatur','Free streak repair'),L2('Einmal im Monat, ohne Gems.','Once a month, no gems needed.'),on?(p.rep?L2('Für diesen Monat noch verfügbar','Still available this month'):L2('Wieder da am ','Back on ')+proDay(parseDay(p.next))):'')}
-   ${ft('📈',L2('Ausführliche Statistiken','In-depth statistics'),L2('Average, First 9, Checkout-Quote, stärkste und schwächste Felder und deine Treffer auf der Scheibe.','Average, first 9, checkout rate, best and worst fields and your hits on the board.'))}
+   ${ft('📈',L2('Ausführliche Statistiken','In-depth statistics'),L2('Verlauf deiner Trefferquoten, Average, First 9, Checkout-Quote, stärkste und schwächste Felder und deine Treffer auf der Scheibe.','Hit rate history, average, first 9, checkout rate, best and worst fields and your hits on the board.'))}
    ${on?`<button class="btn blue prowide" data-pro="stats">${L2('STATISTIKEN ANSEHEN','SEE STATISTICS')}</button>
      <div class="card prosub"><b>${p.plan==='year'?L2('Jahresabo','Yearly plan'):L2('Monatsabo','Monthly plan')} · ${eur(PRO[p.plan])}</b><small>${p.canceled?L2('Gekündigt. Pro läuft noch bis ','Cancelled. Pro stays active until '):p.src==='test'?L2('Test läuft bis ','Test runs until '):L2('Nächste Verlängerung: ','Next renewal: ')}${proDay(p.until)}</small>
      <button class="btn ghost" data-pact="${p.canceled?'resume':'cancel'}">${p.canceled?L2('Kündigung zurücknehmen','Undo cancellation'):L2('Abo kündigen','Cancel plan')}</button></div>`
@@ -3475,7 +3478,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v156';
+const BUILD='dartsman-v157';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
