@@ -1722,8 +1722,9 @@ $('#rates').addEventListener('keydown',e=>{const t=e.target.closest('[data-rate]
    Ob jemand Pro hat, entscheidet der Server (dm_pro_status). S.pro ist nur eine Kopie für die Anzeige:
    Reparatur, Statistik-Verlauf und der dritte Schild-Platz werden auf dem Server geprüft. */
 const PRO=Object.assign({month:5,year:19.99,open:false,stripe:''},window.DARTSMAN_PRO||{});
-const proVis=()=>cloudOn()&&(PRO.open||isDev());
-const isPro=()=>!!(S.acc&&proVis()&&S.pro&&S.pro.on&&new Date(S.pro.until)>new Date());
+/* Wer Pro geschenkt bekommen hat (Admin-Panel), sieht es auch, solange es noch nicht für alle offen ist */
+const isPro=()=>!!(S.acc&&cloudOn()&&S.pro&&S.pro.on&&new Date(S.pro.until)>new Date());
+const proVis=()=>cloudOn()&&(PRO.open||isDev()||isPro());
 const shieldMax=()=>isPro()?3:2;
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 const L2=(de,en)=>isEn()?tx(en):de;
@@ -1745,13 +1746,13 @@ async function proCall(fn,args){const tk=S.acc.token,r=await rpc(fn,Object.assig
 async function payCall(act,o){const r=await fetch(CL.url.replace(/\/+$/,'')+'/functions/v1/dartsman-pro',{method:'POST',headers:{'Content-Type':'application/json',apikey:CL.key},body:JSON.stringify({act,...o})}).catch(()=>null),d=r&&await r.json().catch(()=>null);
   if(!r||!r.ok||!d||d.error)throw new Error(T(d&&d.error||L2('Das hat nicht geklappt. Versuch es gleich nochmal.','That did not work. Please try again in a moment.')));return d}
 let proSynced=false;
-async function proLoad(){if(!proVis()||!S.acc)return;
+async function proLoad(){if(!cloudOn()||!S.acc)return;
   try{let r=await proCall('dm_pro_status',{});
     if(r.src==='stripe'&&!r.on&&!r.canceled&&!proSynced){proSynced=true;await payCall('sync',{token:S.acc.token}).then(async()=>{r=await proCall('dm_pro_status',{})},()=>{})}
     S.pro=r;proErr='';saveRaw()}
   catch(e){if(/function|schema cache|does not exist/i.test(e.message)){proErr=L2('Bitte erst die Datei dartsman-pro.sql in Supabase ausführen.','Please run dartsman-pro.sql in Supabase first.');S.pro=null;saveRaw()}else proErr=e.message}
   proPaint()}
-function proPaint(){proCards();if(!$('#proOv').classList.contains('hide'))renderPro();
+function proPaint(){proCards();if(!proVis())$('#proOv').classList.add('hide');if(!$('#proOv').classList.contains('hide'))renderPro();
   if(!$('#home').classList.contains('hide'))renderChests();if(!$('#shop').classList.contains('hide')&&!buyKey){const y=scrollY;renderShop();scrollTo(0,y)}}
 function proCards(){const h=$('#hPro'),s=$('#setPro'),v=proVis();$('#rateBdg').innerHTML=rateLock()?PROB:'';
   h.innerHTML=v?`<button class="setlink prolink" data-pro="stats" data-notr><b aria-hidden="true">${PICO.stats}</b><span>${L2('Ausführliche Statistiken','In-depth statistics')}</span>${PROB}<i>›</i></button>`:'';
@@ -1775,12 +1776,12 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1
    <div class="pdots">${F.map((f,k)=>`<button data-pdot="${k}" aria-label="${f.map(x=>x[1]).join(', ')}"${k===proIx?' class="on" aria-current="true"':''}><i></i></button>`).join('')}</div>
    ${on?`${gift?`<button class="btn prowide" data-gift="1" style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('GESCHENK ÖFFNEN','OPEN GIFT')}</button>`:''}
      <button class="btn blue prowide" data-pro="stats">${L2('STATISTIKEN','STATISTICS')}</button>
-     <div class="card prosub"><div><b>${p.plan==='year'?L2('Jahresabo','Yearly plan'):L2('Monatsabo','Monthly plan')} · ${eur(PRO[p.plan])}</b><small>${p.canceled?L2('Gekündigt, läuft bis ','Cancelled, active until '):p.src==='test'?L2('Test läuft bis ','Test runs until '):L2('Verlängert sich am ','Renews on ')}${new Date(p.until).toLocaleDateString(LOC(),{day:'numeric',month:'numeric',year:'numeric'})}</small></div>
-     <button class="linkbtn" data-pact="${p.canceled?'resume':'cancel'}">${p.canceled?L2('Kündigung zurücknehmen','Undo cancellation'):L2('Abo kündigen','Cancel plan')}</button></div>`
+     ${p.src==='gift'?`<div class="card prosub"><div><b>${L2('Pro geschenkt','Gifted Pro')}</b><small>${L2('Läuft bis ','Active until ')}${proDay(p.until)}</small></div></div>`:`<div class="card prosub"><div><b>${p.plan==='year'?L2('Jahresabo','Yearly plan'):L2('Monatsabo','Monthly plan')} · ${eur(PRO[p.plan])}</b><small>${p.canceled?L2('Gekündigt, läuft bis ','Cancelled, active until '):p.src==='test'?L2('Test läuft bis ','Test runs until '):L2('Verlängert sich am ','Renews on ')}${new Date(p.until).toLocaleDateString(LOC(),{day:'numeric',month:'numeric',year:'numeric'})}</small></div>
+     <button class="linkbtn" data-pact="${p.canceled?'resume':'cancel'}">${p.canceled?L2('Kündigung zurücknehmen','Undo cancellation'):L2('Abo kündigen','Cancel plan')}</button></div>`}`
    :`<div class="proplans">${plan('year',L2('Jährlich','Yearly'),eur(PRO.year),L2(`${eur(PRO.year/12)} pro Monat`,`${eur(PRO.year/12)} per month`),sv>0?L2(`${sv} % sparen`,`Save ${sv}%`):'')}${plan('month',L2('Monatlich','Monthly'),eur(PRO.month),L2('pro Monat','per month'),'')}</div>
      <div class="propay${xpWait()?' wait':''}"><div id="proXp"></div><button class="linkbtn proalt" data-pact="buy">${L2('Andere Zahlungsart','Other payment method')}</button><button class="btn prowide" data-pact="buy"${dev&&S.acc&&!proErr?'':' disabled'}>${dev?L2('ZUR TESTBEZAHLUNG','TO TEST PAYMENT'):L2('BALD VERFÜGBAR','COMING SOON')}</button></div>`}
    <p class="promsg" role="status">${esc(proMsg||proErr)}</p>
-   ${dev?`<p class="prodev">${on?L2('Testmodus: Es fließt kein echtes Geld.','Test mode: no real money is charged.')+` <button class="linkbtn" data-pact="end">${L2('Test sofort beenden','End test now')}</button>`
+   ${dev&&!(on&&p.src==='gift')?`<p class="prodev">${on?L2('Testmodus: Es fließt kein echtes Geld.','Test mode: no real money is charged.')+` <button class="linkbtn" data-pact="end">${L2('Test sofort beenden','End test now')}</button>`
      :L2('Testmodus ohne echtes Geld. Testkarte: 4242\u00a04242\u00a04242\u00a04242','Test mode, no real money. Test card: 4242\u00a04242\u00a04242\u00a04242')+` <button class="linkbtn" data-pact="free"${S.acc&&!proErr?'':' disabled'}>${L2('Ohne Bezahlung testen','Test without paying')}</button>`}</p>`:''}</div>`;
   xpMount();const c=$('#proCar');c.scrollLeft=proIx*c.clientWidth;
   c.addEventListener('scroll',()=>{const w=c.clientWidth;if(!w||proAn&&proAn.c===c)return;const n=F.length,k=Math.round(c.scrollLeft/w);if(k%n!==proIx){proIx=k%n;proDots()}
@@ -3282,7 +3283,7 @@ function renderAdmLink(){const l=$('#admLink');if(!l)return;if(!(isDev()&&cloudO
 $('#admLink').addEventListener('click',e=>{if(e.target.closest('#openAdm')){show('admin');devFr=null;renderDev();renderAdm();renderAnimAdm();renderProAdm();renderMail();loadMail();renderFlags();loadFlags()}});
 $('#admBack').onclick=()=>{show('settings');renderHome();renderAdmLink()};
 /* Account bearbeiten */
-let adT=null,adE=null,adMsg='';
+let adT=null,adE=null,adMsg='',adPro=null,adProMsg='',adProBusy=false;
 function adStreakDays(d,N){const today=dayStr(),days=new Set(d.days||[]);let fr=new Set(d.frozen||[]);
   if(N<=0){const y=parseDay(today);y.setDate(y.getDate()-1);d.cut=dayStr(y);d.cutAt=Date.now();days.delete(today)}
   else{const g=parseDay(today);g.setDate(g.getDate()-N);const gs=dayStr(g);days.delete(gs);fr.delete(gs);
@@ -3290,12 +3291,23 @@ function adStreakDays(d,N){const today=dayStr(),days=new Set(d.days||[]);let fr=
   d.days=[...days].sort().slice(-400);d.frozen=[...fr].sort();d.vac=null;d.back=false}
 function adCurStreak(d){const keep=S;try{S=Object.assign(structuredClone(DEF),structuredClone(d||{}));if(!S.days)S.days=[];recompute();return liveStreak()}finally{S=keep}}
 const ago=t=>{if(!t)return '–';const d=new Date(t);return d.toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})};
+/* Pro verschenken: ein Monat pro Tipp, gilt sofort und unabhängig von „Änderungen speichern“ */
+function admProHtml(){const p=adPro,paid=p&&p.on&&p.src==='stripe',dis=!p||adProBusy||paid?' disabled':'';
+  return `<div class="pnov" id="admPro"><div><b>⭐ Dartsman Pro</b><br><small class="mute">${!p?(adProMsg?'':'Lade…'):p.on?`${paid?'Bezahltes Abo':p.src==='test'?'Test':'Geschenkt'}, läuft bis ${ago(p.until)}`:'Hat kein Pro'}</small></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-adpro="give"${dis} style="flex:1;min-height:44px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${p&&p.on?'+1 MONAT':'1 MONAT SCHENKEN'}</button>${p&&p.on?`<button class="btn" data-adpro="take"${dis} style="flex:1;min-height:44px;background:#e5484d;box-shadow:0 4px 0 #a8282c">WEGNEHMEN</button>`:''}</div>
+   ${paid?'<small class="mute">Bezahlte Abos laufen über Stripe und lassen sich hier nicht ändern.</small>':''}${adProMsg?`<p class="note" style="margin:0" role="status">${esc(adProMsg)}</p>`:''}</div>`}
+async function admProDo(act){if(!adT||adProBusy)return;const n=adT.name;adProBusy=true;adProMsg='';if(act!=='get')renderAdm();
+  try{const r=await rpc('dm_admin_pro',{p_token:S.acc.token,p_name:n,p_act:act});if(adT&&adT.name===n){adPro=r;adProMsg=act==='give'?`✓ ${n} hat jetzt Pro.`:act==='take'?`✓ ${n} hat kein Pro mehr.`:''}
+    if(act!=='get'&&n.toLowerCase()===S.acc.name.toLowerCase())proLoad()}
+  catch(e){if(adT&&adT.name===n)adProMsg=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die admin-pro.sql in Supabase ausführen.':e.message}
+  finally{adProBusy=false;renderAdm();if(adT&&adT.name!==n)admProDo('get')}}
 function renderAdm(){
   const b=$('#admAcc');if(!b)return;
   if(!adT){b.innerHTML=adMsg?`<p class="note" style="margin:0">${esc(adMsg)}</p>`:'';return}
   const d=adT.data||{},st=(n,k,steps)=>`<div class="pnrow"><span>${n}</span><div class="pnstep">${steps.filter(x=>x<0).map(x=>`<button data-pn="${k}" data-v="${x}">${x}</button>`).join('')}<input class="pnin" data-pnin="${k}" type="number" value="${adE[k]}" inputmode="numeric">${steps.filter(x=>x>0).map(x=>`<button data-pn="${k}" data-v="${x}">+${x}</button>`).join('')}</div></div>`;
   b.innerHTML=`<div class="pnov"><div><b style="font-size:22px" data-notr>${esc(adT.name)}</b><br><small class="mute">Code ${esc(adT.code||'')} · dabei seit ${ago(adT.created)}<br>zuletzt online ${ago(adT.seen)}</small></div>
    <div class="pngrid"><div><b>${adT.xp}</b><small>XP</small></div><div><b>${d.gems||0}</b><small>Gems</small></div><div><b>${adCurStreak(d)}</b><small>Streak</small></div><div><b>${(d.days||[]).length}</b><small>Trainingstage</small></div><div><b>${(d.sessions||[]).length}</b><small>Sessions</small></div><div><b>${(d.games||[]).length}</b><small>Spiele</small></div></div></div>
+   ${admProHtml()}
    ${st('XP','xp',[-100,-10,10,100])}${st('Gems','gems',[-100,-10,10,100])}${st('Streak','streak',[-1,1])}
    <div><b>Badges</b> <small class="mute">(antippen zum Geben/Wegnehmen)</small><div class="pnbdg">${BADGES.map(x=>`<button data-pnb="${x.id}" class="${adE.badges.has(x.id)?'on':''}" title="${esc(x.n)}">${bIcon(x.id)}<small>${esc(x.n)}</small></button>`).join('')}</div></div>
    <div><b>Items</b> <small class="mute">(antippen zum Geben/Wegnehmen)</small>${Object.entries({col:'Farbe',pat:'Mütze',pfp:'Profilbild',dart:'Pfeil'}).map(([c,cn])=>`<div class="pnitc">${cn}</div><div class="pnit">${SHOP[c].filter(x=>x[2]).map(x=>`<button data-pni="${c}:${x[0]}" class="${adE.owned.has(c+':'+x[0])?'on':''}">${esc(x[1])}<small>${x[2]} 💎</small></button>`).join('')}</div>`).join('')}</div>
@@ -3303,14 +3315,15 @@ function renderAdm(){
    <button class="btn" id="admSave" style="min-height:48px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">ÄNDERUNGEN SPEICHERN</button>
    ${adMsg?`<p class="note" style="margin:0">${esc(adMsg)}</p>`:''}`;
 }
-async function admLoad(){const n=$('#admName').value.trim();if(!n)return;adMsg='Lade…';adT=null;renderAdm();
+async function admLoad(){const n=$('#admName').value.trim();if(!n)return;adMsg='Lade…';adT=null;adPro=null;adProMsg='';renderAdm();
   try{const r=await rpc('dm_admin_get',{p_token:S.acc.token,p_name:n});adT=r;const d=r.data||{};adE={xp:r.xp,gems:d.gems||0,streak:adCurStreak(d),shields:d.shields||0,badges:new Set(Object.keys(d.badges||{}).filter(k=>BID[k])),owned:new Set(Object.keys(d.owned||{}))};adMsg=''}
   catch(e){adMsg=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die neue SQL-Datei (admin-panel.sql) in Supabase ausführen.':e.message}
-  renderAdm()}
+  renderAdm();if(adT)admProDo('get')}
 $('#admin').addEventListener('keydown',e=>{if(e.target.id==='admName'&&e.key==='Enter')admLoad()});
 $('#admin').addEventListener('input',e=>{const k=e.target.dataset.pnin;if(k&&adE)adE[k]=Math.max(0,Math.round(+e.target.value||0))});
 $('#admin').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='admLoad'){admLoad();return}
+  if(t.dataset.adpro){admProDo(t.dataset.adpro);return}
   if(t.dataset.pn&&adE){const k=t.dataset.pn;adE[k]=Math.max(0,(adE[k]||0)+(+t.dataset.v));renderAdm();return}
   if(t.dataset.pni&&adE){const k=t.dataset.pni;adE.owned.has(k)?adE.owned.delete(k):adE.owned.add(k);t.classList.toggle('on');return}
   if(t.dataset.pnb&&adE){const id=t.dataset.pnb;adE.badges.has(id)?adE.badges.delete(id):adE.badges.add(id);t.classList.toggle('on');return}
@@ -3758,7 +3771,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v180';
+const BUILD='dartsman-v181';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');

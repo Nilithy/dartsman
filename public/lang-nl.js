@@ -43,6 +43,8 @@ window.DM_LANG={lang:"nl",d:{
 "Monthly plan":"Maandabonnement",
 "Cancelled, active until":"Opgezegd, actief tot",
 "Test runs until":"Test loopt tot",
+"Gifted Pro":"Pro cadeau",
+"Active until":"Actief tot",
 "Renews on":"Wordt verlengd op",
 "Undo cancellation":"Opzegging ongedaan maken",
 "Cancel plan":"Abonnement opzeggen",
