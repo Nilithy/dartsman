@@ -869,9 +869,10 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .proplan b,.proplan strong,.proplan small{display:block}.proplan b{font-weight:900}.proplan strong{font-size:26px;font-weight:900;line-height:1.2}.proplan small{color:var(--mute);font-weight:800}
 .proplan em{position:absolute;top:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffc800;color:#3c2a00;font-style:normal;font-weight:900;font-size:13px;border-radius:99px;padding:2px 10px}
 .prowide{width:100%;margin-top:14px}.promsg{text-align:center;font-weight:800;color:var(--r);margin:8px 0 0}.promsg:empty{display:none}
+.propay{position:relative;margin-top:14px}.propay .prowide{margin-top:0}#proXp{height:0;overflow:hidden;opacity:0}.propay .proalt{display:none}.propay.xp #proXp{height:auto;min-height:52px;overflow:visible;opacity:1}.propay.xp .proalt{display:block;margin:4px auto 0;min-height:32px;padding:4px 12px;font-size:15px}.propay.xp .prowide{display:none}.propay.xp+.promsg+.prodev{margin-top:2px}
 .prosub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 14px}.prosub b,.prosub small{display:block}.prosub small{color:var(--mute);font-weight:700}.prosub .linkbtn{text-align:right;flex:none;max-width:45%}.prodev{text-align:center;color:var(--mute);font-weight:700;font-size:13px;line-height:1.35;margin:10px 0 0}.prodev .linkbtn{font-size:13px;padding:0}
 @media (max-height:735px){.prohero svg{display:none}.prohero h2{margin-top:0}.prowrap .btn{min-height:48px;padding-top:8px;padding-bottom:8px}}
-@media (max-height:635px){.prowrap{padding-top:2px}.prowrap .rhead{margin:0}.pcar{margin-top:8px}.pcard{padding:7px 12px;gap:4px}.pcard>div{gap:10px}.pcard i{width:46px}.pcard i svg{height:40px}.pcard b{font-size:16px}.pcard small{font-size:13px}.pdots button{padding:6px}.prowide,.prosub{margin-top:10px}.pgo{margin-top:8px}.prowrap .proplans{margin-top:14px}.prodev{margin-top:7px;font-size:12px}}
+@media (max-height:635px){.prowrap{padding-top:2px}.prowrap .rhead{margin:0}.pcar{margin-top:8px}.pcard{padding:7px 12px;gap:4px}.pcard>div{gap:10px}.pcard i{width:46px}.pcard i svg{height:40px}.pcard b{font-size:16px}.pcard small{font-size:13px}.pdots button{padding:6px}.prowide,.propay,.prosub{margin-top:10px}.propay .prowide{margin-top:0}.pgo{margin-top:8px}.prowrap .proplans{margin-top:14px}.prodev{margin-top:7px;font-size:12px}}
 .stks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.stks.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stkp{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px 6px;text-align:center}.stkp small,.stkp span{display:block;color:var(--mute);font-weight:800;font-size:12px}.stkp b{display:block;font-size:24px;font-weight:900;line-height:1.2}
 .stnote{color:var(--mute);font-weight:700;font-size:14px;margin:-4px 0 8px}.stks+.stnote{margin:8px 0 0}
@@ -1689,7 +1690,7 @@ $('#rates').addEventListener('keydown',e=>{const t=e.target.closest('[data-rate]
 /* ===== Dartsman Pro (Preise und Freischaltung stehen in config.js) =====
    Ob jemand Pro hat, entscheidet der Server (dm_pro_status). S.pro ist nur eine Kopie für die Anzeige:
    Reparatur, Statistik-Verlauf und der dritte Schild-Platz werden auf dem Server geprüft. */
-const PRO=Object.assign({month:5,year:19.99,open:false},window.DARTSMAN_PRO||{});
+const PRO=Object.assign({month:5,year:19.99,open:false,stripe:''},window.DARTSMAN_PRO||{});
 const proVis=()=>cloudOn()&&(PRO.open||isDev());
 const isPro=()=>!!(S.acc&&proVis()&&S.pro&&S.pro.on&&new Date(S.pro.until)>new Date());
 const shieldMax=()=>isPro()?3:2;
@@ -1746,14 +1747,36 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1
      <div class="card prosub"><div><b>${p.plan==='year'?L2('Jahresabo','Yearly plan'):L2('Monatsabo','Monthly plan')} · ${eur(PRO[p.plan])}</b><small>${p.canceled?L2('Gekündigt, läuft bis ','Cancelled, active until '):p.src==='test'?L2('Test läuft bis ','Test runs until '):L2('Verlängert sich am ','Renews on ')}${new Date(p.until).toLocaleDateString(LOC(),{day:'numeric',month:'numeric',year:'numeric'})}</small></div>
      <button class="linkbtn" data-pact="${p.canceled?'resume':'cancel'}">${p.canceled?L2('Kündigung zurücknehmen','Undo cancellation'):L2('Abo kündigen','Cancel plan')}</button></div>`
    :`<div class="proplans">${plan('year',L2('Jährlich','Yearly'),eur(PRO.year),L2(`${eur(PRO.year/12)} pro Monat`,`${eur(PRO.year/12)} per month`),sv>0?L2(`${sv} % sparen`,`Save ${sv}%`):'')}${plan('month',L2('Monatlich','Monthly'),eur(PRO.month),L2('pro Monat','per month'),'')}</div>
-     <button class="btn prowide" data-pact="buy"${dev&&S.acc&&!proErr?'':' disabled'}>${dev?L2('ZUR TESTBEZAHLUNG','TO TEST PAYMENT'):L2('BALD VERFÜGBAR','COMING SOON')}</button>`}
+     <div class="propay"><div id="proXp"></div><button class="linkbtn proalt" data-pact="buy">${L2('Andere Zahlungsart','Other payment method')}</button><button class="btn prowide" data-pact="buy"${dev&&S.acc&&!proErr?'':' disabled'}>${dev?L2('ZUR TESTBEZAHLUNG','TO TEST PAYMENT'):L2('BALD VERFÜGBAR','COMING SOON')}</button></div>`}
    <p class="promsg" role="status">${esc(proMsg||proErr)}</p>
    ${dev?`<p class="prodev">${on?L2('Testmodus: Es fließt kein echtes Geld.','Test mode: no real money is charged.')+` <button class="linkbtn" data-pact="end">${L2('Test sofort beenden','End test now')}</button>`
      :L2('Testmodus ohne echtes Geld. Testkarte: 4242\u00a04242\u00a04242\u00a04242','Test mode, no real money. Test card: 4242\u00a04242\u00a04242\u00a04242')+` <button class="linkbtn" data-pact="free"${S.acc&&!proErr?'':' disabled'}>${L2('Ohne Bezahlung testen','Test without paying')}</button>`}</p>`:''}</div>`;
-  const c=$('#proCar');c.scrollLeft=proIx*c.clientWidth;
+  xpMount();const c=$('#proCar');c.scrollLeft=proIx*c.clientWidth;
   c.addEventListener('scroll',()=>{const w=c.clientWidth;if(!w)return;const n=F.length,k=Math.round(c.scrollLeft/w);if(k%n!==proIx){proIx=k%n;proDots()}
     if(k===n&&Math.abs(c.scrollLeft-n*w)<2)c.scrollLeft=0},{passive:true});
   ['pointerdown','touchstart','focus','wheel'].forEach(v=>c.addEventListener(v,()=>{proHold=Date.now()+9000},{passive:true}))}
+/* Apple Pay und Google Pay direkt auf der Pro-Seite: Der Knopf kommt von Stripe und zeigt sich nur, wenn das Gerät es kann.
+   Sonst bleibt der grüne Knopf zur Bezahlseite. Braucht den veröffentlichbaren Schlüssel in config.js. */
+let xpLib=null;const xpC={};
+function xpLoad(){return xpLib||(xpLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://js.stripe.com/endive/stripe.js';s.onload=()=>window.Stripe?ok(window.Stripe(PRO.stripe,{locale:isEn()?'en':'de'})):no(new Error('Stripe'));s.onerror=()=>no(new Error('Stripe'));document.head.append(s)}).catch(e=>{xpLib=null;throw e}))}
+async function xpMake(plan){const acc=S.acc.token,[st,d]=await Promise.all([xpLoad(),payCall('wallet',{token:acc,plan,origin:location.origin})]);
+  const co=st.initCheckoutElementsSdk({clientSecret:d.secret,elementsOptions:{appearance:{variables:{borderRadius:'16px'}}}}),l=await co.loadActions();if(l.type!=='success')throw new Error('Stripe');
+  const x={acc,cs:d.cs,on:false,sum:l.actions.getSession().total.total.amount},th=document.documentElement.dataset.theme,dark=th?th==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  x.el=co.createExpressCheckoutElement({buttonHeight:52,buttonType:{applePay:'subscribe',googlePay:'subscribe'},buttonTheme:{applePay:dark?'white':'black',googlePay:dark?'white':'black'},layout:{maxColumns:2,maxRows:1},
+    paymentMethods:{applePay:'always',googlePay:'always',link:'never',paypal:'never',klarna:'never',amazonPay:'never'}});
+  x.el.on('availablepaymentmethodschange',e=>{const m=e.paymentMethods;x.on=!!m&&Object.values(m).some(v=>v&&v.available);xpShow(plan,x)});
+  x.el.on('confirm',async ev=>{const say=t=>{const m=$('#proOv .promsg');if(m)m.textContent=t};say('');
+    try{const r=await l.actions.confirm({expressCheckoutConfirmEvent:ev,redirect:'if_required'});if(r.type==='error'){say(r.error.message);return}
+      say(L2('Deine Zahlung wird geprüft …','Checking your payment …'));for(const k in xpC)delete xpC[k];
+      for(let i=0;i<4&&!isPro();i++){if(i)await nap(1500);await payCall('sync',{cs:x.cs}).catch(()=>{});await proLoad()}
+      if(isPro()){stData=null;$('#proOv').scrollTop=0}else say(L2('Deine Zahlung ist noch in Arbeit. Schau gleich nochmal rein.','Your payment is still being processed. Check back in a moment.'))}
+    catch(e){say(L2('Das hat nicht geklappt. Versuch es gleich nochmal.','That did not work. Please try again in a moment.'))}});
+  return x}
+function xpShow(plan,x){const h=$('#proXp');if(!h||plan!==proPlan)return;h.parentNode.classList.toggle('xp',x.on);h.parentNode.querySelector('.proalt').textContent=x.on?L2(`Heute ${x.sum} · Andere Zahlungsart`,`${x.sum} today · Other payment method`):''}
+async function xpMount(){const h=$('#proXp');if(!h||!PRO.stripe||!S.acc||proErr)return;const plan=proPlan;
+  try{let p=xpC[plan];if(!p){p=xpC[plan]=xpMake(plan);p.catch(()=>{if(xpC[plan]===p)delete xpC[plan]})}
+    const x=await p;if(!S.acc||x.acc!==S.acc.token){delete xpC[plan];return}if(h!==$('#proXp')||plan!==proPlan)return;
+    if(x.up)x.el.unmount();x.up=true;x.el.mount(h);xpShow(plan,x)}catch(e){console.warn('Apple Pay / Google Pay:',e.message)}}
 function proDots(){document.querySelectorAll('#proOv [data-pdot]').forEach((b,k)=>{const y=k===proIx;b.classList.toggle('on',y);if(y)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
 const noMove=matchMedia('(prefers-reduced-motion:reduce)');
 function proGo(k){const c=$('#proCar');if(c)c.scrollTo({left:k*c.clientWidth,behavior:noMove.matches?'auto':'smooth'})}
@@ -3680,7 +3703,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v169';
+const BUILD='dartsman-v170';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
