@@ -6,3 +6,7 @@ window.DARTSMAN_CLOUD = {
   key: "sb_publishable_d_tJZzapAjGb4tDtyYkXHw_QG03H7dR",
   vapid: "BL44WDqlJkDKwRglyQe9Kw-kLxHjXwYx3BEwcsFcukGrpLBEP-rbBYXAMZrDucFBvh-ZzpmHgbW8UFYpcs6QJcI"   /* öffentlicher Schlüssel für Push-Benachrichtigungen */
 };
+
+/* Dartsman Pro: Preise in Euro (month = pro Monat, year = pro Jahr).
+   open: false = nur der Account Nilithy sieht Pro, true = alle sehen es. */
+window.DARTSMAN_PRO = { month: 5, year: 19.99, open: false };
