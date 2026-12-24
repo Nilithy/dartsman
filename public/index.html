@@ -1758,7 +1758,7 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},sv=Math.floor((1
 /* Apple Pay und Google Pay direkt auf der Pro-Seite: Der Knopf kommt von Stripe und zeigt sich nur, wenn das Gerät es kann.
    Sonst bleibt der grüne Knopf zur Bezahlseite. Braucht den veröffentlichbaren Schlüssel in config.js. */
 let xpLib=null;const xpC={};
-function xpLoad(){return xpLib||(xpLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://js.stripe.com/endive/stripe.js';s.onload=()=>window.Stripe?ok(window.Stripe(PRO.stripe,{locale:isEn()?'en':'de'})):no(new Error('Stripe'));s.onerror=()=>no(new Error('Stripe'));document.head.append(s)}).catch(e=>{xpLib=null;throw e}))}
+function xpLoad(){return xpLib||(xpLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://js.stripe.com/endive/stripe.js';s.onload=()=>window.Stripe?ok(window.Stripe(PRO.stripe,{locale:isEn()?'en':'de',developerTools:{assistant:{enabled:false}}})):no(new Error('Stripe'));s.onerror=()=>no(new Error('Stripe'));document.head.append(s)}).catch(e=>{xpLib=null;throw e}))}
 async function xpMake(plan){const acc=S.acc.token,[st,d]=await Promise.all([xpLoad(),payCall('wallet',{token:acc,plan,origin:location.origin})]);
   const co=st.initCheckoutElementsSdk({clientSecret:d.secret,elementsOptions:{appearance:{variables:{borderRadius:'16px'}}}}),l=await co.loadActions();if(l.type!=='success')throw new Error('Stripe');
   const x={acc,cs:d.cs,on:false,sum:l.actions.getSession().total.total.amount},th=document.documentElement.dataset.theme,dark=th?th==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
@@ -3703,7 +3703,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v171';
+const BUILD='dartsman-v172';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
