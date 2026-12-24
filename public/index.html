@@ -1827,6 +1827,11 @@ const recName=(m,y)=>new Date(recMs(m)).toLocaleDateString(LOC(),y?{month:'long'
 /* in der ersten Woche liegt der Rückblick für den letzten Monat auf der Startseite, bis man ihn ansieht */
 const recNew=()=>{const l=recShift(giftMonth(),-1);return isPro()&&new Date().getDate()<=7&&(S.recSeen||'')<l&&(S.days||[]).some(d=>d.startsWith(l))};
 const recCard=(m,a)=>`<div class="ccard gcardp" data-notr><i aria-hidden="true">${PICO.recap}</i><div><b>${L2(`Dein Rückblick für ${recName(m)}`,`Your ${recName(m)} recap`)}</b><small>${L2('Deine besten Momente als Karte zum Teilen','Your best moments as a card to share')}</small></div><button class="btn" ${a} style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('ANSEHEN','VIEW')}</button></div>`;
+/* ältere Einträge haben noch keine Angaben zu Sieg und Feld. Was eindeutig aus ihnen hervorgeht, wird hier ergänzt */
+function recOld(D){const me=['Ich','Me',S.acc&&S.acc.name].filter(Boolean),bot=n=>/^Bot \d+$/.test(n);
+  return{g:(D.g||[]).map(x=>{const ps=String(x.ps||'').split(', '),hu=ps.filter(n=>!bot(n));if(x.mw!=null||!x.w||ps.length<2)return x;
+      const my=ps.find(n=>me.includes(n))||(hu.length===1?hu[0]:'');return my?Object.assign({},x,{mw:x.w===my?1:0}):x}),
+    s:(D.s||[]).map(x=>Array.isArray(x.blocks)?Object.assign({},x,{blocks:x.blocks.map(b=>{const f=b.t==='bull'?'Bull':b.t==='fix'&&b.f&&b.f.length===1?b.f[0]:'';return b.fs||!f||!b.darts?b:Object.assign({},b,{fs:{[f]:[b.darts,b.hits||0]}})})}):x)}}
 /* alles für einen Monat zusammenrechnen */
 function recCalc(m){const from=recMs(m),nx=recShift(m,1),to=recMs(nx),keep=stData;let A,V;stData=recD;try{A=stAgg(from,to);V=stAgg(recMs(recShift(m,-1)),from)}finally{stData=keep}
   const days=new Set((S.days||[]).filter(d=>d.startsWith(m))),fz=frozen();let run=0,best=0;
@@ -1847,6 +1852,11 @@ function recCalc(m){const from=recMs(m),nx=recShift(m,1),to=recMs(nx),keep=stDat
   if(hv&&hv.st.hv>=60)mom(hv.st.hv/2.2,L2(`${hv.st.hv} Punkte in einer Aufnahme`,`${hv.st.hv} points in one visit`));
   if(av)mom(20,L2(`Ein Spiel mit Average ${n1(+av.av)}`,`A game with a ${n1(+av.av)} average`));
   if(fl&&fl[1][1])mom(10,L2(`${fl[0]} zu ${Math.round(fl[1][1]/fl[1][0]*100)} % getroffen`,`Hit ${fl[0]} ${Math.round(fl[1][1]/fl[1][0]*100)}% of the time`));
+  /* eine ganze Runde Around the Clock (1 bis 20 und Bull) und zur Not das Training mit den meisten Treffern */
+  const tb=[];(recD.s||[]).filter(inM).forEach(x=>(Array.isArray(x.blocks)?x.blocks:[]).forEach(b=>{if(b.darts&&b.t!=='bot'&&b.t!=='buddy')tb.push(b)}));
+  const rd=tb.filter(b=>b.t==='atc'&&b.laps===1&&b.hits===21).sort((a,b)=>a.darts-b.darts)[0],ht=top(tb,b=>+b.hits||0);
+  if(rd)mom(18,L2(`Around the Clock in ${rd.darts} Darts`,`Around the Clock in ${rd.darts} darts`));
+  if(ht)mom(5,L2(`${ht.hits} Treffer in einem Training`,`${ht.hits} hits in one practice`));
   const mo=M.length?M.sort((a,b)=>b[0]-a[0])[0][1]:null;
   const t=[];const add=(v,l)=>t.push([v,l]);
   if(days.size)add(n0(days.size),L2(days.size===1?'Trainingstag':'Trainingstage',days.size===1?'training day':'training days'));if(A.darts)add(n0(A.darts),L2('Darts geworfen','darts thrown'));
@@ -1878,7 +1888,7 @@ async function recDraw(c){try{await Promise.race([Promise.all([document.fonts.lo
   c.t.forEach(([v,l],i)=>{const wide=n%2&&i===n-1,X=72+(i%2)*480,Y=y+Math.floor(i/2)*(h+24),w=wide?936:456;box(X,Y,w,h,30,'rgba(255,255,255,.09)');tx(v,X+34,Y+h/2+10,66,'#fff',w-68);tx(l,X+34,Y+h/2+52,31,'#c3ced5',w-68,800)});
   return new Promise(res=>cv.toBlob(res,'image/png'))}
 async function openRec(m,pv){if(!isPro()&&!(pv&&isDev())){openPro();return}const o=$('#recOv'),tok=++recTok;recM=m||giftMonth();recD=null;recErr='';recMsg='';recBlob=null;renderRec();o.classList.remove('hide');o.scrollTop=0;
-  try{if(isPro()){await cloudSync();recD=await proCall('dm_pro_stats',{})}else recD={s:S.sessions||[],g:S.games||[]}}catch(e){recErr=e.message||L2('Das hat nicht geklappt.','That did not work.')}
+  try{if(isPro()){await cloudSync();recD=await proCall('dm_pro_stats',{})}else recD={s:S.sessions||[],g:S.games||[]};recD=recOld(recD)}catch(e){recErr=e.message||L2('Das hat nicht geklappt.','That did not work.')}
   if(tok===recTok)recShow(recM)}
 async function recShow(m){recM=m;recBlob=null;recMsg='';const tok=++recTok;
   if(m<giftMonth()&&(S.recSeen||'')<m&&isPro()){S.recSeen=m;save();renderChests()}
@@ -3706,7 +3716,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v174';
+const BUILD='dartsman-v175';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
