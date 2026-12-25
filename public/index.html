@@ -285,7 +285,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
       <div class="hlabel" id="hLabel"><span style="display:inline-block"></span></div>
     </div>
   </section>
-  <div id="hRepair"></div><div id="hGift"></div><div id="hChest"></div><div id="hPush"></div>
+  <div id="hRepair"></div><div id="hGift"></div><div id="hChest"></div><div id="hInst"></div><div id="hPush"></div>
 
   <section class="card">
     <div class="week" id="week"></div>
@@ -565,6 +565,9 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:var(--g)}
 .av.bot{background:#8b5cf6}
 .reqcard{border-color:var(--b);margin-bottom:18px}
+.instfig{height:min(118px,14vh);width:auto;overflow:visible;display:block;margin:0 auto 4px}.inst p{margin:4px 0 12px;font-weight:700;line-height:1.35}.instst{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;text-align:left}
+.instst li{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:800;line-height:1.3}.instst li>i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--b);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center}.instst li>span{flex:1}.instst li>svg{flex:none;width:26px;height:26px;color:var(--b)}
+.inst .instnote{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;text-align:left}.inst{position:relative}.inst .instor{margin:16px 0 8px;color:var(--mute)}.instx{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:var(--mute)}@media(max-height:700px){.instfig{height:72px}.instst{gap:6px;margin-bottom:10px}.instst li{padding:5px 10px;font-size:15px}.inst p{font-size:15px;margin-bottom:10px}.sheet.inst{padding-top:12px;padding-bottom:14px}.inst .btn{min-height:46px;padding:8px 16px}}.inst .btn{width:100%}.inst .btn+.btn{margin-top:14px}.instcard svg{width:46px;height:58px;flex:none;overflow:visible}
 .pushask{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-color:#ffc800}.pushask .x{border:0;background:none;font-size:24px;color:var(--mute);cursor:pointer;padding:0 4px}
 .linkbtn{background:none;border:0;color:light-dark(#1899d6,#7fd3ff);font-weight:800;font-size:15px;padding:8px 0;cursor:pointer;font-family:inherit}
 .rqblk{font-size:13px;color:var(--mute);padding:0 0 6px 54px}
@@ -1119,6 +1122,7 @@ body:has(#done:not(.hide)) #doneBtn{bottom:calc(58px + env(safe-area-inset-botto
 <div class="chestov hide" id="chestOv"></div>
 <div class="profov hide" id="profOv"></div><div class="profov hide" id="rateOv"></div><div class="profov hide" id="proOv"></div><div class="profov hide" id="stOv"></div><div class="profov hide" id="recOv"></div>
 <div class="sheetov hide" id="frSheet"></div>
+<div class="sheetov hide" id="instOv"></div>
 <button class="mus" id="musBtn" aria-label="Musik" aria-pressed="false" title="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 2.7v13.3a3 3 0 1 1-2-2.83V6.03l-8 2z"/></svg></button>
 <script src="config.js"></script>
 <script>
@@ -2040,7 +2044,7 @@ function stHover(e){const o=$('#stOv');if(e.type==='pointerout'&&e.pointerType!=
   tp.innerHTML=h;tp.classList.remove('hide');const tw=tp.offsetWidth/2+4;tp.style.left=Math.min(q.width-tw,Math.max(tw,px))+'px';tp.style.top=Math.max(tp.offsetHeight*1.1-6,py)+'px'}
 ['pointermove','pointerdown','pointerout'].forEach(v=>$('#stOv').addEventListener(v,stHover));
 
-function renderHome(){try{renderPushAsk()}catch(e){}try{proCards()}catch(e){}try{renderQuests()}catch(e){}
+function renderHome(){try{renderInst()}catch(e){}try{renderPushAsk()}catch(e){}try{proCards()}catch(e){}try{renderQuests()}catch(e){}
   if(typeof checkMeta==='function'&&S.badges)checkMeta();
   const st=liveStreak();
   $('#tStreak').textContent=st;$('#hFlame').classList.toggle('lit',st>0);$('#hFlame').classList.toggle('ice',!!S.vac&&st>0);$('#tXp').textContent=S.xp;
@@ -3018,6 +3022,54 @@ const pushKey=()=>{const s=DARTSMAN_CLOUD.vapid.replace(/-/g,'+').replace(/_/g,'
 async function pushReg(){return await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('sw')),6000))])}
 async function pushSave(sub){const j=sub.toJSON();await rpc('dm_push_save',{p_token:S.acc.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Berlin',p_lang:isEn()?'en':'de'});S.push=j.endpoint;saveRaw()}
 let pushMsg='';
+/* ---------- Browser oder Web-App? Im Browser bittet Dartsman darum, ihn als App hinzuzufügen ---------- */
+/* instLate: beim Öffnen gab es noch keinen Hinweis, der Browser meldet das Installieren aber oft erst kurz danach */
+let instEv=null,instLate=false;
+const instIs=()=>{try{return localStorage.getItem('dmInst')==='1'}catch(e){return false}},instSet=v=>{try{v?localStorage.setItem('dmInst','1'):localStorage.removeItem('dmInst')}catch(e){}};
+if(isStandalone())instSet(true);
+/* welche Anleitung passt: prompt = echter Installieren-Knopf, inapp = Browser in Instagram & Co., '' = kein Hinweis */
+const instAnd=()=>/SamsungBrowser/i.test(navigator.userAgent)?'samsung':'android';
+function instHow(){const u=navigator.userAgent;if(isStandalone()||!/^https?:$/.test(location.protocol)||/claude/.test(location.hostname))return '';
+  if(instEv)return 'prompt';if(instIs())return '';
+  if(/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Snapchat|; wv\)/i.test(u)||(isIOS()&&!/Safari\//.test(u)))return 'inapp';
+  if(isIOS())return 'ios';if(/Android/i.test(u))return instAnd();
+  return /Macintosh/.test(u)&&/Version\/(1[7-9]|[2-9]\d).*Safari\//.test(u)&&!/Chrom/.test(u)?'mac':''}
+const instOpen=()=>!$('#instOv').classList.contains('hide');
+function renderInst(){const el=$('#hInst');if(!el)return;const h=instHow();
+  el.innerHTML=h?`<div class="ccard instcard" data-notr><svg class="mz" viewBox="0 0 200 250" aria-hidden="true">${fig()}</svg><div><b>${L2('Hol mich als App','Get me as an app')}</b><small>${L2('Du bist gerade im Browser.','You are in the browser right now.')}</small></div><button class="btn" id="instGo">${L2('ZEIGEN','SHOW')}</button></div>`:''}
+let instNext=null;
+function showInst(next){const h=instHow();if(!h){next&&next();return}if(next)instNext=next;
+  const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',
+    AD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
+    MN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>',
+    DT='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+  const open=[L2('Öffne Dartsman danach über das neue Symbol','Then open Dartsman from the new icon'),''];
+  const st={
+    ios:[[L2('Tippe auf Teilen. Siehst du das nicht, tippe erst auf •••','Tap Share. If you don’t see it, tap ••• first'),SH],[L2('Scroll runter und tippe auf „Zum Home-Bildschirm“','Scroll down and tap “Add to Home Screen”'),AD],open],
+    samsung:[[L2('Tippe unten rechts auf die drei Striche','Tap the three lines at the bottom right'),MN],[L2('Tippe auf „Seite hinzufügen zu“ und dann auf „Startbildschirm“','Tap “Add page to”, then “Home screen”'),AD],[L2('Bestätige mit „Hinzufügen“','Confirm with “Add”'),OK],open],
+    android:[[L2('Tippe oben rechts auf die drei Punkte','Tap the three dots at the top right'),DT],[L2('Tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“','Tap “Install app” or “Add to Home screen”'),AD],[L2('Bestätige mit „Installieren“','Confirm with “Install”'),OK],open],
+    inapp:[[L2('Tippe auf das Menü und öffne die Seite in deinem normalen Browser','Tap the menu and open this page in your normal browser'),DT],[L2('Dort zeige ich dir, wie du mich hinzufügst','There I’ll show you how to add me'),'']],
+    mac:[[L2('Klick in Safari auf Teilen','Click Share in Safari'),SH],[L2('Wähle „Zum Dock hinzufügen“','Choose “Add to Dock”'),AD],open]}[h==='prompt'&&/Android/i.test(navigator.userAgent)?instAnd():h]||[];
+  /* auf Apple-Geräten hat die App einen eigenen Speicher, der Fortschritt kommt nur über den Account mit */
+  const own=h==='ios'||h==='mac',noAcc=own&&!S.acc&&(S.xp>0||(S.days||[]).length>0);
+  const note=own&&S.acc?L2('Melde dich in der App einmal mit deinem Account an, dann ist dein Fortschritt wieder da.','Log in to your account once in the app and your progress is back.'):noAcc?L2('Wichtig: Erstell vorher einen Account im Profil. Sonst fängst du in der App bei null an.','Important: create an account in your profile first. Otherwise you start from zero in the app.'):'';
+  const o=$('#instOv');
+  o.innerHTML=`<div class="sheet inst" role="dialog" aria-modal="true" aria-labelledby="instH" data-notr><button class="instx" id="instX" aria-label="${L2('Schließen','Close')}">×</button><svg class="mz cheer instfig" viewBox="0 0 200 250" aria-hidden="true">${fig()}</svg><h2 id="instH">${L2('Hol mich bitte als App!','Please get me as an app!')}</h2><p>${L2('Du bist gerade im Browser. Als App hast du mich im Vollbild und mit einem Tipp offen.','You are in the browser right now. As an app I run full screen and open with one tap.')}</p>
+   ${h==='prompt'?`<button class="btn" id="instYes">${L2('INSTALLIEREN','INSTALL')}</button>${st.length?`<p class="instor">${L2('Oder so:','Or like this:')}</p>`:''}`:''}${st.length?`<ol class="instst">${st.map(([t,ic],i)=>`<li><i>${i+1}</i><span>${t}</span>${ic}</li>`).join('')}</ol>`:''}${note?`<p class="instnote">${note}</p>`:''}
+   ${noAcc?`<button class="btn" id="instAcc">${L2('ZUM PROFIL','GO TO PROFILE')}</button>`:''}<button class="btn ghost" id="instNo">${L2('Später','Later')}</button></div>`;
+  o.classList.remove('hide')}
+function closeInst(){$('#instOv').classList.add('hide');$('#instOv').innerHTML='';try{localStorage.setItem('dmInstDay',dayStr())}catch(e){}const n=instNext;instNext=null;n&&n()}
+/* beim Öffnen im Browser einmal am Tag, beim allerersten Mal vor dem Tutorial */
+function instBoot(){const tut=()=>{if(!S.tut)showTut()};let d='';try{d=localStorage.getItem('dmInstDay')}catch(e){}
+  if(d===dayStr()||new URLSearchParams(location.search).get('pro')){setTimeout(tut,500);return}
+  setTimeout(()=>whenIdle(()=>{instLate=!instHow();showInst(tut)}),700)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instSet(false);renderInst();if(instOpen())showInst();else if(instLate){instLate=false;whenIdle(()=>{if($('#tutOv').classList.contains('hide')&&!document.body.classList.contains('touring')&&!$('#home').classList.contains('hide'))showInst()})}});
+addEventListener('appinstalled',()=>{instEv=null;instSet(true);renderInst();if(instOpen())closeInst()});
+$('#hInst').addEventListener('click',e=>{if(e.target.closest('#instGo'))showInst()});
+$('#instOv').addEventListener('click',async e=>{if(e.target.id==='instOv'||e.target.closest('#instNo,#instX')){closeInst();return}
+  if(e.target.closest('#instAcc')){instNext=null;closeInst();document.querySelector('[data-tab="friends"]').click();return}
+  if(e.target.closest('#instYes')&&instEv){const ev=instEv;instEv=null;try{await ev.prompt();await ev.userChoice}catch(x){}renderInst();if(instOpen())closeInst()}});
 async function pushOn(){pushMsg='';
   if(!S.acc){pushMsg=T('Erstell zuerst einen Account im Profil.');renderPush();return false}
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){pushMsg=perm==='denied'?T('Benachrichtigungen sind blockiert. Erlaube sie in den Einstellungen deines Handys oder Browsers.'):T('Du hast die Benachrichtigungen nicht erlaubt.');renderPush();return false}
@@ -3534,10 +3586,10 @@ let pendT=null;
 let pendCbs=[];
 function openPending(cb){if(typeof cb==='function')pendCbs.push(cb);clearTimeout(pendT);
   if(!S.chests||!S.chests.length){const c=pendCbs;pendCbs=[];c.forEach(f=>{try{f()}catch(e){}});return}
-  if(chestBusy||!$('#fire').classList.contains('hide')){pendT=setTimeout(openPending,800);return}
+  if(chestBusy||instOpen()||!$('#fire').classList.contains('hide')){pendT=setTimeout(openPending,800);return}
   openChest(S.chests[0]).then(()=>{pendT=setTimeout(openPending,500)})}
 /* wartet, bis gerade kein Spiel/Training/Overlay läuft */
-function whenIdle(fn){(function go(){if(R||G||chestBusy||!$('#fire').classList.contains('hide')){setTimeout(go,1500);return}fn()})()}
+function whenIdle(fn){(function go(){if(R||G||chestBusy||instOpen()||!$('#fire').classList.contains('hide')){setTimeout(go,1500);return}fn()})()}
 function renderChests(){
   if(!CHESTS)return;setGems();
   const hc=$('#hChest');if(hc&&S.held&&S.held.t+1<CHESTS.length&&!R&&!G){const h=S.held,nt=h.t+1,m=Math.max(1,Math.ceil(CHESTS[nt].min-h.min));
@@ -3750,7 +3802,7 @@ if((S.wipe||0)<1){if(shopVal(S)>=1000){S.gems=0;S.owned={};S.skin={col:'def',pat
 applySkin();
 if(S.held&&!G)grantHeld();
 if(S.chests&&S.chests.length)setTimeout(openPending,1800);
-if(!S.tut)setTimeout(showTut,500);setTimeout(checkTroll,800);setTimeout(checkWarn,900);
+instBoot();setTimeout(checkTroll,800);setTimeout(checkWarn,900);
 /* ---------- Musik ---------- */
 const TRACKS=['music1.mp3','music2.mp3','music3.mp3','music4.mp3'];
 const MUS=document.createElement('audio');MUS.setAttribute('playsinline','');MUS.preload='auto';MUS.volume=.45;document.body.appendChild(MUS);let musI=Math.floor(Math.random()*TRACKS.length),musOn=false,musErr=0,musUrl=null,musTok=0;
@@ -3779,7 +3831,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v183';
+const BUILD='dartsman-v185';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
