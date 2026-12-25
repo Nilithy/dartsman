@@ -367,9 +367,6 @@ details summary::before{content:"⚙ ";color:var(--mute)}
         <div class="row"><span>Darts pro Ziel (Einzelfelder)<br><small class="mute">„Aus“: Ziel bleibt, wechseln per Tipp auf die große Zahl</small></span><span class="mins"><button data-dpt="-3">−</button><span id="dpt">9</span><button data-dpt="3">+</button></span></div>
         <div><b>Doppel im Training</b><div class="pick" id="pickD" style="margin-top:8px"></div></div>
         <div><b>Felder im Einzeltraining</b><div class="pick g" id="pickS" style="margin-top:8px"></div></div>
-        
-        <div class="vacbox" style="border-color:#ff9600;background:light-dark(#fff4e5,#33240f)"><b>Training nachtragen</b><br><small class="mute">Handy nicht dabei gehabt? Trag den Tag hier ein, damit dein Streak weiterläuft.</small>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="logToday" style="min-height:44px;background:#ff9600;box-shadow:0 4px 0 #d97d00">Heute eintragen</button><button class="btn ghost" id="logYest" style="min-height:44px">Gestern nachtragen</button></div></div>
       </div>
   </section>
   <section class="sec card" id="pushBox"></section>
@@ -1169,7 +1166,6 @@ const EN_P=[
 ['Mit einem Account fügst du Freunde hinzu, trittst in der XP-Rangliste gegen sie an und zeigst ihnen deine Badges. Spielt ihr zusammen, bekommen alle XP und Streak.','With an account you can add friends, compete with them on the XP leaderboard and show off your badges. When you play together, everyone gets XP and streak.'],
 ['Für Accounts und die XP-Rangliste braucht Dartsman einen kleinen Online-Speicher. Sobald der in der Datei','Accounts and the XP leaderboard need a small online storage. As soon as it is set up in the file'],
 ['eingetragen ist, kannst du hier einen Account erstellen und Freunde hinzufügen.',', you can create an account and add friends here.'],
-['Handy nicht dabei gehabt? Trag den Tag hier ein, damit dein Streak weiterläuft.','Didn’t have your phone with you? Log the day here so your streak keeps going.'],
 ['Löscht Streak, XP, Verlauf, deine Blöcke und alle Einstellungen.','Deletes streak, XP, history, your blocks and all settings.'],
 ['Streak, XP, Level, alle Einheiten, deine Blöcke und Einstellungen werden gelöscht. Das lässt sich nicht rückgängig machen.','Streak, XP, level, all sessions, your blocks and settings will be deleted. This cannot be undone.'],
 ['Ein Spiel ab 1,5 Minuten zählt für deinen Streak und gibt 1 XP pro Minute.','A game of 1.5 minutes or more counts for your streak and gives 1 XP per minute.'],
@@ -1261,7 +1257,7 @@ const EN_P=[
 ['tippen zum Wechseln','tap to switch'],['Tippen für Spielart','Tap for game type'],['Blocktyp wechseln','Change block type'],
 ['101 bis 501 runterspielen','Play down from 101 to 501'],['15–20 und Bull schließen','Close 15–20 and Bull'],['Hochzählen und Gegner rauswerfen','Count up and knock out opponents'],
 ['Around the Clock','Around the Clock'],['Doppel-Fokus','Double focus'],['Nur Doppel 10','Doubles only 10'],['Einzelfelder','Singles'],['Zielfeld','Target field'],['Doppel','Doubles'],
-['Felder wählen','Choose fields'],['Training nachtragen','Log training'],['Gestern nachtragen','Log yesterday'],['Heute eintragen','Log today'],['eingetragen','logged'],['Gestern','Yesterday'],['Heute','Today'],
+['Felder wählen','Choose fields'],['eingetragen','logged'],['Gestern','Yesterday'],['Heute','Today'],
 ['Fortschritt zurücksetzen','Reset progress'],['Streak auf 0 setzen','Set streak to 0'],['Streak ist jetzt 0 ✓','Streak is now 0 ✓'],
 ['Signaltöne','Sounds'],['Urlaubsmodus','Vacation mode'],['Einstellungen','Settings'],['Sprache','Language'],['Navigation','Navigation'],
 ['Streak eingefroren!','Streak frozen!'],['Willkommen zurück!','Welcome back!'],['Streak gestartet!','Streak started!'],['Streak verlängert!','Streak extended!'],['An seit','On since'],
@@ -2056,9 +2052,6 @@ function renderHome(){try{renderInst()}catch(e){}try{renderPushAsk()}catch(e){}t
   if(S.days.includes(tdy)&&!seen&&!firePending&&!S.vac){firePending=true;setTimeout(()=>whenIdle(()=>{if(S.fireSeen!==dayStr()&&S.days.includes(dayStr())){const st=liveStreak();streakFire(Math.max(0,st-1),st,true,()=>{if(S.chests.length)setTimeout(openPending,300)})}else firePending=false}),1200)}
   $('#week').innerHTML=W.days.map((d,i)=>{const ds=dayStr(d),on=S.days.includes(ds)&&(ds!==tdy||seen),ice=!on&&F.has(ds);return`<div>${names[d.getDay()]}<div class="dot${on?' on':ice?' ice':''}${i===W.ti?' today':''}">${on?'✓':ice?ICESVG:''}</div></div>`}).join('');
   $('#vacTog').classList.toggle('on',!!S.vac);
-  {const td=dayStr(),y=parseDay(td);y.setDate(y.getDate()-1);const lt=$('#logToday'),ly=$('#logYest'),hy=S.days.includes(dayStr(y));
-   lt.disabled=S.days.includes(td)&&!(S.cut&&td<=S.cut);lt.textContent=lt.disabled?'Heute eingetragen ✓':'Heute eintragen';lt.style.opacity=lt.disabled?.55:1;
-   ly.disabled=hy&&!(S.cut&&dayStr(y)<=S.cut);ly.textContent=hy?'Gestern ✓':'Gestern nachtragen';ly.style.opacity=hy?.55:1}
   $('#vacInfo').textContent=S.vac?'An seit '+parseDay(S.vac).toLocaleDateString(LOC(),{day:'numeric',month:'long'})+'. Dein Streak ist eingefroren. Zum Beenden ausschalten.':'Friert deinen Streak ein, solange du weg bist.';
   const lvl=Math.floor(S.xp/100)+1,inL=S.xp%100;
   $('#lvlName').textContent='Level '+lvl;$('#lvlXp').textContent=inL+' / 100 XP';$('#lvlBar').style.width=inL+'%';
@@ -2107,7 +2100,6 @@ function homeClick(e){
   else if(d.ps){const a=S.set.sgl,i=a.indexOf(d.ps);i>=0?(a.length>1&&a.splice(i,1)):a.push(d.ps)}
   else if(t.id==='resetBtn'){if(t.dataset.sure){const keep={plan:S.plan,set:S.set,preset:S.preset};S=Object.assign(structuredClone(DEF),keep);delete t.dataset.sure;t.textContent='Fortschritt zurücksetzen'}else{t.dataset.sure=1;t.textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{delete t.dataset.sure;t.textContent='Fortschritt zurücksetzen'},4000);return}}
   else if(t.id==='vacTog'){const td=dayStr();if(S.vac){const d=parseDay(S.vac),y=parseDay(td);y.setDate(y.getDate()-1);S.frozen=S.frozen||[];while(d<=y){S.frozen.push(dayStr(d));d.setDate(d.getDate()+1)}S.frozen=[...new Set(S.frozen)].slice(-180);S.vac=null;S.back=true;save();renderHome();freezeFire(false);return}else{S.vac=td;S.back=false;save();renderHome();freezeFire(true);return}}
-  else if(t.id==='logToday'||t.id==='logYest'){const d=parseDay(dayStr());if(t.id==='logYest')d.setDate(d.getDate()-1);const ds=dayStr(d);if(S.days.includes(ds)){if(S.cut&&ds<=S.cut){S.cut=null;recompute();save();renderHome()}return}const old=liveStreak();S.days.push(ds);if(S.cut&&ds<=S.cut)S.cut=null;recompute();if(ds===dayStr())S.back=false;save();renderHome();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}streakFire(old,liveStreak());return}
   else if(t.id==='startBtn'){startSession();return}
   else if(t.id==='resetAll'){$('#resetModal').classList.remove('hide');$('#rmNo').focus();return}
   else if(t.id==='fireTest'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}const s=liveStreak();streakFire(s,s+1,true);return}
@@ -3833,7 +3825,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v186';
+const BUILD='dartsman-v187';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
