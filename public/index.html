@@ -208,7 +208,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:800}
 .dot{width:34px;height:34px;margin:4px auto 0;border-radius:50%;background:var(--line);display:grid;place-items:center;color:#fff}
 .dot.on{background:#ff9600}.dot.ice{background:#7cc8f5;color:#fff}
-#hFlame.ice{filter:hue-rotate(170deg) saturate(1.4);opacity:1;animation:none}
+#hFlame.ice,.fflame.lit.ice{filter:hue-rotate(170deg) saturate(1.4);opacity:1;animation:none}
 .vacbox{border:2px solid #7cc8f5;background:light-dark(#eaf7ff,#12303f);border-radius:16px;padding:12px}.dot.today{outline:3px solid var(--b);outline-offset:2px}
 .lvl{display:flex;justify-content:space-between;font-weight:900;margin:14px 0 6px}
 .bar{height:16px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -2834,7 +2834,7 @@ async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncin
   }catch(e){}
   finally{syncing=null}})();return syncing}
 const trollPend=()=>S.troll&&S.troll.t>(S.trollDone||0);
-async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:[skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{})),...S.bsel].join(',')})}catch(e){}}
+async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:[skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(S.vac?'V':''),...S.bsel].join(',')})}catch(e){}}
 async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
 /* Weltweit: alle, die diese Woche XP gesammelt haben (Supabase-Funktion dm_world) */
 async function loadWorld(){if(!S.acc)return;const tk=S.acc.token;let w;try{await cloudSync();w=await rpc('dm_world',{p_token:tk,p_week:weekKey()})}catch(e){w={err:/dm_world/.test(e.message)?'Die weltweite Rangliste ist noch nicht freigeschaltet.':e.message}}
@@ -2853,7 +2853,7 @@ function renderFriends(){
       ${fTab==='reset'?`<form class="ffield" id="fReset" autocomplete="off"><input id="rName" maxlength="16" placeholder="Dein Name" autocomplete="username" required><input id="rCode" maxlength="20" placeholder="Wiederherstellungscode (z. B. ABCD-EFGH-JKLM)" autocapitalize="characters" required><div class="pwrap"><input id="fPass" type="password" placeholder="Neues Passwort (mind. 6 Zeichen)" autocomplete="new-password" required style="padding-right:56px"><button type="button" class="peye" id="fEye" aria-label="Passwort anzeigen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path class="slash" d="M4 4l16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><button class="btn" type="submit">PASSWORT ZURÜCKSETZEN</button></form><p class="ferr" id="fErr"></p><button class="linkbtn" data-ft="login">← Zurück zum Anmelden</button>`:`<form class="ffield" id="fForm" autocomplete="on"><input id="fName" maxlength="16" placeholder="Name (für alle sichtbar)" autocomplete="username" required><div class="pwrap"><input id="fPass" type="password" placeholder="${fTab==='new'?'Passwort (mind. 6 Zeichen)':'Passwort'}" autocomplete="${fTab==='new'?'new-password':'current-password'}" required style="padding-right:56px"><button type="button" class="peye" id="fEye" aria-label="Passwort anzeigen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path class="slash" d="M4 4l16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><button class="btn" type="submit">${fTab==='new'?'ACCOUNT ERSTELLEN':'ANMELDEN'}</button></form><p class="ferr" id="fErr"></p>${fTab==='login'?'<button class="linkbtn" data-ft="reset">Passwort vergessen?</button>':'<p class="legal">Mit dem Erstellen akzeptierst du die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>'}`}</section>`;
     return}
   const a=S.acc;
-  const fl=n=>`<svg class="fflame${n>0?' lit':''}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z"/><path fill="#ffc800" d="M12 12c.5 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3.5.3 1 .7 1.3 1 1.3 0-1.5 0-2.3.5-3.3z"/></svg>`;
+  const fl=(n,ice)=>`<svg class="fflame${n>0?' lit':''}${ice?' ice':''}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z"/><path fill="#ffc800" d="M12 12c.5 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3.5.3 1 .7 1.3 1 1.3 0-1.5 0-2.3.5-3.3z"/></svg>`;
   const av=avHtml;
   let list='';
   const world=fMode==='world',bd=world?fWorld:fBoard;
@@ -2863,7 +2863,7 @@ function renderFriends(){
     const k=fMode==='all'?'xp':'week_xp';
     const rows=world?bd.rows:[...fBoard].sort((x,y)=>y[k]-x[k]||x.name.localeCompare(y.name));
     if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?tx(`${n} ${n===1?'player':'players'} this week`):`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?tx(` · you are #${m.rank}`):` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?tx('You are banned from the worldwide leaderboard. Others cannot see you here.'):'Du bist für die Weltrangliste gesperrt. Andere sehen dich hier nicht.'}</p>`}
-    list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak)}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
+    list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak,onVac(p))}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
     if(!world&&rows.length<2)list+='<p class="empty">Noch keine Freunde. Gib unten den Code eines Freundes ein oder schick ihm deinen.</p>';
   }
   const rin=fReq&&fReq.in||[],rout=fReq&&fReq.out||[];
@@ -3189,6 +3189,8 @@ const BID=Object.fromEntries(BADGES.map(b=>[b.id,b]));
 /* Abzeichen als Bitmaske (Reihenfolge von BADGES nie ändern, nur hinten anhängen) */
 const bMask=ids=>BADGES.reduce((a,b,i)=>ids.includes(b.id)?a+2**i:a,0).toString(36);
 const bUnmask=m=>{const n=parseInt(m,36)||0;return BADGES.filter((b,i)=>Math.floor(n/2**i)%2).map(b=>b.id)};
+/* Urlaubsmodus: ein V hinter der Badge-Maske sagt den anderen, dass die Flamme blau ist */
+const onVac=p=>p.me?!!S.vac:/(?:^|,)d[\d.]+(?:g\d+)?b[0-9a-z]+V/.test(p.badges||'');
 const bOfP=p=>{const m=/(?:^|,)d[\d.]+(?:g\d+)?b([0-9a-z]+)/.exec(p.badges||'');return m?bUnmask(m[1]):String(p.badges||'').split(',').filter(i=>BID[i])};
 function accOf(p){if(!p||p.pid==='me'||p.bot)return null;const pl=p.pid&&S.players.find(x=>x.id===p.pid);return pl&&pl.acc?pl:null}
 /* Abzeichen im eigenen Spiel: für mich direkt, für verbundene Freunde merken und mit dem Spiel verschicken */
@@ -3395,7 +3397,7 @@ $('#admin').addEventListener('click',async e=>{const t=e.target.closest('button'
     if(adE.streak!==adCurStreak(adT.data||{}))adStreakDays(d,adE.streak);
     d.adm=Date.now();
     t.disabled=true;
-    try{await rpc('dm_admin_save',{p_token:S.acc.token,p_name:adT.name,p_data:d,p_xp:adE.xp,p_streak:adCurStreak(d),p_badges:[skinCode(d.skin||{})+'g'+Math.min(9999999,Math.max(0,d.gems|0))+'b'+bMask(Object.keys(d.badges||{})),...(d.bsel||[])].join(','),p_week_xp:wk,p_week:weekKey()});
+    try{await rpc('dm_admin_save',{p_token:S.acc.token,p_name:adT.name,p_data:d,p_xp:adE.xp,p_streak:adCurStreak(d),p_badges:[skinCode(d.skin||{})+'g'+Math.min(9999999,Math.max(0,d.gems|0))+'b'+bMask(Object.keys(d.badges||{}))+(d.vac?'V':''),...(d.bsel||[])].join(','),p_week_xp:wk,p_week:weekKey()});
       adMsg=adT.name.toLowerCase()===S.acc.name.toLowerCase()?T('✓ Gespeichert.'):(isEn()?tx(`✓ Saved. ${adT.name} gets it the next time they open the app.`):`✓ Gespeichert. ${adT.name} bekommt es beim nächsten Öffnen der App.`);
       if(adT.name.toLowerCase()===S.acc.name.toLowerCase()){await cloudSync();setGems();$('#tXp').textContent=S.xp;$('#tStreak').textContent=liveStreak()}
       const keep=adMsg;$('#admName').value=adT.name;await admLoad();adMsg=keep;renderAdm()}
@@ -3831,7 +3833,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v185';
+const BUILD='dartsman-v186';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
