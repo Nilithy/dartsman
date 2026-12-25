@@ -3064,7 +3064,7 @@ function closeInst(){$('#instOv').classList.add('hide');$('#instOv').innerHTML='
 function instBoot(){const tut=()=>{if(!S.tut)showTut()};let d='';try{d=localStorage.getItem('dmInstDay')}catch(e){}
   if(d===dayStr()||new URLSearchParams(location.search).get('pro')){setTimeout(tut,500);return}
   setTimeout(()=>whenIdle(()=>{instLate=!instHow();showInst(tut)}),700)}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instSet(false);renderInst();if(instOpen())showInst();else if(instLate){instLate=false;whenIdle(()=>{if(!tutOn()&&!$('#home').classList.contains('hide'))showInst()})}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instSet(false);renderInst();if(instOpen())showInst();else if(instLate){instLate=false;whenIdle(()=>{if($('#tutOv').classList.contains('hide')&&!document.body.classList.contains('touring')&&!$('#home').classList.contains('hide'))showInst()})}});
 addEventListener('appinstalled',()=>{instEv=null;instSet(true);renderInst();if(instOpen())closeInst()});
 $('#hInst').addEventListener('click',e=>{if(e.target.closest('#instGo'))showInst()});
 $('#instOv').addEventListener('click',async e=>{if(e.target.id==='instOv'||e.target.closest('#instNo,#instX')){closeInst();return}
