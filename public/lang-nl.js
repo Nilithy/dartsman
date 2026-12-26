@@ -1014,10 +1014,7 @@ window.DM_LANG={lang:"nl",d:{
 "Sparkle dart":"Glitterdart",
 "Golden comet":"Gouden komeet",
 "Gold collection":"Goudcollectie",
-"For true grinders: buy everything in the shop to unlock these items.":"Voor echte doorzetters: koop de hele shop leeg om deze items vrij te spelen.",
-"{0} of {1} items bought":"{0} van {1} items gekocht",
 "You bought everything in the shop. Now you can get it all in gold.":"Je hebt de hele shop gekocht. Nu kun je alles in het goud krijgen.",
-"Buy everything in the shop first. Items still missing: {0}":"Koop eerst de hele shop leeg. Nog te kopen items: {0}",
 "Whole shop bought!":"Hele shop gekocht!",
 "Gold collection unlocked":"Goudcollectie vrijgespeeld",
 "12 golden items are waiting for you at the bottom of the shop":"12 gouden items wachten onderaan de shop op je"
