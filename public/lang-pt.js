@@ -1014,6 +1014,7 @@ window.DM_LANG={lang:"pt",d:{
 "Sparkle dart":"Dardo cintilante",
 "Golden comet":"Cometa dourado",
 "Gold collection":"Coleção Ouro",
+"Buy every item in the shop to unlock it.":"Compre todos os itens da loja para desbloqueá-la.",
 "You bought everything in the shop. Now you can get it all in gold.":"Você comprou toda a loja. Agora pode ter tudo em ouro.",
 "Whole shop bought!":"Loja inteira comprada!",
 "Gold collection unlocked":"Coleção Ouro desbloqueada",

@@ -1014,6 +1014,7 @@ window.DM_LANG={lang:"nl",d:{
 "Sparkle dart":"Glitterdart",
 "Golden comet":"Gouden komeet",
 "Gold collection":"Goudcollectie",
+"Buy every item in the shop to unlock it.":"Koop alle items in de shop om hem vrij te spelen.",
 "You bought everything in the shop. Now you can get it all in gold.":"Je hebt de hele shop gekocht. Nu kun je alles in het goud krijgen.",
 "Whole shop bought!":"Hele shop gekocht!",
 "Gold collection unlocked":"Goudcollectie vrijgespeeld",
