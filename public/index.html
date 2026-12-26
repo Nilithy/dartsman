@@ -3759,7 +3759,7 @@ function pfpSvg(id,col,name){col=col||'#2fb344';const L=esc(String(name||'?').sl
     const ray=`<g class="pgr" style="transform-origin:50px 50px">${[...Array(12)].map((_,i)=>`<path d="M50 50L45 -10H55Z" fill="#ffd23f" opacity="${i%2?.16:.34}" transform="rotate(${i*30} 50 50)"/>`).join('')}</g>`,
       shine=`<g clip-path="url(#${u}c)"><rect class="pgs" x="-30" y="0" width="16" height="100" fill="#fff" opacity=".6"/></g>`,sp=l=>l.map(([x,y,q,d])=>gst(x,y,q,d)).join('');
     if(id==='gking')g=ray+face(50,61,25)+`<path d="${GP.gking}" fill="url(#${u}g)" stroke="#a36b00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="35" r="3.4" fill="#e5383b"/><circle cx="37" cy="36" r="2.6" fill="#1cb0f6"/><circle cx="63" cy="36" r="2.6" fill="#2fb344"/>${shine}${sp([[18,30,7,0],[83,32,6,.7],[80,78,7,1.3],[19,76,5,1.9],[50,11,6,1]])}`;
-    else if(id==='gdart')g=ray+`<g transform="translate(50 50) rotate(-40) scale(1.38) translate(-4 0)">${dart('')}</g>${sp([[24,24,6,0],[78,70,6,.7],[50,84,5,1.3],[84,40,4,1.9]])}`; /* nur für die Freischalt-Szene, nicht im Shop */
+    else if(id==='gdart')g=ray+`<g transform="translate(50 50) rotate(-40) scale(.98) translate(-1 0)">${dart('')}</g>${sp([[24,24,6,0],[78,70,6,.7],[50,84,5,1.3],[84,40,4,1.9]])}`; /* nur für die Freischalt-Szene, nicht im Shop */
     else if(id==='gboard')g=ray+`<circle cx="50" cy="50" r="36" fill="#2a1c00"/><circle cx="50" cy="50" r="32" fill="url(#${u}g)"/>${[...Array(10)].map((_,i)=>`<path d="M50 50L45.3 20.4A30 30 0 0 1 54.7 20.4Z" fill="#7a4e00" opacity=".75" transform="rotate(${i*36} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="29" fill="none" stroke="#fff3b0" stroke-width="3.5"/><circle cx="50" cy="50" r="17.5" fill="none" stroke="#fff3b0" stroke-width="3"/><circle cx="50" cy="50" r="7" fill="#fff3b0" stroke="#7a4e00" stroke-width="1.5"/><circle cx="50" cy="50" r="3.2" fill="#e5383b"/>${shine}${sp([[22,22,7,0],[80,24,6,.8],[78,78,7,1.5],[21,77,5,2.1]])}`;
     else g=ray+`<path d="M30 30H18c0 14 6 20 16 21M70 30h12c0 14-6 20-16 21" fill="none" stroke="#e0a000" stroke-width="5" stroke-linecap="round"/><path d="${GP.gcup}" fill="url(#${u}g)" stroke="#a36b00" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 31l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#fff6c4"/>${shine}${sp([[24,16,6,0],[78,17,7,.6],[82,68,6,1.2],[17,68,7,1.8],[60,24,4,.9]])}`}
   else g=`<text x="50" y="50" dy=".35em" text-anchor="middle" font-size="46" font-weight="900" fill="#fff" font-family="inherit">${L}</text>`;
@@ -3862,6 +3862,18 @@ function goldSnd(x,out,name,T){
 function goldBus(x){const inp=x.createGain(),wet=x.createGain(),cv=x.createConvolver(),lim=x.createDynamicsCompressor(),n=Math.ceil(x.sampleRate*1.5),b=x.createBuffer(2,n,x.sampleRate);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
   cv.buffer=b;wet.gain.value=.22;lim.threshold.value=-10;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.15;inp.connect(lim);inp.connect(cv);cv.connect(wet);wet.connect(lim);lim.connect(x.destination);return inp}
+/* Lofi-Musik zur Szene, falls keine läuft. Über Web Audio, weil das iPhone bei <audio> keine Lautstärke und damit kein Einblenden erlaubt.
+   Nur die erste Minute laden (128 kbit/s = 16 kB je Sekunde); der Titel steht in C-Dur wie die Klänge der Szene */
+let goldMusP=null;
+const goldMusLoad=()=>goldMusP=goldMusP||(async()=>{const r=await fetch('music3.mp3',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const rd=r.body.getReader(),parts=[];let n=0;while(n<96e4){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length}rd.cancel().catch(()=>{});
+  const buf=await new Blob(parts).arrayBuffer();return new Promise((ok,no)=>AC.decodeAudioData(buf,ok,no))})().catch(()=>{goldMusP=null;return null});
+function goldMusic(){let src=null,g=null,off=false;const VOL=.4,
+    stop=(s=1.6)=>{if(off)return;off=true;document.removeEventListener('visibilitychange',hid);if(!src)return;const t=AC.currentTime;g.gain.setTargetAtTime(0,t,s/4);try{src.stop(t+s*1.5)}catch(e){}},hid=()=>{if(document.hidden)stop(.1)};
+  document.addEventListener('visibilitychange',hid);
+  const ready=goldMusLoad().then(b=>{if(!b||off||musOn)return;src=AC.createBufferSource();g=AC.createGain();src.buffer=b;src.connect(g);g.connect(AC.destination);
+    const t=AC.currentTime+.02,e=t+b.duration;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL,t+2.2);g.gain.setValueAtTime(VOL,e-4);g.gain.linearRampToValueAtTime(0,e-.05);src.start(t)});
+  return{ready,stop}}
 async function goldScene(preview){
   if(chestBusy)return;chestBusy=true;if(!preview){S.goldSeen=1;save()}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   const G='url(#gkG)',D='#a86b00',ov=document.createElement('div');ov.className='chestov goldov';ov.dataset.notr='';
@@ -3905,6 +3917,8 @@ async function goldScene(preview){
   const step=()=>{const n=performance.now();tw.forEach(o=>{if(!fast&&n<o.t0)return;const t=fast?1:Math.min(1,(n-o.t0)/o.ms);o.f(t);if(t===1){tw.delete(o);o.res()}})};
   (function loop(){if(!live||!ov.isConnected)return;step();draw();requestAnimationFrame(loop)})();
   const cl=(t,a,b)=>io(Math.max(0,Math.min(1,(t-a)/(b-a)))),oc=t=>1-Math.pow(1-t,3),CD=[[-1,-1],[1,-1],[-1,1],[1,1]];
+  /* erst die Musik einblenden, dann fällt das Schloss; bei langsamem Netz höchstens 2,5 s warten */
+  const mus=aOK&&!musOn?goldMusic():null;if(mus)await Promise.race([mus.ready.then(()=>W(1500)),W(2500)]);
   /* Schloss und Ketten kommen */
   T(800,t=>{st.lock=[0,t<.55?-900*(1-(t/.55)**2):t<.92?-80*(q=>q*(1-q))((t-.55)/.37):0,0,0]},150);
   CD.forEach(([a,b],i)=>T(520,t=>{const e=1-oc(t);st.ch[i]=[a*190*e,b*150*e,0,t]},670+i*70));
@@ -3941,7 +3955,7 @@ async function goldScene(preview){
   const pop=el=>A(el,[{transform:'scale(.2)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.55,easing:'ease-in-out'},{transform:'none',opacity:1}],600);
   await pop(q('.grev'));for(const f of qa('.gpf')){P(()=>snd('pop'));pop(f);await W(200)}
   await A(q('.csub'),[{opacity:0},{opacity:1}],300);fast=true;const b=q('.btn');b.classList.add('show');
-  await new Promise(res=>b.onclick=res);if(!preview&&!$('#shop').classList.contains('hide'))$('#goldSec').scrollIntoView({block:'start'});
+  await new Promise(res=>b.onclick=res);if(mus)mus.stop();if(!preview&&!$('#shop').classList.contains('hide'))$('#goldSec').scrollIntoView({block:'start'});
   await ov.animate([{opacity:1},{opacity:0}],{duration:220}).finished.catch(()=>{});ov.remove();chestBusy=false}
 function shopNo(){shopMsg='Dafür fehlen dir noch Gems. Trainier und öffne Truhen!';renderShop();const m=$('#shopMsg');m&&m.scrollIntoView({block:'center',behavior:'smooth'})}
 $('#shop').addEventListener('click',e=>{
@@ -3956,7 +3970,7 @@ $('#shop').addEventListener('click',e=>{
     const buyKey0=buyKey,gold0=goldOpen();if(buyKey!=='shield'&&skItem(...buyKey.split(':'))[4]&&!gold0)return;S.gems-=price;coin(0,1);coin(.09,1.15);coin(.18,1.3);
     if(buyKey==='shield')S.shields++;else{const [cat,id]=buyKey.split(':');S.owned[buyKey]=1;S.skin[cat]=id;applySkin();if(cat==='pfp')cloudSyncOld()}
     save();closeBuy();const y=scrollY;renderShop();scrollTo(0,y);if(buyKey0!=='shield'){const [c2,i2]=buyKey0.split(':');setTimeout(()=>outfitSay(c2,i2),350)}
-    if(!gold0&&goldOpen())setTimeout(goldCheck,3400);return}
+    if(!gold0&&goldOpen()){if(S.set.sound&&!musOn&&AC)goldMusLoad();setTimeout(goldCheck,3400)}return}
   if(t.dataset.sk){const [cat,id]=t.dataset.sk.split(':'),it=skItem(cat,id),key=cat+':'+id;
     if(it[2]&&!S.owned[key]){openBuy(key);return}
     if(S.skin[cat]===id)return;beep(NT.C6,.08);S.skin[cat]=id;applySkin();save();if(cat==='pfp')cloudSyncOld();const y=scrollY;renderShop();scrollTo(0,y);outfitSay(cat,id)}});
@@ -4008,7 +4022,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v196';
+const BUILD='dartsman-v197';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
