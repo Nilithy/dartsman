@@ -173,8 +173,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .gra{transform-box:view-box;transform-origin:100px 112px;animation:hspin 26s linear infinite}
 .gha{transform-box:fill-box;transform-origin:center;animation:gha 3s ease-in-out infinite}@keyframes gha{50%{transform:scale(.88);opacity:.65}}
 .gtr{transform-box:fill-box;transform-origin:100% 50%;animation:gtr .5s ease-in-out infinite alternate}@keyframes gtr{from{transform:scale(1,1)}to{transform:scale(.78,.86)}}
-.gsec{border:2px solid #ffc800;border-radius:20px;padding:14px 10px 12px;background:linear-gradient(180deg,color-mix(in srgb,#ffc800 16%,var(--card)),var(--card) 60%)}.gsec h3{font-size:14px;font-weight:900;margin:14px 2px 6px}.gsec .bar{margin:2px 0 6px}.gsec .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffc800,#ffe27a)}
-.gsec .gcnt{font-size:14px;font-weight:900;margin:0 0 4px;color:var(--ink)}.gsec .sk svg{max-width:100%}.sk .lk{width:13px;height:13px}.sk.glk span{color:var(--mute)}.sk svg.dpv{overflow:visible}
+.gsec{border:2px solid #ffc800;border-radius:20px;padding:14px 10px 12px;background:linear-gradient(180deg,color-mix(in srgb,#ffc800 16%,var(--card)),var(--card) 60%)}.gsec h3{font-size:14px;font-weight:900;margin:14px 2px 6px}
+.gsec .sk svg{max-width:100%}.sk svg.dpv{overflow:visible}
 .mz .ln{fill:none;stroke:var(--fig);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 .mz .arm,.mz .fig,.mz .eyes,.mz .board,.mz .pop,.mz .burst,.mz .fx,.mz .fy,.mz .fr{transform-box:view-box}
 .mz .fx,.mz .fy,.mz .fr{transform-origin:0 0}
@@ -3742,7 +3742,6 @@ for(const [k,v] of [['trophy',1500],['galaxy',2000],['diamond',3000]])if(S.owned
 if(S.owned['pfp:crown']){delete S.owned['pfp:crown'];S.gems=(S.gems||0)+300;if(S.skin&&S.skin.pfp==='crown')S.skin.pfp='def'}if(!S.skin)S.skin={col:'def',pat:'def',dart:'def'};if(S.shields==null)S.shields=0;
 /* Gold-Kollektion: wie viele der normalen Items schon gekauft sind */
 const goldBase=()=>Object.entries(SHOP).flatMap(([c,l])=>l.filter(x=>x[2]&&!x[4]).map(x=>c+':'+x[0])),goldGot=()=>goldBase().filter(k=>S.owned[k]).length,goldOpen=()=>goldGot()===goldBase().length;
-const LOCKSVG='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg>';
 /* Profilbilder im Dartsman-Stil */
 const GP={gdart:'',gking:'M27 40L22 16 36 26 50 9 64 26 78 16 73 40Z',gboard:'M50 14a36 36 0 1 0 .01 0Z',gcup:'M29 22H71V38C71 52 62 60 54 62V71H64V80H36V71H46V62C38 60 29 52 29 38Z'};
 function pfpSvg(id,col,name){col=col||'#2fb344';const L=esc(String(name||'?').slice(0,1).toUpperCase()),u='p'+Math.random().toString(36).slice(2,7);
@@ -3797,11 +3796,14 @@ function styleStr(v){return Object.entries(v).filter(([k,x])=>x).map(([k,x])=>k+
 let shopMsg='';
 function renderShop(){
   const el=$('#shop');setGems();
-  const cell=(cat,it)=>{const [id,n,price]=it,key=cat+':'+id,own=!price||S.owned[key],on=S.skin[cat]===id,lk=it[4]&&!own&&!goldOpen();
+  const cell=(cat,it)=>{const [id,n,price]=it,key=cat+':'+id,own=!price||S.owned[key],on=S.skin[cat]===id;
     const sk=Object.assign({},S.skin,{[cat]:id});if(cat==='pat')sk.col='def';const vv=skVars(sk);if(cat==='pat'||!vv['--skfig'])vv['--skfig']='light-dark(#1d1d1d,#f1f7fb)';const v=styleStr(vv);
     const pv=cat==='pfp'?pfpSvg(id,meCol(),(S.acc&&S.acc.name)||'Ich'):cat==='dart'?`<svg class="dpv" viewBox="-24 -14 70 28" style="${v}">${dart('')}</svg>`:`<svg class="mz" viewBox="0 0 200 250" style="${v}">${fig()}</svg>`;
-    return`<button class="sk${on?' on':''}${own?'':' lock'}${lk?' glk':''}" data-sk="${key}">${pv}<b>${n}</b>${on?'<span class="eq">Ausgerüstet</span>':own?'<span class="ow">Ausrüsten</span>':`<span>${lk?LOCKSVG:''}${price} ${GEMSVG}</span>`}</button>`};
-  const nrm=c=>SHOP[c].filter(i=>!i[4]).map(i=>cell(c,i)).join(''),gn=goldGot(),ga=goldBase().length,gsec=(c,h)=>`<h3>${h}</h3><div class="skgrid">${SHOP[c].filter(i=>i[4]).map(i=>cell(c,i)).join('')}</div>`;
+    return`<button class="sk${on?' on':''}${own?'':' lock'}" data-sk="${key}">${pv}<b>${n}</b>${on?'<span class="eq">Ausgerüstet</span>':own?'<span class="ow">Ausrüsten</span>':`<span>${price} ${GEMSVG}</span>`}</button>`};
+  const nrm=c=>SHOP[c].filter(i=>!i[4]).map(i=>cell(c,i)).join('');
+  /* Gold-Kollektion: unsichtbar, bis alles andere gekauft und die Freischalt-Szene gestartet ist. Wer vorher schon ein goldenes Item hat (z. B. geschenkt), sieht nur dieses */
+  const gAll=goldOpen()&&S.goldSeen,gsec=(c,h)=>{const l=SHOP[c].filter(i=>i[4]&&(gAll||S.owned[c+':'+i[0]]));return l.length?`<h3>${h}</h3><div class="skgrid">${l.map(i=>cell(c,i)).join('')}</div>`:''},
+    gold=gsec('col','Dartsman')+gsec('pat','Mützen')+gsec('dart','Dartpfeile')+gsec('pfp','Profilbilder');
   el.innerHTML=`<div class="shead2"><h1>Shop</h1><div class="gbal">${GEMSVG}${S.gems}</div></div>
   <section class="shsec"><h2>Power-ups</h2>
    <div class="pwr">${SHIELDSVG}<div><b>Streak-Schild</b><small>Verpasst du einen Tag, rettet das Schild automatisch deinen Streak. Du kannst bis zu ${shieldMax()} haben.</small><div class="own">${Array.from({length:Math.max(shieldMax(),Math.min(3,S.shields))},(_,i)=>`<i class="${i<S.shields?'on':''}"></i>`).join('')}</div>${proVis()&&!isPro()?`<button class="linkbtn" data-pro="page" data-notr style="padding:4px 0 0">${L2('3. Platz mit Pro','3rd slot with Pro')}</button>`:''}</div>
@@ -3810,21 +3812,21 @@ function renderShop(){
   <section class="shsec"><h2>Farben</h2><p>Die Farbe von Dartsman.</p><div class="skgrid">${nrm('col')}</div></section>
   <section class="shsec"><h2>Mützen</h2><p>Coole Mützen für Dartsman.</p><div class="skgrid">${nrm('pat')}</div></section>
   <section class="shsec"><h2>Dartpfeile</h2><p>Flight und Barrel von Dartsmans Pfeilen.</p><div class="skgrid">${nrm('dart')}</div></section>
-  <section class="shsec gsec" id="goldSec"><h2 data-notr>${L2('Gold-Kollektion','Gold collection')}</h2>
-   <div data-notr>${gn<ga?`<p>${L2('Für echte Grinder: Kauf den ganzen Shop leer, dann kannst du diese Items freischalten.','For true grinders: buy everything in the shop to unlock these items.')}</p><p class="gcnt">${L2(`${gn} von ${ga} Items gekauft`,`${gn} of ${ga} items bought`)}</p><div class="bar"><i style="width:${gn/ga*100}%"></i></div>`:`<p>${L2('Du hast den ganzen Shop gekauft. Jetzt gibt es hier alles in Gold.','You bought everything in the shop. Now you can get it all in gold.')}</p>`}</div>
-   ${gsec('col','Dartsman')}${gsec('pat','Mützen')}${gsec('dart','Dartpfeile')}${gsec('pfp','Profilbilder')}</section>
+  ${gold?`<section class="shsec gsec" id="goldSec"><h2 data-notr>${L2('Gold-Kollektion','Gold collection')}</h2>
+   ${gAll?`<p data-notr>${L2('Du hast den ganzen Shop gekauft. Jetzt gibt es hier alles in Gold.','You bought everything in the shop. Now you can get it all in gold.')}</p>`:''}
+   ${gold}</section>`:''}
   <p class="shopmsg" id="shopMsg">${shopMsg}</p><div class="buyov hide" id="buyOv"></div>`;
   shopMsg='';
 }
 let buyKey=null;
 function openBuy(key){
-  buyKey=key;const ov=$('#buyOv');let pv,name,cat,price,lk=false;
+  buyKey=key;const ov=$('#buyOv');let pv,name,cat,price;
   if(key==='shield'){pv=SHIELDSVG.replace('class="shld"','class="shld bigpv"');name='Streak-Schild';cat='Power-up';price=25}
-  else{const [c,id]=key.split(':'),it=skItem(c,id);name=it[1];price=it[2];lk=it[4]&&!goldOpen();cat=c==='col'?'Farbe':c==='pat'?'Mütze':c==='pfp'?'Profilbild':'Dartpfeil';
+  else{const [c,id]=key.split(':'),it=skItem(c,id);name=it[1];price=it[2];cat=c==='col'?'Farbe':c==='pat'?'Mütze':c==='pfp'?'Profilbild':'Dartpfeil';
     const v=styleStr(skVars(Object.assign({},S.skin,{[c]:id})));
     pv=c==='pfp'?`<div class="bigpv pfpbig">${pfpSvg(id,meCol(),(S.acc&&S.acc.name)||'Ich')}</div>`:c==='dart'?`<svg class="bigpv mascot dclose mz idle" viewBox="62 10 144 128" style="${v}">${fig()}</svg>`:`<svg class="bigpv mascot mz idle" viewBox="0 0 200 250" style="${v}">${fig()}</svg>`}
   ov.innerHTML=`<div class="buycard"><small>${cat}</small><h2>${name}</h2><div class="bpvw">${pv}</div>
-   ${lk?`<p data-notr style="font-weight:800;margin:0 0 12px">${L2(`Kauf zuerst den ganzen Shop leer. Dir fehlen noch ${goldBase().length-goldGot()} Items.`,`Buy everything in the shop first. Items still missing: ${goldBase().length-goldGot()}`)}</p>`:`<button class="btn buygo" id="buyGo">KAUFEN · ${price} ${GEMSVG}</button>`}<button class="btn ghost" id="buyNo">Abbrechen</button><p class="buymsg" id="buyMsg"></p></div>`;
+   <button class="btn buygo" id="buyGo">KAUFEN · ${price} ${GEMSVG}</button><button class="btn ghost" id="buyNo">Abbrechen</button><p class="buymsg" id="buyMsg"></p></div>`;
   ov.classList.remove('hide');
 }
 const SAY={col:['Wow, die Farbe steht mir richtig gut!','Neue Farbe, neues Glück!','Sieh mich an, ich leuchte!','Damit sieht mich jeder am Board!','Die Farbe bringt bestimmt Glück!'],
@@ -3881,7 +3883,7 @@ function goldMusic(){let src=null,g=null,off=false;const VOL=.4,
     const t=AC.currentTime+.02,e=t+b.duration;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL,t+.6);g.gain.setValueAtTime(VOL,e-4);g.gain.linearRampToValueAtTime(0,e-.05);src.start(t)});
   return{stop}}
 async function goldScene(preview){
-  if(chestBusy)return;chestBusy=true;if(!preview){S.goldSeen=1;save()}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  if(chestBusy)return;chestBusy=true;if(!preview){S.goldSeen=1;save();if(!$('#shop').classList.contains('hide'))renderShop()}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   const G='url(#gkG)',D='#a86b00',ov=document.createElement('div');ov.className='chestov goldov';ov.dataset.notr='';
   /* Das Schloss besteht aus flachen Schichten. Die Perspektive rechnen wir selbst aus und lassen am Ende keine Tiefe übrig: Safari sortiert echte 3D-Schichten sonst falsch.
      Was vorne liegt, bestimmt nur der z-index */
@@ -4031,7 +4033,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v200';
+const BUILD='dartsman-v201';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;

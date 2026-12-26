@@ -1014,10 +1014,7 @@ window.DM_LANG={lang:"it",d:{
 "Sparkle dart":"Freccetta scintillante",
 "Golden comet":"Cometa dorata",
 "Gold collection":"Collezione Oro",
-"For true grinders: buy everything in the shop to unlock these items.":"Per i più tenaci: compra tutto il negozio per sbloccare questi articoli.",
-"{0} of {1} items bought":"{0} articoli comprati su {1}",
 "You bought everything in the shop. Now you can get it all in gold.":"Hai comprato tutto il negozio. Ora puoi avere tutto in oro.",
-"Buy everything in the shop first. Items still missing: {0}":"Prima compra tutto il negozio. Articoli mancanti: {0}",
 "Whole shop bought!":"Negozio comprato per intero!",
 "Gold collection unlocked":"Collezione Oro sbloccata",
 "12 golden items are waiting for you at the bottom of the shop":"12 articoli dorati ti aspettano in fondo al negozio"
