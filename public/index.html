@@ -3948,9 +3948,12 @@ async function goldScene(preview){
   CD.forEach(([a,b],i)=>T(850,t=>{const e=t*t*.6+t*.4;st.ch[i]=[a*270*e,(b*150+170)*e,a*45*e,t<.45?1:1-(t-.45)/.55]}));
   await W(860);
   /* Blitz, dann alles in Gold */
-  /* das Schloss verschwindet hinter dem hellsten Moment */
+  /* Erst ganz hell werden, dann das Schloss entfernen und zwei Bilder abwarten, erst danach wieder abblenden.
+     So kann es auch dann nicht mehr durchscheinen, wenn das Handy gerade hängt */
   snd('win');A(gp,[{transform:'scale(1.08)'},{transform:'scale(1.35)'}],360,{easing:'ease-in'});
-  A(q('.gflash'),[{opacity:0,easing:'ease-in'},{opacity:1,offset:.3},{opacity:1,offset:.42,easing:'ease-out'},{opacity:0}],1150);await W(410);live=false;gp.remove();
+  const gf=q('.gflash');await A(gf,[{opacity:0},{opacity:1}],345,{easing:'ease-in'});gf.style.opacity=1;live=false;gp.remove();
+  await Promise.race([new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res))),W(250)]);await W(60);
+  gf.style.opacity=0;A(gf,[{opacity:1},{opacity:0}],670);
   q('.gstw').innerHTML=[[8,20,22],[24,6,16],[50,2,20],[76,8,18],[93,22,24],[3,46,16],[97,48,18],[20,34,14],[82,36,14],[12,66,18],[88,64,16],[36,88,16],[64,90,20],[50,98,14]].map(([x,y,z],k)=>`<i class="spk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;opacity:.85;animation-delay:-${(k*.43%2.4).toFixed(2)}s"></i>`).join('');
   h.textContent=L2('Gold-Kollektion freigeschaltet','Gold collection unlocked');A(h,[{transform:'scale(.5)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55,easing:'ease-in-out'},{transform:'none',opacity:1}],600);
   if(!noMove.matches){const c=document.createElement('div');c.className='conf';c.style.zIndex=5;c.innerHTML=[...Array(60)].map(()=>`<i style="left:${Math.random()*100}%;background:${rnd(['#ffc800','#ffe27a','#fff6c4','#e0a000'])};animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join('');ov.appendChild(c);setTimeout(()=>c.remove(),4000)}
@@ -4024,7 +4027,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v198';
+const BUILD='dartsman-v199';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
