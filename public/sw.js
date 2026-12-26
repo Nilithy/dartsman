@@ -1,4 +1,4 @@
-const C='dartsman-v192',F=['./','index.html','datenschutz.html','impressum.html','config.js','lang-fr.js','lang-es.js','lang-it.js','lang-nl.js','lang-pt.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='dartsman-v193',F=['./','index.html','datenschutz.html','impressum.html','config.js','lang-fr.js','lang-es.js','lang-it.js','lang-nl.js','lang-pt.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.headers.has('range')||/\.mp3(\?|$)/.test(q.url)||/\?u=\d+$/.test(q.url))return;   /* ?u= ist die Suche nach Updates, nie speichern */
