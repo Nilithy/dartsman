@@ -175,6 +175,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .gtr{transform-box:fill-box;transform-origin:100% 50%;animation:gtr .5s ease-in-out infinite alternate}@keyframes gtr{from{transform:scale(1,1)}to{transform:scale(.78,.86)}}
 .gsec{border:2px solid #ffc800;border-radius:20px;padding:14px 10px 12px;background:linear-gradient(180deg,color-mix(in srgb,#ffc800 16%,var(--card)),var(--card) 60%)}.gsec h3{font-size:14px;font-weight:900;margin:14px 2px 6px}
 .gsec .sk svg{max-width:100%}.sk svg.dpv{overflow:visible}
+/* Schild unten im Shop, solange die Gold-Kollektion noch gesperrt ist */
+.gsign{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;padding:16px;color:#3c2a00;background:linear-gradient(160deg,#ffee9e,#ffc800 45%,#f0a800);border:3px solid #fff3b8;box-shadow:0 0 0 2px #d99400,0 6px 0 2px #b87a00,0 0 22px rgba(255,200,0,.45);margin:26px 2px 14px}
+.gsign::after{content:"";position:absolute;z-index:-1;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-20deg);animation:proshine 4s ease-in-out infinite;pointer-events:none}
+.gsign>div{display:flex;align-items:center;gap:clamp(7px,3vw,12px)}.gsign svg{width:clamp(26px,8.2vw,40px);height:auto;flex:none}.gsign h2{flex:1;min-width:0;margin:0;font-size:clamp(16px,5.2vw,21px);line-height:1.15;color:inherit}.gsign strong{font-size:clamp(20px,6.4vw,26px);font-weight:900;white-space:nowrap}
+.gsign .gbar{display:block;height:14px;border-radius:99px;background:rgba(90,58,0,.28);overflow:hidden;margin:12px 0 10px}.gsign .gbar i{display:block;height:100%;border-radius:99px;background:#fff}
+.gsign p{margin:0;font-size:15px;font-weight:800;line-height:1.3;color:inherit}
+@media (prefers-reduced-motion:reduce){.gsign::after{animation:none}}
 .mz .ln{fill:none;stroke:var(--fig);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 .mz .arm,.mz .fig,.mz .eyes,.mz .board,.mz .pop,.mz .burst,.mz .fx,.mz .fy,.mz .fr{transform-box:view-box}
 .mz .fx,.mz .fy,.mz .fr{transform-origin:0 0}
@@ -3801,9 +3808,11 @@ function renderShop(){
     const pv=cat==='pfp'?pfpSvg(id,meCol(),(S.acc&&S.acc.name)||'Ich'):cat==='dart'?`<svg class="dpv" viewBox="-24 -14 70 28" style="${v}">${dart('')}</svg>`:`<svg class="mz" viewBox="0 0 200 250" style="${v}">${fig()}</svg>`;
     return`<button class="sk${on?' on':''}${own?'':' lock'}" data-sk="${key}">${pv}<b>${n}</b>${on?'<span class="eq">Ausgerüstet</span>':own?'<span class="ow">Ausrüsten</span>':`<span>${price} ${GEMSVG}</span>`}</button>`};
   const nrm=c=>SHOP[c].filter(i=>!i[4]).map(i=>cell(c,i)).join('');
-  /* Gold-Kollektion: unsichtbar, bis alles andere gekauft und die Freischalt-Szene gestartet ist. Wer vorher schon ein goldenes Item hat (z. B. geschenkt), sieht nur dieses */
+  /* Gold-Kollektion: bis alles andere gekauft und die Freischalt-Szene gestartet ist, steht dort nur ein Schild mit dem Stand. Wer vorher schon ein goldenes Item hat (z. B. geschenkt), sieht dazu nur dieses */
   const gAll=goldOpen()&&S.goldSeen,gsec=(c,h)=>{const l=SHOP[c].filter(i=>i[4]&&(gAll||S.owned[c+':'+i[0]]));return l.length?`<h3>${h}</h3><div class="skgrid">${l.map(i=>cell(c,i)).join('')}</div>`:''},
-    gold=gsec('col','Dartsman')+gsec('pat','Mützen')+gsec('dart','Dartpfeile')+gsec('pfp','Profilbilder');
+    gold=gsec('col','Dartsman')+gsec('pat','Mützen')+gsec('dart','Dartpfeile')+gsec('pfp','Profilbilder'),gn=goldGot(),ga=goldBase().length,
+    sign=gAll?'':`<section class="gsign" id="goldSign" data-notr><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#7a5200" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#7a5200"/><circle cx="12" cy="15" r="1.8" fill="#ffd84a"/><path d="M12 15v4" stroke="#ffd84a" stroke-width="1.8" stroke-linecap="round"/></svg><h2>${L2('Gold-Kollektion','Gold collection')}</h2><strong>${gn}/${ga}</strong></div>
+   <span class="gbar"><i style="width:${gn/ga*100}%"></i></span><p>${L2('Kauf alle Items im Shop, um sie freizuschalten.','Buy every item in the shop to unlock it.')}</p></section>`;
   el.innerHTML=`<div class="shead2"><h1>Shop</h1><div class="gbal">${GEMSVG}${S.gems}</div></div>
   <section class="shsec"><h2>Power-ups</h2>
    <div class="pwr">${SHIELDSVG}<div><b>Streak-Schild</b><small>Verpasst du einen Tag, rettet das Schild automatisch deinen Streak. Du kannst bis zu ${shieldMax()} haben.</small><div class="own">${Array.from({length:Math.max(shieldMax(),Math.min(3,S.shields))},(_,i)=>`<i class="${i<S.shields?'on':''}"></i>`).join('')}</div>${proVis()&&!isPro()?`<button class="linkbtn" data-pro="page" data-notr style="padding:4px 0 0">${L2('3. Platz mit Pro','3rd slot with Pro')}</button>`:''}</div>
@@ -3812,7 +3821,7 @@ function renderShop(){
   <section class="shsec"><h2>Farben</h2><p>Die Farbe von Dartsman.</p><div class="skgrid">${nrm('col')}</div></section>
   <section class="shsec"><h2>Mützen</h2><p>Coole Mützen für Dartsman.</p><div class="skgrid">${nrm('pat')}</div></section>
   <section class="shsec"><h2>Dartpfeile</h2><p>Flight und Barrel von Dartsmans Pfeilen.</p><div class="skgrid">${nrm('dart')}</div></section>
-  ${gold?`<section class="shsec gsec" id="goldSec"><h2 data-notr>${L2('Gold-Kollektion','Gold collection')}</h2>
+  ${sign}${gold?`<section class="shsec gsec" id="goldSec"><h2 data-notr>${L2('Gold-Kollektion','Gold collection')}</h2>
    ${gAll?`<p data-notr>${L2('Du hast den ganzen Shop gekauft. Jetzt gibt es hier alles in Gold.','You bought everything in the shop. Now you can get it all in gold.')}</p>`:''}
    ${gold}</section>`:''}
   <p class="shopmsg" id="shopMsg">${shopMsg}</p><div class="buyov hide" id="buyOv"></div>`;
@@ -4033,7 +4042,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v201';
+const BUILD='dartsman-v202';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
