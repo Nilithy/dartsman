@@ -162,7 +162,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .fxr{display:var(--fxr,none)}.fxs{display:var(--fxs,none)}.fxt{display:var(--fxt,none)}.fxh{display:var(--fxh,none)}.fxi{display:var(--fxi,none)}.crn{display:var(--crn,none)}.fxd{display:var(--fxd,none)}.fxe{display:var(--fxe,none)}.fxc{display:var(--fxc,none)}
 .goldov{background:radial-gradient(circle at 50% 46%,#4a2f8f,#1a1240 55%,#0d0a22)!important;cursor:pointer}
 .goldov h2{font-size:clamp(24px,7.4vw,36px);min-height:2.4em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;line-height:1.15}.goldov .csub{max-width:320px;min-height:48px;opacity:0}
-.gstage{position:relative;width:min(84vw,340px,44dvh);aspect-ratio:300/330;display:grid;place-items:center}.gstage>*{grid-area:1/1}.glw{position:relative;width:100%;height:100%;will-change:transform}.glw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform,opacity;backface-visibility:hidden;transform-origin:50% 62.12%}.glw .gsh{transform-origin:33.33% 45.45%}.gdust{position:absolute;left:50%;top:62.12%;width:16px;height:16px;margin:-8px;background:#ffe27a;opacity:0;will-change:transform,opacity;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.gstage{--gw:min(84vw,340px,44dvh);position:relative;width:var(--gw);aspect-ratio:300/330;display:grid;place-items:center}.gstage>*{grid-area:1/1}.gp{position:relative;width:100%;height:100%;perspective:calc(var(--gw)*2.9);perspective-origin:50% 62.12%}.glw,.gbody,.gsh,.gky{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 62.12%}.glw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 62.12%}
+.gch{opacity:0}.gbody,.gky{visibility:hidden}.gsh{transform-origin:33.33% 45.45% -14px}.gex{position:absolute;left:22%;top:41.21%;width:56%;height:44.24%;border-radius:calc(var(--gw)*.09);background:#a86b00}
+.gkl{position:absolute;left:36.67%;top:62.12%;width:26.66%;height:51.52%;overflow:hidden}.gkl svg{overflow:hidden!important;will-change:transform}
+.gdust{position:absolute;left:50%;top:62.12%;width:16px;height:16px;margin:-8px;background:#ffe27a;opacity:0;will-change:transform,opacity;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .gstage .rays{position:absolute;inset:-45%;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 0deg,#ffc80088 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 64%);mask:radial-gradient(circle,#000 18%,transparent 64%)}
 .gstage .grev{opacity:0;width:72%;overflow:visible}.gstage .gpf{position:absolute;width:27%;opacity:0;bottom:0}.gstage .gpf svg{width:100%;display:block;filter:drop-shadow(0 4px 8px #0006)}
 .gflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,#fff,#ffe27a 40%,transparent 80%);opacity:0;pointer-events:none;z-index:4}
@@ -3864,13 +3867,16 @@ async function goldScene(preview){
   const G='url(#gkG)',D='#a86b00',ov=document.createElement('div');ov.className='chestov goldov';ov.dataset.notr='';
   /* jedes bewegte Teil ist ein eigenes SVG, damit die Grafikkarte es nur verschiebt und nichts neu gezeichnet wird */
   const L=(c,h,a='')=>`<svg class="${c}" viewBox="0 0 300 330" aria-hidden="true"${a}>${h}</svg>`;
-  const link=(x,y,rot)=>L('gch',['17|0|'+D,'10|0|#ffc800','5|20|#ffe27a'].map(q=>{const [w,o,c]=q.split('|');return`<path d="M${o} 0H250" transform="translate(150 205) rotate(${rot})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="17 23"/>`}).join(''),` data-x="${x}" data-y="${y}"`);
+  const link=(x,y,rot)=>L('gch',['17|0|'+D,'10|0|#ffc800','5|20|#ffe27a'].map(q=>{const [w,o,c]=q.split('|');return`<path d="M${o} 0H440" transform="translate(150 205) rotate(${rot})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="17 23"/>`}).join(''),` data-x="${x}" data-y="${y}"`);
+  const kp=(c,d,o)=>`<svg viewBox="-40 0 80 170" aria-hidden="true"><g fill="${c}" stroke="${d}" stroke-width="3"><path d="M5 7h17v10H5zM5 25h12v10H5z" stroke-linejoin="round"/><rect x="-6" y="1" width="12" height="94" rx="4"/><rect x="-12" y="82" width="24" height="10" rx="4"/></g><circle cy="121" r="26" fill="none" stroke="${d}" stroke-width="19"/><circle cy="121" r="26" fill="none" stroke="${c}" stroke-width="13"/>${o?'<path d="M-2 8V82" stroke="#fff6c4" stroke-width="3" stroke-linecap="round"/><path d="M-22 107a26 26 0 0 1 18-12" fill="none" stroke="#fff6c4" stroke-width="5" stroke-linecap="round"/><path d="M0 110l10 9-10 13-10-13z" fill="#e5383b" stroke="#8f1417" stroke-width="2" stroke-linejoin="round"/>':''}</svg>`;
+  const shk=(c,d,hl)=>`<g transform="translate(100 150)"><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="${d}" stroke-width="27"/><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="${c}" stroke-width="20"/>${hl?'<path d="M-4 0V-48a54 54 0 0 1 40-52" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>':''}</g>`;
   ov.innerHTML=[[12,16,18],[84,12,14],[90,56,20],[7,62,12],[22,84,16],[80,86,12]].map(([x,y,z],k)=>`<i class="spk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${k*.35}s"></i>`).join('')+`<h2>${L2('Ganzer Shop gekauft!','Whole shop bought!')}</h2>
-   <div class="gstage"><div class="rays"></div><div class="glw">${link(-1,-1,216)}${link(1,-1,-36)}${link(-1,1,144)}${link(1,1,36)}
-    ${L('gsh glk',`<g transform="translate(100 150)"><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="${D}" stroke-width="27"/><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="#dfe6ea" stroke-width="20"/><path d="M-4 0V-48a54 54 0 0 1 40-52" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>`)}
-    ${L('glk',`<defs><linearGradient id="gkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".32" stop-color="#ffc200"/><stop offset=".47" stop-color="#ffee9e"/><stop offset=".6" stop-color="#ffc200"/><stop offset="1" stop-color="#d99400"/></linearGradient></defs><rect x="68" y="138" width="164" height="142" rx="26" fill="${G}" stroke="${D}" stroke-width="6"/><path d="M84 160q2-8 12-9h50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><circle cx="86" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="156" r="4.5" fill="${D}"/>`)}
-    ${L('glk gcy',`<g transform="translate(150 205)"><circle r="25" fill="#ffe27a" stroke="${D}" stroke-width="5"/><circle r="9" fill="#3a2400"/><path d="M-5 0H5L7 18H-7Z" fill="#3a2400"/></g>`)}
-    ${L('gky',`<defs><clipPath id="gkClip"><rect x="-90" y="0" width="180" height="230"/></clipPath></defs><g transform="translate(150 205)"><g clip-path="url(#gkClip)"><g class="gin"><rect x="5" y="7" width="17" height="10" rx="2" fill="#ffc800" stroke="${D}" stroke-width="3"/><rect x="5" y="25" width="12" height="10" rx="2" fill="#ffc800" stroke="${D}" stroke-width="3"/><rect x="-6" y="1" width="12" height="94" rx="4" fill="#ffc800" stroke="${D}" stroke-width="3"/><path d="M-2 8V82" stroke="#fff6c4" stroke-width="3" stroke-linecap="round"/><rect x="-12" y="82" width="24" height="10" rx="4" fill="#ffd84a" stroke="${D}" stroke-width="3"/><circle cy="121" r="26" fill="none" stroke="${D}" stroke-width="19"/><circle cy="121" r="26" fill="none" stroke="#ffc800" stroke-width="13"/><path d="M-22 107a26 26 0 0 1 18-12" fill="none" stroke="#fff6c4" stroke-width="5" stroke-linecap="round"/><path d="M0 110l10 9-10 13-10-13z" fill="#e5383b" stroke="#8f1417" stroke-width="2" stroke-linejoin="round"/></g></g></g>`,' style="opacity:0"')}</div>
+   <div class="gstage"><div class="rays"></div><div class="gp"><div class="glw">${link(-1,-1,216)}${link(1,-1,-36)}${link(-1,1,144)}${link(1,1,36)}
+    <div class="gbody"><div class="gsh">${[-24,-21,-18,-15,-12,-9,-6].map((z,i)=>L('',i===6?shk('#dfe6ea','#8d979e',1):shk('#98a3aa',i?'#98a3aa':'#7d888f'),` style="transform:translateZ(${z}px)"`)).join('')}</div>
+     ${[-28,-24,-20,-16,-12,-8,-4].map((z,i)=>`<div class="gex" style="transform:translateZ(${z}px);background:${i?'#c07e00':'#8f5a00'}"></div>`).join('')}
+     ${L('',`<defs><linearGradient id="gkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".32" stop-color="#ffc200"/><stop offset=".47" stop-color="#ffee9e"/><stop offset=".6" stop-color="#ffc200"/><stop offset="1" stop-color="#d99400"/></linearGradient></defs><rect x="68" y="138" width="164" height="142" rx="26" fill="${G}" stroke="${D}" stroke-width="6"/><path d="M84 160q2-8 12-9h50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><circle cx="86" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="156" r="4.5" fill="${D}"/>`)}
+     ${L('gcy',`<g transform="translate(150 205)"><circle r="25" fill="#ffe27a" stroke="${D}" stroke-width="5"/><circle r="9" fill="#3a2400"/><path d="M-5 0H5L7 18H-7Z" fill="#3a2400"/></g>`,' style="transform:translateZ(.6px)"')}</div>
+    <div class="gky">${[-4,-2.7,-1.3,0,1.3,2.7,4].map((z,i)=>`<div class="gkl" style="transform-origin:50% 0;transform:translateZ(${z}px)">${i===0||i===6?kp('#ffc800',D,1):kp('#d99400','#a86b00')}</div>`).join('')}</div></div></div>
     <span class="gpf" style="left:-3%">${pfpSvg('gboard')}</span><span class="gpf" style="right:-3%">${pfpSvg('gcup')}</span><svg class="mz cheer grev" viewBox="0 0 200 250" style="${skStyle({col:'gaura',pat:'gcrown',dart:'gcomet'})}" aria-hidden="true">${fig()}</svg></div>
    <p class="csub">${L2('12 goldene Items warten unten im Shop auf dich','12 golden items are waiting for you at the bottom of the shop')}</p><button class="btn" style="background:#ffc800;color:#3c2a00;box-shadow:0 4px 0 #c98a00">${L2('ANSEHEN','VIEW')}</button><div class="gflash"></div>`;
   document.body.appendChild(ov);const q=x=>ov.querySelector(x),qa=x=>[...ov.querySelectorAll(x)];
@@ -3881,33 +3887,38 @@ async function goldScene(preview){
   /* glatte Bewegung: viele Zwischenbilder aus einer Funktion statt weniger Ecken */
   const F=(el,f,ms,n=48,o)=>A(el,[...Array(n+1)].map((_,i)=>f(i/n)),ms,Object.assign({easing:'linear'},o)),io=t=>t*t*t*(t*(6*t-15)+10);
   ov.addEventListener('click',()=>{if(fast)return;fast=true;if(bus){bus.gain.setTargetAtTime(0,AC.currentTime,.03);bus=null}an.forEach(a=>a.finish());wt.forEach(f=>f())});
-  const wrap=q('.glw'),key=q('.gky'),ch=qa('.gch'),h=q('h2'),mv=(x,y)=>`translate(${(x/3).toFixed(3)}%,${(y/3.3).toFixed(3)}%)`;
-  await W(120);
-  /* Schloss und Ketten kommen */
-  for(const l of qa('.glk'))A(l,[{transform:mv(0,-420),easing:'cubic-bezier(.5,0,.9,.6)'},{transform:mv(0,0),offset:.55,easing:'cubic-bezier(.2,.6,.4,1)'},{transform:mv(0,-20),offset:.74,easing:'cubic-bezier(.6,0,.8,.4)'},{transform:mv(0,0),offset:.92,easing:'ease-out'},{transform:mv(0,0)}],800,{fill:'both'});
-  ch.forEach((c,i)=>A(c,[{transform:mv(c.dataset.x*190,c.dataset.y*150),opacity:0},{transform:'none',opacity:1}],520,{delay:520+i*70,fill:'both',easing:'cubic-bezier(.2,.8,.3,1)'}));
-  P(()=>{snd('drop',.43);snd('chain',.62)});await W(440);P(()=>vib(40));await W(900);
-  /* Schlüssel schwebt in einer Kurve heran und zieht Funken hinter sich her */
-  const bz=(t,a,b,c,d)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d},se=t=>1-Math.pow(1-t,2.6)*(1+1.2*t),pos=t=>{const e=se(t);return[bz(e,230,-150,-230,0),bz(e,300,-190,190,40)]},FL=1900;
-  P(()=>snd('fly'));A(key,[{opacity:0},{opacity:1}],260);
-  for(let i=0;i<16;i++){const t=.06+i*.052,[x,y]=pos(t),d=document.createElement('i');d.className='gdust';wrap.insertBefore(d,key);const u=wrap.clientWidth/300,dx=(Math.random()-.5)*46,dy=30+Math.random()*40;
-    A(d,[{transform:`translate(${x*u}px,${(y+40)*u}px) scale(.2)`,opacity:0},{transform:`translate(${(x+dx*.4)*u}px,${(y+40+dy*.3)*u}px) scale(${.7+Math.random()*.6}) rotate(40deg)`,opacity:1,offset:.25},{transform:`translate(${(x+dx)*u}px,${(y+40+dy)*u}px) scale(.1) rotate(120deg)`,opacity:0}],800,{delay:t*FL})}
-  await F(key,t=>{const [x,y]=pos(t),e=se(t);return{transform:`${mv(x,y)} rotate(${(-320*Math.pow(1-e,1.35)).toFixed(2)}deg) scale(${(.5+.5*io(Math.min(1,e*1.25))).toFixed(4)})`}},FL,72);
-  /* in einem Zug hinein: erst der ganze Schlüssel, dann verschwindet der Bart im Schloss */
-  P(()=>snd('in',.22));const go=t=>102*io(t);
-  F(key,t=>({transform:mv(0,40-Math.min(40,go(t)))}),760);await F(q('.gin'),t=>({transform:`translateY(${(-Math.max(0,go(t)-40)).toFixed(2)}px)`}),760);P(()=>vib(25));await W(200);
-  /* kurz ansetzen, dann drehen */
-  P(()=>snd('turn',.12));for(const el of [key,q('.gcy')])A(el,[{transform:'rotate(0deg)',easing:'cubic-bezier(.4,0,.6,1)'},{transform:'rotate(9deg)',offset:.24,easing:'cubic-bezier(.55,0,.25,1)'},{transform:'rotate(-94deg)',offset:.82,easing:'ease-in-out'},{transform:'rotate(-90deg)'}],880,{easing:'linear'});
-  await W(670);P(()=>vib([30,30,60]));await W(290);
-  /* zittern, aufspringen, Ketten reißen */
-  await F(wrap,t=>({transform:`rotate(${(Math.sin(t*Math.PI*6)*4.5*Math.sin(t*Math.PI)).toFixed(2)}deg) scale(${(1+.05*io(t)).toFixed(4)})`}),460);
+  const gp=q('.gp'),cam=q('.glw'),lock=q('.gbody'),key=q('.gky'),ch=qa('.gch'),h=q('h2'),u=gp.clientWidth/300,mv=(x,y,z=0)=>`translate3d(${(x*u).toFixed(2)}px,${(y*u).toFixed(2)}px,${(z*u).toFixed(2)}px)`;
+  const view=(k,rx=-20,ry=33)=>({transform:`rotateX(${(rx*k).toFixed(2)}deg) rotateY(${(ry*k).toFixed(2)}deg)`});
+  /* Schloss und Ketten kommen. Bis dahin sind sie unsichtbar */
+  /* gbody und gky ohne opacity bewegen, sonst werden sie flach statt räumlich */
+  lock.style.visibility='visible';A(lock,[{transform:mv(0,-430),easing:'cubic-bezier(.5,0,.9,.6)'},{transform:mv(0,0),offset:.55,easing:'cubic-bezier(.2,.6,.4,1)'},{transform:mv(0,-20),offset:.74,easing:'cubic-bezier(.6,0,.8,.4)'},{transform:mv(0,0),offset:.92,easing:'ease-out'},{transform:mv(0,0)}],800,{delay:150,fill:'both'});
+  ch.forEach((c,i)=>A(c,[{transform:mv(c.dataset.x*190,c.dataset.y*150,-14),opacity:0},{transform:mv(0,0,-14),opacity:1}],520,{delay:670+i*70,easing:'cubic-bezier(.2,.8,.3,1)'}));
+  P(()=>{snd('drop',.58);snd('chain',.77)});await W(590);P(()=>vib(40));await W(850);
+  /* Schlüssel schwebt in einer Kurve heran, dreht seine Spitze zum Schloss, die Kamera schwenkt dabei zur Seite */
+  const bz=(t,a,b,c,d)=>{const v=1-t;return v*v*v*a+3*v*v*t*b+3*v*t*t*c+t*t*t*d},se=t=>1-Math.pow(1-t,2.6)*(1+1.2*t),cl=(t,a,b)=>io(Math.max(0,Math.min(1,(t-a)/(b-a)))),pos=t=>{const e=se(t);return[bz(e,210,-190,-40,0),bz(e,280,-210,70,0),bz(e,20,70,170,54)]},FL=2100;
+  const pose=(x,y,z,rz,rx,sc=1)=>({transform:`${mv(x,y,z)} rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale3d(${sc.toFixed(3)},${sc.toFixed(3)},${sc.toFixed(3)})`});
+  P(()=>snd('fly'));key.style.visibility='visible';F(cam,t=>view(cl(t,.25,1)),FL,60);
+  for(let i=0;i<16;i++){const t=.05+i*.05,[x,y,z]=pos(t),d=document.createElement('i');d.className='gdust';cam.appendChild(d);const dx=(Math.random()-.5)*46,dy=30+Math.random()*40;
+    A(d,[{transform:`${mv(x,y+20,z)} scale(.2)`,opacity:0},{transform:`${mv(x+dx*.4,y+20+dy*.3,z)} scale(${(.7+Math.random()*.6).toFixed(2)}) rotate(40deg)`,opacity:1,offset:.25},{transform:`${mv(x+dx,y+20+dy,z)} scale(.1) rotate(120deg)`,opacity:0}],800,{delay:t*FL})}
+  await F(key,t=>{const [x,y,z]=pos(t),e=se(t);return pose(x,y,z,90-300*Math.pow(1-e,1.35),90*cl(e,.1,.97),Math.min(1,t/.1)*(.55+.45*cl(e,0,.8)))},FL,84);
+  /* ansetzen und in einem Zug hineinschieben: 54 bis zum Schloss, danach verschwinden 64 im Schlüsselloch */
+  P(()=>{snd('in',.31);setTimeout(()=>P(()=>vib([12,30,12,30,30])),420)});const dist=t=>118*io(t);
+  F(key,t=>pose(0,0,54-Math.min(54,dist(t)),90,90),820,60);for(const l of qa('.gkl svg'))F(l,t=>({transform:`translateY(${(-Math.max(0,dist(t)-54)*u).toFixed(2)}px)`}),820,60);await W(690);
+  /* Anschlag: das Schloss gibt kurz nach */
+  F(lock,t=>({transform:mv(0,0,-9*Math.sin(Math.PI*t)*Math.pow(1-t,.6))}),420,24);await W(380);
+  /* etwas Spiel, dann gegen den Widerstand herumdrehen, einrasten */
+  P(()=>snd('turn',.2));const ang=t=>t<.2?-9*io(t/.2):t<.74?-9+105*io((t-.2)/.54):96-6*io(Math.min(1,(t-.74)/.2));
+  F(key,t=>pose(0,0,0,90+ang(t),90),1050,72);F(q('.gcy'),t=>({transform:`translateZ(.6px) rotate(${ang(t).toFixed(2)}deg)`}),1050,72);F(lock,t=>({transform:`rotateZ(${(3*Math.sin(Math.PI*cl(t,.2,.95))).toFixed(2)}deg)`}),1050,48);
+  await W(760);P(()=>vib([30,30,60]));await W(420);
+  /* zittern, Bügel springt hoch und schwingt auf, Ketten reißen */
+  await F(gp,t=>({transform:`rotate(${(Math.sin(t*Math.PI*6)*4*Math.sin(t*Math.PI)).toFixed(2)}deg) scale(${(1+.05*io(t)).toFixed(4)})`}),460);
   P(()=>{snd('open');vib([60,40,90])});
-  A(q('.gsh'),[{transform:'none',easing:'cubic-bezier(.2,.7,.3,1)'},{transform:`${mv(0,-50)} rotate(-17deg)`,offset:.4,easing:'ease-in-out'},{transform:`${mv(0,-38)} rotate(-11deg)`,offset:.7,easing:'ease-in-out'},{transform:`${mv(0,-41)} rotate(-13deg)`}],620,{easing:'linear'});
-  A(wrap,[{transform:'scale(1.05)'},{transform:'scale(1.13)',offset:.3},{transform:'scale(1.08)'}],620,{easing:'ease-in-out'});
-  ch.forEach(c=>A(c,[{transform:'none',opacity:1},{opacity:1,offset:.45},{transform:`${mv(c.dataset.x*270,c.dataset.y*150+170)} rotate(${c.dataset.x*45}deg)`,opacity:0}],800,{easing:'cubic-bezier(.3,.3,.6,1)'}));
-  await W(700);
+  A(q('.gsh'),[{transform:'none',easing:'cubic-bezier(.2,.7,.3,1)'},{transform:`${mv(0,-44)} rotateY(0deg)`,offset:.28,easing:'cubic-bezier(.4,0,.2,1)'},{transform:`${mv(0,-38)} rotateY(-68deg)`,offset:.8,easing:'ease-in-out'},{transform:`${mv(0,-38)} rotateY(-60deg)`}],850,{easing:'linear'});
+  A(gp,[{transform:'scale(1.05)'},{transform:'scale(1.13)',offset:.3},{transform:'scale(1.08)'}],700,{easing:'ease-in-out'});
+  ch.forEach(c=>A(c,[{transform:mv(0,0,-14),opacity:1},{opacity:1,offset:.45},{transform:`${mv(c.dataset.x*270,c.dataset.y*150+170,-14)} rotate(${c.dataset.x*45}deg)`,opacity:0}],850,{easing:'cubic-bezier(.3,.3,.6,1)'}));
+  await W(860);
   /* Blitz, dann alles in Gold */
-  snd('win');A(wrap,[{transform:'scale(1.08)',opacity:1},{opacity:1,offset:.6},{transform:'scale(1.7)',opacity:0}],420,{easing:'ease-in'});
+  snd('win');A(gp,[{transform:'scale(1.08)',opacity:1},{opacity:1,offset:.6},{transform:'scale(1.7)',opacity:0}],420,{easing:'ease-in'});
   A(q('.gflash'),[{opacity:0,easing:'ease-in'},{opacity:1,offset:.38,easing:'ease-out'},{opacity:0}],950);await W(360);
   A(q('.rays'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],800);if(!noMove.matches)q('.rays').animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:16000,iterations:Infinity});
   h.textContent=L2('Gold-Kollektion freigeschaltet','Gold collection unlocked');A(h,[{transform:'scale(.5)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55,easing:'ease-in-out'},{transform:'none',opacity:1}],600);
@@ -3982,7 +3993,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v193';
+const BUILD='dartsman-v194';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
