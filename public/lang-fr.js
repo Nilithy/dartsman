@@ -153,6 +153,7 @@ window.DM_LANG={lang:"fr",d:{
 "KEEP TRAINING":"CONTINUER L’ENTRAÎNEMENT",
 "– take it":"– je le prends",
 "End training":"Terminer l’entraînement",
+"Dartsman is now up to date":"Dartsman est maintenant à jour",
 "Your bot":"Ton bot",
 "At your level":"À ton niveau",
 "Currently plays Ø {0}, like you in your recent X01 games.":"Joue actuellement à Ø {0}, comme toi dans tes dernières parties X01.",

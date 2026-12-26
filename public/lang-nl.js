@@ -153,6 +153,7 @@ window.DM_LANG={lang:"nl",d:{
 "KEEP TRAINING":"VERDER TRAINEN",
 "– take it":"– nemen",
 "End training":"Training stoppen",
+"Dartsman is now up to date":"Dartsman is nu helemaal bijgewerkt",
 "Your bot":"Jouw bot",
 "At your level":"Op jouw niveau",
 "Currently plays Ø {0}, like you in your recent X01 games.":"Speelt nu Ø {0}, net als jij in je laatste X01-partijen.",
