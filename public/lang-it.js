@@ -155,6 +155,7 @@ window.DM_LANG={lang:"it",d:{
 "KEEP TRAINING":"CONTINUA AD ALLENARTI",
 "– take it":"– lo prendo",
 "End training":"Termina allenamento",
+"Dartsman is now up to date":"Dartsman ora è aggiornato",
 "Your bot":"Il tuo bot",
 "At your level":"Al tuo livello",
 "Currently plays Ø {0}, like you in your recent X01 games.":"Ora gioca a Ø {0}, come te nelle ultime partite X01.",

@@ -155,6 +155,7 @@ window.DM_LANG={lang:"pt",d:{
 "KEEP TRAINING":"CONTINUAR TREINANDO",
 "– take it":"– quero esse",
 "End training":"Encerrar treino",
+"Dartsman is now up to date":"O Dartsman já está atualizado",
 "Your bot":"Seu bot",
 "At your level":"No seu nível",
 "Currently plays Ø {0}, like you in your recent X01 games.":"Joga agora com Ø {0}, como você nas últimas partidas X01.",

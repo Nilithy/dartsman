@@ -843,6 +843,7 @@ body.kb .tabbar,body.kb #musBtn{display:none!important}
 .mus.on{background:var(--b);border-color:var(--bd);color:#fff;box-shadow:0 3px 0 var(--bd)}
 .mus.on svg{animation:mbeat 1.2s ease-in-out infinite}
 .musnote{position:fixed;left:12px;right:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:61;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;padding:10px 14px;border-radius:14px;text-align:center;animation:fin .2s both}
+.musnote.up{bottom:auto;top:calc(12px + env(safe-area-inset-top));pointer-events:none}
 @keyframes mbeat{50%{transform:scale(1.12) rotate(-6deg)}}
 body:not(.nonav){padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 body.nonav{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
@@ -1149,6 +1150,8 @@ const DEF={xp:0,streak:0,last:null,days:[],sessions:[],plan:PRESETS[0].p.map(mk)
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('dartlingo')||'{}'));S.set=Object.assign(structuredClone(DEF.set),S.set||{})}catch(e){S=structuredClone(DEF)}
 if(window.DM_FIRST&&!S.set.lang)S.set.lang=DM_FIRST;
+/* Stand kurz vor dem automatischen Neuladen (siehe Auto-Update ganz unten), gilt nur einmal und höchstens 30 Minuten */
+let RES=null;try{const o=JSON.parse(sessionStorage.getItem('dmResume')||'null');sessionStorage.removeItem('dmResume');if(o&&o.f===1&&Date.now()-o.at<18e5)RES=o}catch(e){}
 /* Streak-Animation heute schon gesehen? (Bestandsnutzer: ja, wenn heute schon zählt) */
 if(S.fireSeen===undefined){const n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');S.fireSeen=(S.days||[]).includes(t)?t:''}
 if(S.tut===undefined&&((S.sessions||[]).length||(S.games||[]).length||S.xp>0))S.tut=1;
@@ -1576,12 +1579,19 @@ function bdStart(){
   B={tok:Math.random(),acc:0,run:Date.now(),good:0,darts:0,timer:null};
   const wf=(S.bdFr||[]).map(id=>(fBoard||[]).find(f=>f.id===id)).filter(Boolean);B.fr=wf.map(f=>f.id);
 B.crew=[{me:1,name:L2('Du','You'),col:meCol()},...wf];B.turn=0;
-  $('#bdWith').classList.toggle('hide',!wf.length);$('#bdWith').innerHTML=wf.length?B.crew.map(f=>`<span><i style="background:${esc(f.col||'#2fb344')}"></i>${esc(f.name)}</span>`).join(''):'';bdLook();
-  $('#bdNote').textContent=(wf.length?L2('Trainiert einfach drauflos, eure Dartsmans werfen abwechselnd nebenher mit. Ihr bekommt','Just start practicing, your Dartsmans take turns throwing along. You all get'):L2('Trainier einfach drauflos, Dartsman wirft nebenher mit. Du bekommst','Just start practicing, Dartsman throws along. You get'))+L2(' 1 XP pro Minute, ab 5 Minuten am Tag zählt es für ',' 1 XP per minute, and from 5 minutes a day it counts towards your streak.')+(isEn()?'':wf.length?'euren Streak.':'deinen Streak.');
-  show('buddy');bdRender();getWake();
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  bdGo();
+}
+function bdGo(){
+  const n=B.crew.length-1;
+  $('#bdWith').classList.toggle('hide',!n);$('#bdWith').innerHTML=n?B.crew.map(f=>`<span><i style="background:${esc(f.col||'#2fb344')}"></i>${esc(f.name)}</span>`).join(''):'';bdLook();
+  $('#bdNote').textContent=(n?L2('Trainiert einfach drauflos, eure Dartsmans werfen abwechselnd nebenher mit. Ihr bekommt','Just start practicing, your Dartsmans take turns throwing along. You all get'):L2('Trainier einfach drauflos, Dartsman wirft nebenher mit. Du bekommst','Just start practicing, Dartsman throws along. You get'))+L2(' 1 XP pro Minute, ab 5 Minuten am Tag zählt es für ',' 1 XP per minute, and from 5 minutes a day it counts towards your streak.')+(isEn()?'':n?'euren Streak.':'deinen Streak.');
+  show('buddy');bdRender();getWake();
   B.timer=setInterval(bdRender,1000);bdLoop(B.tok);
 }
+/* fürs Auto-Update: laufendes Training merken und danach weiterlaufen lassen */
+function bdSnap(){return B?{acc:bdElapsed(),run:!!B.run,good:B.good,darts:B.darts,fr:B.fr,crew:B.crew,turn:B.turn}:null}
+function bdBack(o){B=Object.assign({},o,{tok:Math.random(),run:o.run?Date.now():0,timer:null});bdGo()}
 function bdStop(save){
   if(!B)return;const ms=bdElapsed(),b=B;clearInterval(b.timer);B=null;
   BD.hero.querySelectorAll('.hdartf').forEach(x=>x.remove());settle(BD.fig,'idle');bdLook();
@@ -2773,7 +2783,9 @@ function weekXp(){const s=dayStr(weekStart());let t=0;for(const k in S.xpd||{})i
 const CL=window.DARTSMAN_CLOUD||{};
 const cloudOn=()=>!!(CL.url&&CL.key);
 const meCol=()=>((S.players||[]).find(p=>p.id==='me')||{}).col||'#2fb344';
-async function rpc(fn,args){
+let rpcN=0;   /* laufende Anfragen: solange lädt das Auto-Update nicht neu */
+async function rpc(fn,args){rpcN++;try{return await rpcGo(fn,args)}finally{rpcN--}}
+async function rpcGo(fn,args){
   let r;try{r=await fetch(CL.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CL.key,Authorization:'Bearer '+CL.key},body:JSON.stringify(args)})}catch(e){throw new Error('Keine Verbindung. Bist du online?')}
   const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
   if(!r.ok){const m=(j&&j.message)||('Serverfehler '+r.status);if(/neu anmelden/.test(m)){S.acc=null;save()}throw new Error(m)}
@@ -3799,14 +3811,14 @@ function shopVal(o){let v=o.gems||0;for(const k in (o.owned||{})){const [c,i]=k.
 function fixSkin(){S.skin=S.skin||{col:'def',pat:'def',dart:'def'};for(const c of ['col','pat','dart','pfp']){const id=S.skin[c]||'def',it=(SHOP[c]||[]).find(x=>x[0]===id);if(id!=='def'&&(!it||(it[2]&&!(S.owned||{})[c+':'+id])))S.skin[c]='def'}}
 if((S.wipe||0)<1){if(shopVal(S)>=1000){S.gems=0;S.owned={};S.skin={col:'def',pat:'def',dart:'def'};S.gemsBase=0}S.wipe=1;saveRaw()}
 applySkin();
-if(S.held&&!G)grantHeld();
-if(S.chests&&S.chests.length)setTimeout(openPending,1800);
-instBoot();setTimeout(checkTroll,800);setTimeout(checkWarn,900);
+if(S.held&&!G&&!RES)grantHeld();   /* nach dem Auto-Update läuft die Serie weiter */
+if(S.chests&&S.chests.length)setTimeout(()=>whenIdle(openPending),1800);
+if(!RES)instBoot();setTimeout(checkTroll,800);setTimeout(checkWarn,900);
 /* ---------- Musik ---------- */
 const TRACKS=['music1.mp3','music2.mp3','music3.mp3','music4.mp3'];
 const MUS=document.createElement('audio');MUS.setAttribute('playsinline','');MUS.preload='auto';MUS.volume=.45;document.body.appendChild(MUS);let musI=Math.floor(Math.random()*TRACKS.length),musOn=false,musErr=0,musUrl=null,musTok=0;
 const SILENT=(()=>{const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,k)=>b[o+k]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(s)})();
-function musNote(t){document.querySelectorAll('.musnote').forEach(x=>x.remove());const d=document.createElement('div');d.className='musnote';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+function musNote(t,up){document.querySelectorAll('.musnote').forEach(x=>x.remove());const d=document.createElement('div');d.className='musnote'+(up?' up':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
 async function musLoad(){const tok=++musTok;
   for(let k=0;k<TRACKS.length&&musOn&&tok===musTok;k++){
     try{const r=await fetch(TRACKS[musI],{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();if(!musOn||tok!==musTok)return;
@@ -3829,23 +3841,70 @@ try{useShields()}catch(e){}
 renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
-/* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v188';
+/* ---------- Auto-Update: jede Minute und bei jedem Öffnen nach neuer Version schauen ----------
+   Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
+   BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
+   nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
+const BUILD='dartsman-v189';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
-let swReg=null,updPending=false;
-const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
-function doReload(){if(busyNow()){updPending=true;return}try{sessionStorage.setItem('dmReload',String(Date.now()))}catch(e){}location.reload()}
-async function checkUpdate(){try{
-  if(!/^https?:/.test(location.protocol)||location.hostname.endsWith('claude.ai')||location.hostname.includes('claudeusercontent'))return;
-  try{swReg&&swReg.update().catch(()=>{})}catch(e){}
-  try{const r=await fetch('index.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const BUILD='([^']+)'/.exec(t);
-    if(m&&m[1]!==BUILD){const last=+(sessionStorage.getItem('dmReload')||0);if(Date.now()-last>20000)doReload()}}catch(e){}
-}catch(e){}}
+const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
+let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
+['pointerdown','keydown','scroll'].forEach(n=>addEventListener(n,()=>{lastTap=Date.now()},{capture:true,passive:true}));
+const shown=id=>!$('#'+id).classList.contains('hide');
+/* ruhiger Moment: 4 Sekunden nichts getippt, kein Fenster offen, nichts halb eingegeben, keine Aufnahme gerade im Wechsel */
+function canReload(){
+  if(document.hidden||navigator.onLine===false||Date.now()-lastTap<4000||rpcN||syncing||gifting||giftBusy||chestBusy||proBusy||bQ.length||document.body.classList.contains('touring'))return false;
+  if([...document.querySelectorAll('.modal,.winov,.chestov,.profov,.sheetov,.fire,.overlay,.tutov,.buyov,.trov,.bpop,.say')].some(e=>e.getClientRects().length))return false;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
+  if([...document.querySelectorAll('textarea,input:not([type=checkbox],[type=radio],[type=range])')].some(e=>e.value&&e.value!==e.defaultValue&&e.getClientRects().length))return false;
+  if(G)return shown('game')&&!G.over&&!G.lock&&G.visit.length<3;
+  if(R)return shown('sess')&&R.blocks[R.i].t!=='bot'&&(R.paused||isLap()||R.end-Date.now()>6000);
+  if(shown('buddy'))return true;
+  return !firePending&&!shown('done')&&!shown('admin')}
+function doReload(){
+  const now=Date.now(),o={f:1,at:now,from:BUILD,y:scrollY,tab:['play','friends','settings','shop','qtab','inbox'].find(shown)||'home'};
+  if(G)Object.assign(o,{G,snaps,mult,paid});
+  if(R){o.R=Object.assign({},R,{paused:true});o.run=!R.paused&&!G;if(o.run){if(isLap())o.R.el=lapEl();else o.R.rem=R.end-now}}
+  if(!G&&!R)o.B=bdSnap();
+  const put=()=>{try{sessionStorage.setItem('dmResume',JSON.stringify(o));return true}catch(e){return false}};
+  if(!put()){if(o.snaps)o.snaps=o.snaps.slice(-10);if(!put()&&(G||R||o.B)){updTo='';return}}   /* ohne gemerkten Stand nie aus einer Runde werfen */
+  if(G||R)saveRaw();
+  location.reload()}
+function resume(){const o=RES;if(!o)return;
+  try{
+    if(o.G||o.R){R=o.R||null;
+      if(o.G){G=o.G;snaps=o.snaps||[];mult=o.mult||1;paid=o.paid||null;gTok++;show('game');renderGame();nextUp()}
+      else{show('sess');renderSess();sBuddy(0);if(o.run)run();else $('#pause').textContent='Weiter ▶'}
+      getWake()}
+    else if(o.B)bdBack(o.B);
+    else if(o.tab==='settings')$('#openSet').click();
+    else if(o.tab==='inbox')openInbox();
+    else if(o.tab!=='home')$(`#tabbar [data-tab="${o.tab}"]`).click();
+    if(o.y)setTimeout(()=>scrollTo(0,o.y),60);
+  }catch(e){clearInterval(tick);gTok++;G=null;R=null;show('home');renderHome();if(grantHeld())setTimeout(openPending,1800);return}
+  /* Ton und Bildschirm-an-lassen erlauben manche Browser erst wieder nach dem ersten Tippen */
+  if(o.G||o.R||o.B)document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}getWake()},{capture:true,once:true});
+  if(o.from!==BUILD)musNote(L2('Dartsman ist jetzt auf dem neuesten Stand','Dartsman is now up to date'),1);
+}
+const updGet=async(u,rx)=>{const r=await fetch(u+'?u='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined});if(!r.ok)return '';const m=rx.exec(await r.text());return m?m[1]:''};
+async function checkUpdate(){if(!updOK||updTo||updBusy||document.hidden)return;updBusy=true;
+  try{const v=await updGet('sw.js',/const C='([^']+)'/);
+    if(v&&v!==BUILD){let t={};try{t=JSON.parse(sessionStorage.getItem('dmUpd')||'{}')}catch(e){}
+      if(t.v!==v)t={v,n:0,at:0};
+      /* klappt es nicht, nach 20 Sekunden nochmal, höchstens 5 Mal pro Version: nie in einer Schleife neu laden */
+      if(t.n<5&&Date.now()-t.at>20000){t.n++;t.at=Date.now();sessionStorage.setItem('dmUpd',JSON.stringify(t));updTo=v;updSeen=0;swReg&&swReg.update().catch(()=>{})}}
+  }catch(e){}finally{updBusy=false}
+  tryUpdate()}
+/* erst neu laden, wenn die neue Seite wirklich schon ausgeliefert wird */
+async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())return;
+  if(Date.now()-updSeen>6e5){updBusy=true;try{if(await updGet('index.html',/const BUILD='([^']+)'/)===updTo)updSeen=Date.now();else updTo=''}catch(e){updNext=Date.now()+30000}finally{updBusy=false}}
+  if(updTo&&canReload())doReload()}
+resume();
 if(swOK){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
   let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)checkUpdate();had=true})}
 setTimeout(checkUpdate,1500);
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(Date.now()-hiddenAt>5000)checkUpdate()});
-setInterval(()=>{if(updPending&&!busyNow()&&!document.hidden&&$('#home')&&!$('#home').classList.contains('hide')){updPending=false;doReload()}},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(checkUpdate,60000);setInterval(tryUpdate,1000);
 }
 </script>
 </body>
