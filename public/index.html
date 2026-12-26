@@ -3387,7 +3387,7 @@ async function renderDev(){
 }
 let devXpV=15,devChV=1,devStV=true,devMeV=false,devMsgV='';
 function renderAdmLink(){const l=$('#admLink');if(!l)return;if(!(isDev()&&cloudOn())){l.innerHTML='';return}const n=(mailL||[]).filter(x=>!x.done).length,fn=(flagL||[]).length;l.innerHTML=`<button class="setlink" id="openAdm" style="margin:12px 0 0;border-color:#8b5cf6">🛠️ Admin-Panel${n?`<span class="mcount">📬 ${n}</span>`:''}${fn?`<span class="mcount">🔎 ${fn}</span>`:''}<span style="margin-left:auto;color:var(--mute)">›</span></button>`;if(mailL===null&&!renderAdmLink.busy){renderAdmLink.busy=1;Promise.all([loadMail(),loadFlags()]).finally(()=>renderAdmLink.busy=0)}}
-$('#admLink').addEventListener('click',e=>{if(e.target.closest('#openAdm')){show('admin');devFr=null;renderDev();renderAdm();renderAnimAdm();renderProAdm();renderMail();loadMail();renderFlags();loadFlags()}});
+$('#admLink').addEventListener('click',e=>{if(e.target.closest('#openAdm')){show('admin');devFr=null;renderDev();renderAdm();renderAnimAdm();renderProAdm();if(isDev())goldMusPre();renderMail();loadMail();renderFlags();loadFlags()}});
 $('#admBack').onclick=()=>{show('settings');renderHome();renderAdmLink()};
 /* Account bearbeiten */
 let adT=null,adE=null,adMsg='',adPro=null,adProMsg='',adProBusy=false;
@@ -3537,7 +3537,7 @@ $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('butto
   if(t.dataset.fl==='ok'){t.disabled=true;try{await rpc('dm_admin_flag_done',{p_token:S.acc.token,p_id:+t.dataset.id});flagL=(flagL||[]).filter(f=>String(f.id)!==t.dataset.id)}catch(er){flagErr=er.message}renderFlags();renderAdmLink()}});
 /* ---------- bottom tab bar ---------- */
 $('#tabbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const id=t.dataset.tab;
-  if(id==='home'){show('home');renderHome()}else if(id==='play'){show('play');renderPlay()}else if(id==='shop'){show('shop');renderShop();setTimeout(goldCheck,500)}else if(id==='qtab'){show('qtab');renderQuests()}else{show('friends');renderFriends();if(S.acc&&cloudOn())loadBoard()}});
+  if(id==='home'){show('home');renderHome()}else if(id==='play'){show('play');renderPlay()}else if(id==='shop'){show('shop');renderShop();if(!S.goldSeen&&goldOpen())goldMusPre();setTimeout(goldCheck,500)}else if(id==='qtab'){show('qtab');renderQuests()}else{show('friends');renderFriends();if(S.acc&&cloudOn())loadBoard()}});
 if(S.acc&&cloudOn()){cloudSync();setTimeout(claimGifts,800);flushGifts()}
 
 
@@ -3865,15 +3865,17 @@ function goldBus(x){const inp=x.createGain(),wet=x.createGain(),cv=x.createConvo
 /* Lofi-Musik zur Szene, falls keine läuft. Über Web Audio, weil das iPhone bei <audio> keine Lautstärke und damit kein Einblenden erlaubt.
    Nur die erste Minute laden (128 kbit/s = 16 kB je Sekunde); der Titel steht in C-Dur wie die Klänge der Szene */
 let goldMusP=null;
+/* vorab laden, damit die Musik mit dem ersten Bild da ist */
+const goldMusPre=()=>{if(S.set.sound&&!musOn)goldMusLoad()};
 const goldMusLoad=()=>goldMusP=goldMusP||(async()=>{const r=await fetch('music3.mp3',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
   const rd=r.body.getReader(),parts=[];let n=0;while(n<96e4){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length}rd.cancel().catch(()=>{});
-  const buf=await new Blob(parts).arrayBuffer();return new Promise((ok,no)=>AC.decodeAudioData(buf,ok,no))})().catch(()=>{goldMusP=null;return null});
+  const buf=await new Blob(parts).arrayBuffer();AC=AC||new (window.AudioContext||window.webkitAudioContext)();return new Promise((ok,no)=>AC.decodeAudioData(buf,ok,no))})().catch(()=>{goldMusP=null;return null});
 function goldMusic(){let src=null,g=null,off=false;const VOL=.4,
     stop=(s=1.6)=>{if(off)return;off=true;document.removeEventListener('visibilitychange',hid);if(!src)return;const t=AC.currentTime;g.gain.setTargetAtTime(0,t,s/4);try{src.stop(t+s*1.5)}catch(e){}},hid=()=>{if(document.hidden)stop(.1)};
   document.addEventListener('visibilitychange',hid);
-  const ready=goldMusLoad().then(b=>{if(!b||off||musOn)return;src=AC.createBufferSource();g=AC.createGain();src.buffer=b;src.connect(g);g.connect(AC.destination);
-    const t=AC.currentTime+.02,e=t+b.duration;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL,t+2.2);g.gain.setValueAtTime(VOL,e-4);g.gain.linearRampToValueAtTime(0,e-.05);src.start(t)});
-  return{ready,stop}}
+  goldMusLoad().then(b=>{if(!b||off||musOn)return;src=AC.createBufferSource();g=AC.createGain();src.buffer=b;src.connect(g);g.connect(AC.destination);
+    const t=AC.currentTime+.02,e=t+b.duration;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL,t+.6);g.gain.setValueAtTime(VOL,e-4);g.gain.linearRampToValueAtTime(0,e-.05);src.start(t)});
+  return{stop}}
 async function goldScene(preview){
   if(chestBusy)return;chestBusy=true;if(!preview){S.goldSeen=1;save()}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   const G='url(#gkG)',D='#a86b00',ov=document.createElement('div');ov.className='chestov goldov';ov.dataset.notr='';
@@ -3917,8 +3919,8 @@ async function goldScene(preview){
   const step=()=>{const n=performance.now();tw.forEach(o=>{if(!fast&&n<o.t0)return;const t=fast?1:Math.min(1,(n-o.t0)/o.ms);o.f(t);if(t===1){tw.delete(o);o.res()}})};
   (function loop(){if(!live||!ov.isConnected)return;step();draw();requestAnimationFrame(loop)})();
   const cl=(t,a,b)=>io(Math.max(0,Math.min(1,(t-a)/(b-a)))),oc=t=>1-Math.pow(1-t,3),CD=[[-1,-1],[1,-1],[-1,1],[1,1]];
-  /* erst die Musik einblenden, dann fällt das Schloss; bei langsamem Netz höchstens 2,5 s warten */
-  const mus=aOK&&!musOn?goldMusic():null;if(mus)await Promise.race([mus.ready.then(()=>W(1500)),W(2500)]);
+  /* Musik läuft nebenher los, die Szene wartet nicht darauf */
+  const mus=aOK&&!musOn?goldMusic():null;
   /* Schloss und Ketten kommen */
   T(800,t=>{st.lock=[0,t<.55?-900*(1-(t/.55)**2):t<.92?-80*(q=>q*(1-q))((t-.55)/.37):0,0,0]},150);
   CD.forEach(([a,b],i)=>T(520,t=>{const e=1-oc(t);st.ch[i]=[a*190*e,b*150*e,0,t]},670+i*70));
@@ -3970,7 +3972,7 @@ $('#shop').addEventListener('click',e=>{
     const buyKey0=buyKey,gold0=goldOpen();if(buyKey!=='shield'&&skItem(...buyKey.split(':'))[4]&&!gold0)return;S.gems-=price;coin(0,1);coin(.09,1.15);coin(.18,1.3);
     if(buyKey==='shield')S.shields++;else{const [cat,id]=buyKey.split(':');S.owned[buyKey]=1;S.skin[cat]=id;applySkin();if(cat==='pfp')cloudSyncOld()}
     save();closeBuy();const y=scrollY;renderShop();scrollTo(0,y);if(buyKey0!=='shield'){const [c2,i2]=buyKey0.split(':');setTimeout(()=>outfitSay(c2,i2),350)}
-    if(!gold0&&goldOpen()){if(S.set.sound&&!musOn&&AC)goldMusLoad();setTimeout(goldCheck,3400)}return}
+    if(!gold0&&goldOpen()){goldMusPre();setTimeout(goldCheck,3400)}return}
   if(t.dataset.sk){const [cat,id]=t.dataset.sk.split(':'),it=skItem(cat,id),key=cat+':'+id;
     if(it[2]&&!S.owned[key]){openBuy(key);return}
     if(S.skin[cat]===id)return;beep(NT.C6,.08);S.skin[cat]=id;applySkin();save();if(cat==='pfp')cloudSyncOld();const y=scrollY;renderShop();scrollTo(0,y);outfitSay(cat,id)}});
@@ -4022,7 +4024,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v197';
+const BUILD='dartsman-v198';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
