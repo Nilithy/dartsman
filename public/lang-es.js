@@ -106,6 +106,8 @@ window.DM_LANG={lang:"es",d:{
 "SAVE IMAGE":"GUARDAR IMAGEN",
 "Loading…":"Cargando…",
 "Sharing did not work. Save the image and send it instead.":"No se pudo compartir. Guarda la imagen y envíala.",
+"When saving, tap “Save Image” in the menu and it goes to your photos.":"Al guardar, toca «Guardar imagen» en el menú y estará en tus fotos.",
+"Touch and hold the image above, then tap “Save to Photos”.":"Mantén pulsada la imagen de arriba y toca «Guardar en Fotos».",
 "Average over time":"Evolución de la media",
 "Week of":"Semana del",
 "Practice time":"Tiempo de entrenamiento",

@@ -106,6 +106,8 @@ window.DM_LANG={lang:"nl",d:{
 "SAVE IMAGE":"AFBEELDING OPSLAAN",
 "Loading…":"Laden…",
 "Sharing did not work. Save the image and send it instead.":"Delen is niet gelukt. Sla de afbeelding op en stuur die.",
+"When saving, tap “Save Image” in the menu and it goes to your photos.":"Tik bij het opslaan in het menu op ‘Bewaar afbeelding’, dan staat hij in je foto’s.",
+"Touch and hold the image above, then tap “Save to Photos”.":"Houd de afbeelding hierboven ingedrukt en tik op ‘Bewaar in Foto’s’.",
 "Average over time":"Verloop van je gemiddelde",
 "Week of":"Week van",
 "Practice time":"Trainingstijd",
