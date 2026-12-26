@@ -1944,19 +1944,24 @@ async function recShow(m){recM=m;recBlob=null;recMsg='';const tok=++recTok;
   renderRec();if(!recD||recErr)return;const c=recCalc(m);if(!c.has)return;
   const b=await recDraw(c);if(tok!==recTok)return;if(b){if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(b);recBlob=b}else recErr=L2('Das Bild konnte nicht erstellt werden.','The image could not be created.');renderRec()}
 const recFile=()=>new File([recBlob],`dartsman-${recM}.png`,{type:'image/png'});
+/* iPhone und iPad: ein Download landet dort immer in „Dateien“. In die Fotos geht es nur über das Teilen-Menü („Bild sichern“), und das nur ohne Text oder Link dabei */
+async function recShare(sv){try{await navigator.share({files:[recFile()]})}catch(er){if(er.name==='AbortError'||er.name==='InvalidStateError')return;
+  recMsg=sv?recHold():L2('Teilen hat nicht geklappt. Speicher das Bild und verschick es dann.','Sharing did not work. Save the image and send it instead.');renderRec()}}
+const recHold=()=>L2('Halte das Bild oben gedrückt und tippe auf „In Fotos sichern“.','Touch and hold the image above, then tap “Save to Photos”.');
 function renderRec(){const o=$('#recOv'),c=recD&&!recErr?recCalc(recM):null,cur=giftMonth(),can=recBlob&&navigator.canShare&&navigator.canShare({files:[recFile()]});
   o.innerHTML=`<div class="profwrap" data-notr><div class="rhead"><button class="back" data-rc="close" aria-label="${L2('Zurück','Back')}">←</button><h1>${L2('Monatsrückblick','Monthly recap')}</h1>${PROB}</div>
    <div class="recnav"><button data-rc="-1" aria-label="${L2('Monat davor','Previous month')}"${recM<=recShift(cur,-12)?' disabled':''}>‹</button><b>${recName(recM,1)}${recM===cur?L2(' (bis jetzt)',' (so far)'):''}</b><button data-rc="1" aria-label="${L2('Monat danach','Next month')}"${recM>=cur?' disabled':''}>›</button></div>
    ${recErr?`<p class="mute">${esc(recErr)}</p><button class="btn ghost prowide" data-rc="retry">${L2('NOCHMAL VERSUCHEN','TRY AGAIN')}</button>`:c&&!c.has?`<div class="card" style="text-align:center"><svg class="mz idle" viewBox="0 0 200 250" style="width:96px" aria-hidden="true">${fig()}</svg><p class="mute" style="margin:6px 0 0">${L2('In diesem Monat ist noch nichts gespeichert. Trainier oder spiel eine Runde, dann füllt sich deine Karte.','Nothing saved for this month yet. Practice or play a round to fill your card.')}</p></div>`
    :recBlob?`<img class="recimg" src="${recUrl}" alt="${esc([recName(recM,1),recTime(c.min),c.mo,...c.t.map(q=>q[1]+': '+q[0])].filter(Boolean).join(', '))}">
-     <div class="recbtn">${can?`<button class="btn" data-rc="share">${L2('TEILEN','SHARE')}</button>`:''}<button class="btn${can?' ghost':''}" data-rc="save">${L2('BILD SPEICHERN','SAVE IMAGE')}</button></div><p class="note" role="status" style="text-align:center">${esc(recMsg)}</p>`
+     <div class="recbtn">${can?`<button class="btn" data-rc="share">${L2('TEILEN','SHARE')}</button>`:''}<button class="btn${can?' ghost':''}" data-rc="save">${L2('BILD SPEICHERN','SAVE IMAGE')}</button></div><p class="note" role="status" style="text-align:center">${esc(recMsg||(isIOS()?can?L2('Tippe beim Speichern im Menü auf „Bild sichern“, dann ist es in deiner Galerie.','When saving, tap “Save Image” in the menu and it goes to your photos.'):recHold():''))}</p>`
    :`<div class="recimg" role="status" aria-label="${L2('Lädt…','Loading…')}"></div>`}</div>`}
-$('#recOv').addEventListener('click',async e=>{const t=e.target.closest('[data-rc]');if(!t)return;const k=t.dataset.rc;
+$('#recOv').addEventListener('click',e=>{const t=e.target.closest('[data-rc]');if(!t)return;const k=t.dataset.rc;
   if(k==='close'){recTok++;$('#recOv').classList.add('hide')}
   else if(k==='retry')openRec(recM,true);
   else if(k==='1'||k==='-1'){if(recD)recShow(recShift(recM,+k))}
+  else if(k==='save'&&isIOS()){const f=[recFile()];if(navigator.canShare&&navigator.canShare({files:f}))recShare(true);else{recMsg=recHold();renderRec()}}
   else if(k==='save'){const a=document.createElement('a');a.href=recUrl;a.download=`dartsman-${recM}.png`;document.body.appendChild(a);a.click();a.remove()}
-  else if(k==='share'){try{await navigator.share({files:[recFile()]})}catch(er){if(er.name!=='AbortError'){recMsg=L2('Teilen hat nicht geklappt. Speicher das Bild und verschick es dann.','Sharing did not work. Save the image and send it instead.');renderRec()}}}});
+  else if(k==='share')recShare()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rec]');if(t)openRec(t.dataset.rec==='pv'?'':t.dataset.rec,t.dataset.rec==='pv')});
 
 /* ---------- Ausführliche Statistiken ---------- */
@@ -3825,7 +3830,7 @@ renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,5000);try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Auto-Update: bei jedem Öffnen nach neuer Version schauen ---------- */
-const BUILD='dartsman-v187';
+const BUILD='dartsman-v188';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updPending=false;
 const busyNow=()=>!!(R||G)||!$('#buddy').classList.contains('hide')||!$('#chestOv').classList.contains('hide')||!$('#fire').classList.contains('hide');
