@@ -160,6 +160,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .mz{--fig:var(--skfig,light-dark(#1d1d1d,#f1f7fb));--hf:light-dark(#fff,#1b2b32);overflow:visible}
 .mz .cap{display:var(--capd,none)}
 .fxr{display:var(--fxr,none)}.fxs{display:var(--fxs,none)}.fxt{display:var(--fxt,none)}.fxh{display:var(--fxh,none)}.fxi{display:var(--fxi,none)}.crn{display:var(--crn,none)}.fxd{display:var(--fxd,none)}.fxe{display:var(--fxe,none)}.fxc{display:var(--fxc,none)}
+.goldov{background:radial-gradient(circle at 50% 46%,#4a2f8f,#1a1240 55%,#0d0a22)!important;cursor:pointer}
+.goldov h2{font-size:clamp(24px,7.4vw,36px);min-height:2.4em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;line-height:1.15}.goldov .csub{max-width:320px;min-height:48px;opacity:0}
+.gstage{position:relative;width:min(84vw,340px,44dvh);aspect-ratio:300/330;display:grid;place-items:center}.gstage>*{grid-area:1/1}.gstage>svg.glock{width:100%;height:100%;overflow:visible}
+.gstage .rays{position:absolute;inset:-45%;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 0deg,#ffc80088 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 64%);mask:radial-gradient(circle,#000 18%,transparent 64%)}
+.gstage .grev{opacity:0;width:72%;overflow:visible}.gstage .gpf{position:absolute;width:27%;opacity:0;bottom:0}.gstage .gpf svg{width:100%;display:block;filter:drop-shadow(0 4px 8px #0006)}
+.gflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,#fff,#ffe27a 40%,transparent 80%);opacity:0;pointer-events:none;z-index:4}
+#goldSec{scroll-margin-top:76px}
 .gst{fill:light-dark(#ffe27a,#fff);transform-box:fill-box;transform-origin:center;animation:htw 3s ease-in-out infinite both}
 .gra{transform-box:view-box;transform-origin:100px 112px;animation:hspin 26s linear infinite}
 .gha{transform-box:fill-box;transform-origin:center;animation:gha 3s ease-in-out infinite}@keyframes gha{50%{transform:scale(.88);opacity:.65}}
@@ -2842,7 +2849,7 @@ function mergeRemote(R){
   O.xp=(R.xp||0)+delta;
   O.gems=Math.max(0,(R.gems||0)+((L.gems||0)-(L.gemsBase==null?0:L.gemsBase)));
   if((L.wipe||0)>(R.wipe||0)&&shopVal(R)>=1000){O.gems=L.gems||0;O.owned=Object.assign({},L.owned||{})}
-  O.recSeen=[L.recSeen||'',R.recSeen||''].sort().pop();O.proGift=[L.proGift||'',R.proGift||''].sort().pop();
+  if(L.goldSeen||R.goldSeen)O.goldSeen=1;O.recSeen=[L.recSeen||'',R.recSeen||''].sort().pop();O.proGift=[L.proGift||'',R.proGift||''].sort().pop();
   O.wipe=Math.max(L.wipe||0,R.wipe||0);O.gemsBase=O.gems;
   if((R.adm||0)>(L.adm||0)){O.days=(R.days||[]).slice();O.frozen=(R.frozen||[]).slice();O.cut=R.cut||null;O.cutAt=R.cutAt||null;O.vac=R.vac||null;O.badges=Object.assign({},R.badges||{});O.xpd=Object.assign({},R.xpd||{});O.bsel=(O.bsel||[]).filter(id=>O.badges[id]);O.owned=Object.assign({},R.owned||{});O.shields=R.shields||0;O.skin=Object.assign({},R.skin||O.skin)}
   /* Server hat unmögliche XP gekürzt (dm_save): gekürzte Tage übernehmen, nur seitdem Gesammeltes kommt dazu */
@@ -3349,6 +3356,7 @@ function renderProAdm(){const b=$('#proAdm');if(!b)return;if(!isDev()){b.innerHT
    <div class="devfr"><button data-pro="page">${PICO.star}${L2('Pro-Seite','Pro page')}</button><button data-pro="stats">${PICO.stats}${L2('Statistiken','Statistics')}</button></div>
    <b>${L2('Monatsgeschenk','Monthly gift')}</b>${giftCard('data-gift="pv"')}<small class="mute" style="margin-top:-14px">${L2('So steht es auf der Startseite. Hier bekommst du nichts gutgeschrieben.','This is how it looks on the home screen. You don’t get anything here.')}</small><button class="btn ghost" data-gift="pvf">${L2('ÖFFNEN MIT VOLLEN SCHILDEN','OPEN WITH FULL SHIELDS')}</button>
    <b>${L2('Monatsrückblick','Monthly recap')}</b>${recCard(giftMonth(),'data-rec="pv"')}<small class="mute" style="margin-top:-14px">${L2('Die Karte liegt mit Pro ab 5 Tage vor Monatsende auf der Startseite, bis man sie ansieht, spätestens bis zum 7. des nächsten Monats. Hier siehst du den aktuellen Monat mit deinen echten Daten.','With Pro, this card is on the home screen from 5 days before the end of the month until you open it, at the latest until the 7th of the next month. Here you see the current month with your real data.')}</small>
+   <b>${L2('Gold-Kollektion','Gold collection')}</b><button class="btn ghost" data-goldpv="1">${L2('FREISCHALTEN ANSEHEN','WATCH THE UNLOCK')}</button>
    <b>${L2('Bot auf deinem Niveau','Bot at your level')}</b>
    <small class="mute">${m.n?L2(`Dein Average: ${m.av} (${m.n===1?'letztes X01-Spiel':`letzte ${m.n} X01-Spiele`})`,`Your average: ${m.av} (last ${m.n} X01 game${m.n===1?'':'s'})`):L2(`Du hast noch kein X01-Spiel, der Bot startet bei ${m.av}.`,`No X01 games yet, the bot starts at ${m.av}.`)}. ${L2('Stell hier einen anderen ein, um zu sehen, wie er dann wirft.','Change it here to see how the bot throws then.')}</small>
    <div class="pnrow"><span>Average</span><div class="pnstep"><button data-pvav="-10">-10</button><button data-pvav="-1">-1</button><b style="min-width:44px;text-align:center;font-size:20px">${pvAv}</b><button data-pvav="1">+1</button><button data-pvav="10">+10</button></div></div>
@@ -3357,6 +3365,7 @@ function renderProAdm(){const b=$('#proAdm');if(!b)return;if(!isDev()){b.innerHT
    <div class="wbtns"><button class="btn ghost" data-pvav="0">${L2('NOCHMAL WERFEN','THROW AGAIN')}</button><button class="btn" data-pvgo="1" style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('TESTSPIEL','TEST GAME')}</button></div>
    <small class="mute">${L2('Das Testspiel ist ein 501 und zählt wie ein normales Spiel.','The test game is a 501 and counts like a normal game.')}</small>`}
 $('#proAdm').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.goldpv){goldScene(true);return}
   if(t.dataset.pvav){pvAv=adClamp(pvAv+(+t.dataset.pvav));pvThrow();renderProAdm()}
   else if(t.dataset.pvgo)startGame(null,{g:'x01',start:501,dout:true,legs:1,sets:1,rnd:false,line:[{p:'me'},{b:adLvl(pvAv),ad:pvAv}]})});
 const isDev=()=>!!(S.acc&&S.acc.name&&S.acc.name.toLowerCase()==='nilithy');
@@ -3526,7 +3535,7 @@ $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('butto
   if(t.dataset.fl==='ok'){t.disabled=true;try{await rpc('dm_admin_flag_done',{p_token:S.acc.token,p_id:+t.dataset.id});flagL=(flagL||[]).filter(f=>String(f.id)!==t.dataset.id)}catch(er){flagErr=er.message}renderFlags();renderAdmLink()}});
 /* ---------- bottom tab bar ---------- */
 $('#tabbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const id=t.dataset.tab;
-  if(id==='home'){show('home');renderHome()}else if(id==='play'){show('play');renderPlay()}else if(id==='shop'){show('shop');renderShop()}else if(id==='qtab'){show('qtab');renderQuests()}else{show('friends');renderFriends();if(S.acc&&cloudOn())loadBoard()}});
+  if(id==='home'){show('home');renderHome()}else if(id==='play'){show('play');renderPlay()}else if(id==='shop'){show('shop');renderShop();setTimeout(goldCheck,500)}else if(id==='qtab'){show('qtab');renderQuests()}else{show('friends');renderFriends();if(S.acc&&cloudOn())loadBoard()}});
 if(S.acc&&cloudOn()){cloudSync();setTimeout(claimGifts,800);flushGifts()}
 
 
@@ -3824,6 +3833,54 @@ function outfitSay(cat,id){
   const end=()=>{if(!o.isConnected)return;o.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=()=>o.remove()};
   o.addEventListener('click',end);setTimeout(end,2800)}
 function closeBuy(){buyKey=null;const ov=$('#buyOv');ov&&ov.classList.add('hide')}
+/* Freischalten der Gold-Kollektion: goldener Schlüssel öffnet das Schloss. Läuft einmal, sobald alles gekauft ist (S.goldSeen). Tippen springt ans Ende */
+function goldCheck(){if(!S.goldSeen&&goldOpen())whenIdle(()=>{if(!S.goldSeen&&goldOpen())goldScene()})}
+async function goldScene(preview){
+  if(chestBusy)return;chestBusy=true;if(!preview){S.goldSeen=1;save()}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  const G='url(#skGoldB)',D='#a86b00',ov=document.createElement('div');ov.className='chestov goldov';ov.dataset.notr='';
+  const link=(x,y,rot)=>`<g class="gch" data-x="${x}" data-y="${y}"><path d="M0 0H250" transform="translate(150 205) rotate(${rot})" fill="none" stroke="${D}" stroke-width="17" stroke-linecap="round" stroke-dasharray="17 23"/><path d="M0 0H250" transform="translate(150 205) rotate(${rot})" fill="none" stroke="#ffc800" stroke-width="10" stroke-linecap="round" stroke-dasharray="17 23"/><path d="M20 0H250" transform="translate(150 205) rotate(${rot})" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" stroke-dasharray="17 23"/></g>`;
+  ov.innerHTML=[[12,16,18],[84,12,14],[90,56,20],[7,62,12],[22,84,16],[80,86,12]].map(([x,y,z],k)=>`<i class="spk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${k*.35}s"></i>`).join('')+`<h2>${L2('Ganzer Shop gekauft!','Whole shop bought!')}</h2>
+   <div class="gstage"><div class="rays"></div><svg class="glock" viewBox="0 0 300 330" aria-hidden="true"><defs><clipPath id="gkClip"><rect x="-90" y="0" width="180" height="230"/></clipPath></defs>
+    ${link(-1,-1,216)}${link(1,-1,-36)}${link(-1,1,144)}${link(1,1,36)}
+    <g class="glk"><g transform="translate(100 150)"><g class="gsh"><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="${D}" stroke-width="27"/><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="#dfe6ea" stroke-width="20"/><path d="M-4 0V-48a54 54 0 0 1 40-52" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g></g>
+     <rect x="68" y="138" width="164" height="142" rx="26" fill="${G}" stroke="${D}" stroke-width="6"/><path d="M84 160q2-8 12-9h50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><circle cx="86" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="156" r="4.5" fill="${D}"/>
+     <g transform="translate(150 205)"><g class="gcy"><circle r="25" fill="#ffe27a" stroke="${D}" stroke-width="5"/><circle r="9" fill="#3a2400"/><path d="M-5 0H5L7 18H-7Z" fill="#3a2400"/></g></g></g>
+    <g transform="translate(150 205)"><g class="gky" opacity="0"><g clip-path="url(#gkClip)"><g class="gin"><rect x="5" y="7" width="17" height="10" rx="2" fill="#ffc800" stroke="${D}" stroke-width="3"/><rect x="5" y="25" width="12" height="10" rx="2" fill="#ffc800" stroke="${D}" stroke-width="3"/><rect x="-6" y="1" width="12" height="94" rx="4" fill="#ffc800" stroke="${D}" stroke-width="3"/><path d="M-2 8V82" stroke="#fff6c4" stroke-width="3" stroke-linecap="round"/><rect x="-12" y="82" width="24" height="10" rx="4" fill="#ffd84a" stroke="${D}" stroke-width="3"/><circle cy="121" r="26" fill="none" stroke="${D}" stroke-width="19"/><circle cy="121" r="26" fill="none" stroke="#ffc800" stroke-width="13"/><path d="M-22 107a26 26 0 0 1 18-12" fill="none" stroke="#fff6c4" stroke-width="5" stroke-linecap="round"/><path d="M0 110l10 9-10 13-10-13z" fill="#e5383b" stroke="#8f1417" stroke-width="2" stroke-linejoin="round"/></g></g>${gst(-26,30,10,0)}${gst(28,60,9,.5)}${gst(-34,96,8,1)}${gst(36,128,10,1.5)}</g></g></svg>
+    <span class="gpf" style="left:-3%">${pfpSvg('gboard')}</span><span class="gpf" style="right:-3%">${pfpSvg('gcup')}</span><svg class="mz cheer grev" viewBox="0 0 200 250" style="${skStyle({col:'gaura',pat:'gcrown',dart:'gcomet'})}" aria-hidden="true">${fig()}</svg></div>
+   <p class="csub">${L2('12 goldene Items warten unten im Shop auf dich','12 golden items are waiting for you at the bottom of the shop')}</p><button class="btn" style="background:#ffc800;color:#3c2a00;box-shadow:0 4px 0 #c98a00">${L2('ANSEHEN','VIEW')}</button><div class="gflash"></div>`;
+  document.body.appendChild(ov);const q=x=>ov.querySelector(x),qa=x=>[...ov.querySelectorAll(x)];
+  let fast=noMove.matches;const an=[],wt=[],P=f=>{if(!fast)f()};
+  const A=(el,k,ms,o)=>{const a=el.animate(k,Object.assign({duration:ms,fill:'forwards',easing:'ease-out'},o));an.push(a);if(fast)a.finish();return a.finished.catch(()=>{})};
+  const W=ms=>new Promise(res=>{if(fast)return res();wt.push(res);setTimeout(res,ms)});
+  ov.addEventListener('click',()=>{if(fast)return;fast=true;an.forEach(a=>a.finish());wt.forEach(f=>f())});
+  const lock=q('.glk'),key=q('.gky'),ch=qa('.gch'),svg=q('.glock'),h=q('h2');
+  /* Schloss und Ketten kommen */
+  P(()=>arp(['C5','E5'],.12,0,.2));ch.forEach((c,i)=>A(c,[{transform:`translate(${c.dataset.x*190}px,${c.dataset.y*150}px)`,opacity:0},{transform:'none',opacity:1}],450,{delay:300+i*60,fill:'both'}));
+  await A(lock,[{transform:'translateY(-360px)'},{transform:'translateY(12px)',offset:.7},{transform:'translateY(-6px)',offset:.86},{transform:'none'}],700,{easing:'cubic-bezier(.4,.1,.5,1)'});P(()=>{vib(40);beep(NT.C5/2,.25)});await W(450);
+  /* Schlüssel fliegt im Bogen heran */
+  P(()=>arp(['G5','A5','C6','E6','G6'],.13,0,.12));key.setAttribute('opacity',1);
+  await A(key,[{transform:'translate(170px,330px) rotate(-250deg) scale(.4)',opacity:0},{transform:'translate(-120px,40px) rotate(-120deg) scale(1.05)',opacity:1,offset:.5},{transform:'translate(-20px,96px) rotate(-12deg) scale(1.15)',offset:.8},{transform:'translate(0,34px) rotate(0) scale(1)'}],1500,{easing:'ease-in-out'});await W(220);
+  /* hineinstecken, zögern, drehen */
+  A(key,[{transform:'translate(0,34px)'},{transform:'none'}],160,{easing:'linear'});await W(160);P(()=>{beep(NT.E5,.05);vib(15)});
+  await A(q('.gin'),[{transform:'none'},{transform:'translateY(-62px)'}],300,{easing:'cubic-bezier(.3,0,.4,1)'});P(()=>{beep(NT.C5,.06);vib(25)});await W(300);
+  for(const el of [key,q('.gcy')])A(el,[{transform:'rotate(0)'},{transform:'rotate(14deg)',offset:.2},{transform:'rotate(6deg)',offset:.35},{transform:'rotate(-90deg)'}],700,{easing:'ease-in-out'});await W(700);
+  P(()=>{coin(0,.8);vib([30,30,60])});
+  /* wackeln, aufspringen, Ketten reißen */
+  await A(svg,[0,-4,5,-6,6,-3,0].map(d=>({transform:`rotate(${d}deg)`})),420,{easing:'linear'});
+  A(q('.gsh'),[{transform:'none'},{transform:'translateY(-46px) rotate(-16deg)',offset:.6},{transform:'translateY(-38px) rotate(-12deg)'}],320);P(()=>{coin(0,1.2);coin(.1,1.4);vib([60,40,90])});
+  ch.forEach(c=>A(c,[{transform:'none',opacity:1},{transform:`translate(${c.dataset.x*260}px,${c.dataset.y*220+60}px) rotate(${c.dataset.x*50}deg)`,opacity:0}],650,{easing:'cubic-bezier(.2,.6,.6,1)'}));
+  await W(520);
+  /* Blitz, dann alles in Gold */
+  A(q('.gflash'),[{opacity:0},{opacity:1,offset:.35},{opacity:0}],800);await W(240);
+  A(svg,[{opacity:1},{opacity:0}],120);A(q('.rays'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],700);if(!noMove.matches)q('.rays').animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:16000,iterations:Infinity});
+  h.textContent=L2('Gold-Kollektion freigeschaltet','Gold collection unlocked');A(h,[{transform:'scale(.5)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],550);
+  if(!noMove.matches){const c=document.createElement('div');c.className='conf';c.style.zIndex=5;c.innerHTML=[...Array(60)].map(()=>`<i style="left:${Math.random()*100}%;background:${rnd(['#ffc800','#ffe27a','#fff6c4','#e0a000'])};animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join('');ov.appendChild(c);setTimeout(()=>c.remove(),4000)}
+  if(S.set.sound)arp(['C5','E5','G5','C6','E6','G6'],.09,0,.2);
+  const pop=el=>A(el,[{transform:'scale(.2)',opacity:0},{transform:'scale(1.14)',opacity:1,offset:.6},{transform:'none',opacity:1}],520);
+  await pop(q('.grev'));for(const f of qa('.gpf')){P(()=>coin(0,1.3,.6));pop(f);await W(180)}
+  await A(q('.csub'),[{opacity:0},{opacity:1}],300);fast=true;const b=q('.btn');b.classList.add('show');
+  await new Promise(res=>b.onclick=res);if(!preview&&!$('#shop').classList.contains('hide'))$('#goldSec').scrollIntoView({block:'start'});
+  await ov.animate([{opacity:1},{opacity:0}],{duration:220}).finished.catch(()=>{});ov.remove();chestBusy=false}
 function shopNo(){shopMsg='Dafür fehlen dir noch Gems. Trainier und öffne Truhen!';renderShop();const m=$('#shopMsg');m&&m.scrollIntoView({block:'center',behavior:'smooth'})}
 $('#shop').addEventListener('click',e=>{
   if(e.target.id==='buyOv'){closeBuy();return}
@@ -3837,7 +3894,7 @@ $('#shop').addEventListener('click',e=>{
     const buyKey0=buyKey,gold0=goldOpen();if(buyKey!=='shield'&&skItem(...buyKey.split(':'))[4]&&!gold0)return;S.gems-=price;coin(0,1);coin(.09,1.15);coin(.18,1.3);
     if(buyKey==='shield')S.shields++;else{const [cat,id]=buyKey.split(':');S.owned[buyKey]=1;S.skin[cat]=id;applySkin();if(cat==='pfp')cloudSyncOld()}
     save();closeBuy();const y=scrollY;renderShop();scrollTo(0,y);if(buyKey0!=='shield'){const [c2,i2]=buyKey0.split(':');setTimeout(()=>outfitSay(c2,i2),350)}
-    if(!gold0&&goldOpen()){bQ.push({lab:L2('Ganzer Shop gekauft!','Whole shop bought!'),icon:pfpSvg('gking').replace('class="pfp','style="width:72px;height:72px" class="pfp'),t:L2('Gold-Kollektion freigeschaltet','Gold collection unlocked'),s:L2('12 goldene Items warten unten im Shop auf dich','12 golden items are waiting for you at the bottom of the shop')});setTimeout(bNext,3600)}return}
+    if(!gold0&&goldOpen())setTimeout(goldCheck,3400);return}
   if(t.dataset.sk){const [cat,id]=t.dataset.sk.split(':'),it=skItem(cat,id),key=cat+':'+id;
     if(it[2]&&!S.owned[key]){openBuy(key);return}
     if(S.skin[cat]===id)return;beep(NT.C6,.08);S.skin[cat]=id;applySkin();save();if(cat==='pfp')cloudSyncOld();const y=scrollY;renderShop();scrollTo(0,y);outfitSay(cat,id)}});
@@ -3889,7 +3946,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v191';
+const BUILD='dartsman-v192';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
