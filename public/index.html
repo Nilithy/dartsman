@@ -162,12 +162,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .fxr{display:var(--fxr,none)}.fxs{display:var(--fxs,none)}.fxt{display:var(--fxt,none)}.fxh{display:var(--fxh,none)}.fxi{display:var(--fxi,none)}.crn{display:var(--crn,none)}.fxd{display:var(--fxd,none)}.fxe{display:var(--fxe,none)}.fxc{display:var(--fxc,none)}
 .goldov{background:radial-gradient(circle at 50% 46%,#4a2f8f,#1a1240 55%,#0d0a22)!important;cursor:pointer}
 .goldov h2{font-size:clamp(24px,7.4vw,36px);min-height:2.4em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;line-height:1.15}.goldov .csub{max-width:320px;min-height:48px;opacity:0}
-.gstage{--gw:min(84vw,340px,44dvh);position:relative;width:var(--gw);aspect-ratio:300/330;display:grid;place-items:center}.gstage>*{grid-area:1/1}.gp{position:relative;width:100%;height:100%;perspective:calc(var(--gw)*2.9);perspective-origin:50% 62.12%}.glw,.gbody,.gsh,.gky{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 62.12%}.glw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 62.12%}
-.gch{opacity:0}.gbody,.gky{visibility:hidden}.gsh{transform-origin:33.33% 45.45% -14px}.gex{position:absolute;left:22%;top:41.21%;width:56%;height:44.24%;border-radius:calc(var(--gw)*.09);background:#a86b00}
-.gkl{position:absolute;left:36.67%;top:62.12%;width:26.66%;height:51.52%;overflow:hidden}.gkl svg{overflow:hidden!important;will-change:transform}
-.gdust{position:absolute;left:50%;top:62.12%;width:16px;height:16px;margin:-8px;background:#ffe27a;opacity:0;will-change:transform,opacity;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.gstage{--gw:min(84vw,340px,44dvh);position:relative;width:var(--gw);aspect-ratio:300/330;display:grid;place-items:center}.gstage>*{grid-area:1/1}.gp{position:relative;width:100%;height:100%;will-change:transform}.gp>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 62.12%;will-change:transform;visibility:hidden}
+.gkl{position:absolute;left:36.67%;top:62.12%;width:26.66%;height:51.52%;overflow:hidden;transform-origin:50% 0;will-change:transform;visibility:hidden}.gkl svg{display:block;width:100%;height:100%;will-change:transform}
+.gdust{z-index:60;position:absolute;left:50%;top:62.12%;width:16px;height:16px;margin:-8px;background:#ffe27a;opacity:0;will-change:transform,opacity;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .gstw{position:absolute;inset:0 -12% 4%;pointer-events:none}.gstw .spk{opacity:0;background:#ffe27a}
-.gstage .grev{opacity:0;width:72%;overflow:visible}.gstage .gpf{position:absolute;width:27%;opacity:0;bottom:0}.gstage .gpf svg{width:100%;display:block;filter:drop-shadow(0 4px 8px #0006)}.gstage .gpf.gdt{width:50%;bottom:5%}.gpf.gdt svg{overflow:visible;transform:rotate(-38deg);filter:none}
+.gstage .grev{opacity:0;width:72%;overflow:visible}.gstage .gpf{position:absolute;width:27%;opacity:0;bottom:0}.gstage .gpf svg{width:100%;display:block;filter:drop-shadow(0 4px 8px #0006)}
 .gflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,#fff,#fff0b8 45%,#ffd84a);opacity:0;pointer-events:none;z-index:4}
 #goldSec{scroll-margin-top:76px}
 .gst{fill:light-dark(#ffe27a,#fff);transform-box:fill-box;transform-origin:center;animation:htw 3s ease-in-out infinite both}
@@ -3741,7 +3740,7 @@ if(S.owned['pfp:crown']){delete S.owned['pfp:crown'];S.gems=(S.gems||0)+300;if(S
 const goldBase=()=>Object.entries(SHOP).flatMap(([c,l])=>l.filter(x=>x[2]&&!x[4]).map(x=>c+':'+x[0])),goldGot=()=>goldBase().filter(k=>S.owned[k]).length,goldOpen=()=>goldGot()===goldBase().length;
 const LOCKSVG='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg>';
 /* Profilbilder im Dartsman-Stil */
-const GP={gking:'M27 40L22 16 36 26 50 9 64 26 78 16 73 40Z',gboard:'M50 14a36 36 0 1 0 .01 0Z',gcup:'M29 22H71V38C71 52 62 60 54 62V71H64V80H36V71H46V62C38 60 29 52 29 38Z'};
+const GP={gdart:'',gking:'M27 40L22 16 36 26 50 9 64 26 78 16 73 40Z',gboard:'M50 14a36 36 0 1 0 .01 0Z',gcup:'M29 22H71V38C71 52 62 60 54 62V71H64V80H36V71H46V62C38 60 29 52 29 38Z'};
 function pfpSvg(id,col,name){col=col||'#2fb344';const L=esc(String(name||'?').slice(0,1).toUpperCase()),u='p'+Math.random().toString(36).slice(2,7);
   const face=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#1d1d1d" stroke-width="${r*.22}"/><path d="M${cx-r*.28} ${cy-r*.3}v${r*.3}M${cx+r*.28} ${cy-r*.3}v${r*.3}" stroke="#1d1d1d" stroke-width="${r*.12}" stroke-linecap="round"/><path d="M${cx-r*.2} ${cy+r*.25}q${r*.2} ${r*.2} ${r*.4} 0" stroke="#1d1d1d" stroke-width="${r*.1}" fill="none" stroke-linecap="round"/><circle cx="${cx-r*.55}" cy="${cy+r*.15}" r="${r*.13}" fill="#ff8fa3" opacity=".7"/><circle cx="${cx+r*.55}" cy="${cy+r*.15}" r="${r*.13}" fill="#ff8fa3" opacity=".7"/>`;
   let bg=col,g='';
@@ -3756,14 +3755,15 @@ function pfpSvg(id,col,name){col=col||'#2fb344';const L=esc(String(name||'?').sl
     g=`<g class="pgr" style="transform-origin:50px 50px">${[...Array(12)].map((_,i)=>`<path d="M50 50L45 -6H55Z" fill="#ffd23f" opacity="${i%2?.18:.32}" transform="rotate(${i*30} 50 50)"/>`).join('')}</g>
      <g class="pgg"><path d="M30 32h40l12 14-32 32-32-32z" fill="url(#${u}g)" stroke="#a36b00" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 46h64L50 78z" fill="#e0a000" opacity=".55"/><path d="M30 32l8 14h24l8-14z" fill="#fff3b0" opacity=".85"/><path d="M38 46l12 32 12-32z" fill="#ffd84a"/><path d="M33 36l3 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g clip-path="url(#${u}c)"><rect class="pgs" x="-30" y="0" width="16" height="100" fill="#fff" opacity=".5"/></g>
      ${[[20,24,6,0],[80,30,5,.6],[76,78,6,1.2],[22,74,4,1.8],[50,14,4,.9]].map(([x,y,r,d])=>`<path class="pgsp" style="animation-delay:${d}s" d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff"/>`).join('')}`}
-  else if(id==='gking'||id==='gboard'||id==='gcup'){bg=`url(#${u}b)`;
+  else if(id==='gking'||id==='gboard'||id==='gcup'||id==='gdart'){bg=`url(#${u}b)`;
     const ray=`<g class="pgr" style="transform-origin:50px 50px">${[...Array(12)].map((_,i)=>`<path d="M50 50L45 -10H55Z" fill="#ffd23f" opacity="${i%2?.16:.34}" transform="rotate(${i*30} 50 50)"/>`).join('')}</g>`,
       shine=`<g clip-path="url(#${u}c)"><rect class="pgs" x="-30" y="0" width="16" height="100" fill="#fff" opacity=".6"/></g>`,sp=l=>l.map(([x,y,q,d])=>gst(x,y,q,d)).join('');
     if(id==='gking')g=ray+face(50,61,25)+`<path d="${GP.gking}" fill="url(#${u}g)" stroke="#a36b00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="35" r="3.4" fill="#e5383b"/><circle cx="37" cy="36" r="2.6" fill="#1cb0f6"/><circle cx="63" cy="36" r="2.6" fill="#2fb344"/>${shine}${sp([[18,30,7,0],[83,32,6,.7],[80,78,7,1.3],[19,76,5,1.9],[50,11,6,1]])}`;
+    else if(id==='gdart')g=ray+`<g transform="translate(50 50) rotate(-40) scale(1.38) translate(-4 0)">${dart('')}</g>${sp([[24,24,6,0],[78,70,6,.7],[50,84,5,1.3],[84,40,4,1.9]])}`; /* nur für die Freischalt-Szene, nicht im Shop */
     else if(id==='gboard')g=ray+`<circle cx="50" cy="50" r="36" fill="#2a1c00"/><circle cx="50" cy="50" r="32" fill="url(#${u}g)"/>${[...Array(10)].map((_,i)=>`<path d="M50 50L45.3 20.4A30 30 0 0 1 54.7 20.4Z" fill="#7a4e00" opacity=".75" transform="rotate(${i*36} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="29" fill="none" stroke="#fff3b0" stroke-width="3.5"/><circle cx="50" cy="50" r="17.5" fill="none" stroke="#fff3b0" stroke-width="3"/><circle cx="50" cy="50" r="7" fill="#fff3b0" stroke="#7a4e00" stroke-width="1.5"/><circle cx="50" cy="50" r="3.2" fill="#e5383b"/>${shine}${sp([[22,22,7,0],[80,24,6,.8],[78,78,7,1.5],[21,77,5,2.1]])}`;
     else g=ray+`<path d="M30 30H18c0 14 6 20 16 21M70 30h12c0 14-6 20-16 21" fill="none" stroke="#e0a000" stroke-width="5" stroke-linecap="round"/><path d="${GP.gcup}" fill="url(#${u}g)" stroke="#a36b00" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 31l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#fff6c4"/>${shine}${sp([[24,16,6,0],[78,17,7,.6],[82,68,6,1.2],[17,68,7,1.8],[60,24,4,.9]])}`}
   else g=`<text x="50" y="50" dy=".35em" text-anchor="middle" font-size="46" font-weight="900" fill="#fff" font-family="inherit">${L}</text>`;
-  const GB={gking:['#a01840','#30061a'],gboard:['#4a4f58','#121417'],gcup:['#1476b8','#072138']}[id];
+  const GB={gking:['#a01840','#30061a'],gboard:['#4a4f58','#121417'],gcup:['#1476b8','#072138'],gdart:['#1f8a4c','#052a17']}[id];
   return`<svg class="pfp${id==='gold'||GB?' pfp-gold':''}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${u}"><circle cx="50" cy="50" r="50"/></clipPath>${id==='gold'?`<radialGradient id="${u}b" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#5b3cc4"/><stop offset="1" stop-color="#1a1240"/></radialGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffc800"/><stop offset="1" stop-color="#d48a00"/></linearGradient><clipPath id="${u}c"><path d="M30 32h40l12 14-32 32-32-32z"/></clipPath>`:GB?`<radialGradient id="${u}b" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="${GB[0]}"/><stop offset="1" stop-color="${GB[1]}"/></radialGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffc800"/><stop offset="1" stop-color="#d48a00"/></linearGradient><clipPath id="${u}c"><path d="${GP[id]}"/></clipPath>`:''}</defs><g clip-path="url(#${u})"><rect width="100" height="100" fill="${bg}"/>${g}</g></svg>`}
 function skinCode(sk){sk=sk||S.skin||{};const ix=c=>Math.max(0,SHOP[c].findIndex(x=>x[0]===(sk[c]||'def'))).toString(36);return 'd'+['pfp','col','pat','dart'].map(ix).join('.')}
 function skinOf(p){if(p.me)return Object.assign({col:'def',pat:'def',dart:'def',pfp:'def'},S.skin||{});const o={col:'def',pat:'def',dart:'def',pfp:'def'},m=/(?:^|,)d([\da-z])\.([\da-z])\.([\da-z])\.([\da-z])/.exec(p.badges||'');
@@ -3865,19 +3865,20 @@ function goldBus(x){const inp=x.createGain(),wet=x.createGain(),cv=x.createConvo
 async function goldScene(preview){
   if(chestBusy)return;chestBusy=true;if(!preview){S.goldSeen=1;save()}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   const G='url(#gkG)',D='#a86b00',ov=document.createElement('div');ov.className='chestov goldov';ov.dataset.notr='';
-  /* jedes bewegte Teil ist ein eigenes SVG, damit die Grafikkarte es nur verschiebt und nichts neu gezeichnet wird */
+  /* Das Schloss besteht aus flachen Schichten. Die Perspektive rechnen wir selbst aus und lassen am Ende keine Tiefe übrig: Safari sortiert echte 3D-Schichten sonst falsch.
+     Was vorne liegt, bestimmt nur der z-index */
   const L=(c,h,a='')=>`<svg class="${c}" viewBox="0 0 300 330" aria-hidden="true"${a}>${h}</svg>`;
   const link=(x,y,rot)=>L('gch',['17|0|'+D,'10|0|#ffc800','5|20|#ffe27a'].map(q=>{const [w,o,c]=q.split('|');return`<path d="M${o} 0H440" transform="translate(150 205) rotate(${rot})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="17 23"/>`}).join(''),` data-x="${x}" data-y="${y}"`);
-  const kp=(c,d,o)=>`<svg viewBox="-40 0 80 170" aria-hidden="true"><g fill="${c}" stroke="${d}" stroke-width="3"><path d="M5 7h17v10H5zM5 25h12v10H5z" stroke-linejoin="round"/><rect x="-6" y="1" width="12" height="94" rx="4"/><rect x="-12" y="82" width="24" height="10" rx="4"/></g><circle cy="121" r="26" fill="none" stroke="${d}" stroke-width="19"/><circle cy="121" r="26" fill="none" stroke="${c}" stroke-width="13"/>${o?'<path d="M-2 8V82" stroke="#fff6c4" stroke-width="3" stroke-linecap="round"/><path d="M-22 107a26 26 0 0 1 18-12" fill="none" stroke="#fff6c4" stroke-width="5" stroke-linecap="round"/><path d="M0 110l10 9-10 13-10-13z" fill="#e5383b" stroke="#8f1417" stroke-width="2" stroke-linejoin="round"/>':''}</svg>`;
+  const kp=(c,d,o)=>`<svg viewBox="-40 0 80 170" aria-hidden="true"><g fill="${c}" stroke="${d}" stroke-width="3"><path d="M5 7h17v10H5zM5 25h12v10H5z" stroke-linejoin="round"/><rect x="-6" y="1" width="12" height="94" rx="4"/><rect x="-12" y="82" width="24" height="10" rx="4"/></g><circle cy="121" r="26" fill="none" stroke="${d}" stroke-width="19"/><circle cy="121" r="26" fill="none" stroke="${c}" stroke-width="13"/>${o?'<path d="M-2 8V82" stroke="#fff6c4" stroke-width="3" stroke-linecap="round"/><path d="M-22 107a26 26 0 0 1 18-12" fill="none" stroke="#fff6c4" stroke-width="5" stroke-linecap="round"/><path d="M0 110l10 9-10 13-10-13z" fill="#e5383b" stroke="#8f1417" stroke-width="2" stroke-linejoin="round"/>':'<path d="M0 110l10 9-10 13-10-13z" fill="#a81c20" stroke="#8f1417" stroke-width="2" stroke-linejoin="round"/>'}</svg>`;
   const shk=(c,d,hl)=>`<g transform="translate(100 150)"><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="${d}" stroke-width="27"/><path d="M0 4V-48a50 50 0 0 1 100 0V4" fill="none" stroke="${c}" stroke-width="20"/>${hl?'<path d="M-4 0V-48a54 54 0 0 1 40-52" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>':''}</g>`;
   ov.innerHTML=[[12,5,18],[84,4,14],[90,56,20],[7,62,12],[22,84,16],[80,86,12]].map(([x,y,z],k)=>`<i class="spk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${k*.35}s"></i>`).join('')+`<h2>${L2('Ganzer Shop gekauft!','Whole shop bought!')}</h2>
-   <div class="gstage"><div class="gstw"></div><div class="gp"><div class="glw">${link(-1,-1,216)}${link(1,-1,-36)}${link(-1,1,144)}${link(1,1,36)}
-    <div class="gbody"><div class="gsh">${[-24,-21,-18,-15,-12,-9,-6].map((z,i)=>L('',i===6?shk('#ffd84a',D,1):shk('#c98a00',i?'#c98a00':'#8f5a00'),` style="transform:translateZ(${z}px)"`)).join('')}</div>
-     ${[-28,-24,-20,-16,-12,-8,-4].map((z,i)=>`<div class="gex" style="transform:translateZ(${z}px);background:${i?'#c07e00':'#8f5a00'}"></div>`).join('')}
-     ${L('',`<defs><linearGradient id="gkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".32" stop-color="#ffc200"/><stop offset=".47" stop-color="#ffee9e"/><stop offset=".6" stop-color="#ffc200"/><stop offset="1" stop-color="#d99400"/></linearGradient></defs><rect x="68" y="138" width="164" height="142" rx="26" fill="${G}" stroke="${D}" stroke-width="6"/><path d="M84 160q2-8 12-9h50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><circle cx="86" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="156" r="4.5" fill="${D}"/>`)}
-     ${L('gcy',`<g transform="translate(150 205)"><circle r="25" fill="#ffe27a" stroke="${D}" stroke-width="5"/><circle r="9" fill="#3a2400"/><path d="M-5 0H5L7 18H-7Z" fill="#3a2400"/></g>`,' style="transform:translateZ(.6px)"')}</div>
-    <div class="gky">${[-4,-2.7,-1.3,0,1.3,2.7,4].map((z,i)=>`<div class="gkl" style="transform-origin:50% 0;transform:translateZ(${z}px)">${i===0||i===6?kp('#ffc800',D,1):kp('#d99400','#a86b00')}</div>`).join('')}</div></div></div>
-    <span class="gpf gdt" style="left:-12%"><svg viewBox="-42 -15 88 30" style="${skStyle({dart:'gcomet'})}" aria-hidden="true">${dart('')}</svg></span><span class="gpf" style="right:-3%">${pfpSvg('gcup')}</span><svg class="mz cheer grev" viewBox="0 0 200 250" style="${skStyle({col:'gstar',pat:'gcrown'})}" aria-hidden="true">${fig(false)}</svg></div>
+   <div class="gstage"><div class="gstw"></div><div class="gp">${link(-1,-1,216)}${link(1,-1,-36)}${link(-1,1,144)}${link(1,1,36)}
+    ${[-24,-21,-18,-15,-12,-9,-6].map((z,i)=>L('gsh',i===6?shk('#ffd84a',D,1):shk('#c98a00',i?'#c98a00':'#8f5a00'),` data-z="${z}"`)).join('')}
+    ${[-28,-25,-22,-19,-16,-13,-10,-7,-4,-2].map((z,i)=>L('gex',`<rect x="65" y="135" width="170" height="148" rx="29" fill="${i?'#c07e00':'#8f5a00'}"/>`,` data-z="${z}"`)).join('')}
+    ${L('gfr',`<defs><linearGradient id="gkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".32" stop-color="#ffc200"/><stop offset=".47" stop-color="#ffee9e"/><stop offset=".6" stop-color="#ffc200"/><stop offset="1" stop-color="#d99400"/></linearGradient></defs><rect x="68" y="138" width="164" height="142" rx="26" fill="${G}" stroke="${D}" stroke-width="6"/><path d="M84 160q2-8 12-9h50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><circle cx="86" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="262" r="4.5" fill="${D}"/><circle cx="214" cy="156" r="4.5" fill="${D}"/>`,' data-z="0"')}
+    ${L('gcy',`<g transform="translate(150 205)"><circle r="25" fill="#ffe27a" stroke="${D}" stroke-width="5"/><circle r="9" fill="#3a2400"/><path d="M-5 0H5L7 18H-7Z" fill="#3a2400"/></g>`,' data-z="0.6"')}
+    ${[-4,-2.7,-1.3,0,1.3,2.7,4].map((z,i)=>`<div class="gkl" data-z="${z}">${i===0||i===6?kp('#ffc800',D,1):kp('#d99400','#a86b00')}</div>`).join('')}</div>
+    <span class="gpf" style="left:-3%;${skStyle({dart:'gcomet'})}">${pfpSvg('gdart')}</span><span class="gpf" style="right:-3%">${pfpSvg('gcup')}</span><svg class="mz cheer grev" viewBox="0 0 200 250" style="${skStyle({col:'gstar',pat:'gcrown'})}" aria-hidden="true">${fig(false)}</svg></div>
    <p class="csub">${L2('12 goldene Items warten unten im Shop auf dich','12 golden items are waiting for you at the bottom of the shop')}</p><button class="btn" style="background:#ffc800;color:#3c2a00;box-shadow:0 4px 0 #c98a00">${L2('ANSEHEN','VIEW')}</button><div class="gflash"></div>`;
   document.body.appendChild(ov);const q=x=>ov.querySelector(x),qa=x=>[...ov.querySelectorAll(x)];
   let fast=noMove.matches,bus=null;const an=[],wt=[],aOK=S.set.sound&&AC,P=f=>{if(!fast)f()};
@@ -3887,40 +3888,53 @@ async function goldScene(preview){
   /* glatte Bewegung: viele Zwischenbilder aus einer Funktion statt weniger Ecken */
   const F=(el,f,ms,n=48,o)=>A(el,[...Array(n+1)].map((_,i)=>f(i/n)),ms,Object.assign({easing:'linear'},o)),io=t=>t*t*t*(t*(6*t-15)+10);
   ov.addEventListener('click',()=>{if(fast)return;fast=true;if(bus){bus.gain.setTargetAtTime(0,AC.currentTime,.03);bus=null}an.forEach(a=>a.finish());wt.forEach(f=>f())});
-  const gp=q('.gp'),cam=q('.glw'),lock=q('.gbody'),key=q('.gky'),ch=qa('.gch'),h=q('h2'),u=gp.clientWidth/300,mv=(x,y,z=0)=>`translate3d(${(x*u).toFixed(2)}px,${(y*u).toFixed(2)}px,${(z*u).toFixed(2)}px)`;
-  const view=(k,rx=-20,ry=33)=>({transform:`rotateX(${(rx*k).toFixed(2)}deg) rotateY(${(ry*k).toFixed(2)}deg)`});
-  /* Schloss und Ketten kommen. Bis dahin sind sie unsichtbar */
-  /* gbody und gky ohne opacity bewegen, sonst werden sie flach statt räumlich */
-  lock.style.visibility='visible';A(lock,[{transform:mv(0,-430),easing:'cubic-bezier(.5,0,.9,.6)'},{transform:mv(0,0),offset:.55,easing:'cubic-bezier(.2,.6,.4,1)'},{transform:mv(0,-20),offset:.74,easing:'cubic-bezier(.6,0,.8,.4)'},{transform:mv(0,0),offset:.92,easing:'ease-out'},{transform:mv(0,0)}],800,{delay:150,fill:'both'});
-  ch.forEach((c,i)=>A(c,[{transform:mv(c.dataset.x*190,c.dataset.y*150,-14),opacity:0},{transform:mv(0,0,-14),opacity:1}],520,{delay:670+i*70,easing:'cubic-bezier(.2,.8,.3,1)'}));
+  const gp=q('.gp'),h=q('h2'),u=gp.clientWidth/300,M=()=>new DOMMatrix(),mv=(x,y,z=0)=>M().translate(x*u,y*u,z*u),X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+  /* Zustand der Szene; draw() rechnet daraus für jede Schicht die fertige Ansicht */
+  const st={cam:0,lock:[0,-900,0,0],sh:[0,0],cy:0,key:null,ins:0,ch:[0,1,2,3].map(()=>null)},put=(el,m)=>{el.style.transform=`matrix3d(${[m.m11,m.m12,0,m.m14,m.m21,m.m22,0,m.m24,0,0,1,0,m.m41,m.m42,0,m.m44].map(v=>+v.toFixed(7)).join()})`;el.style.visibility='visible'};
+  const pers=M();pers.m34=-1/(870*u);const cam=k=>pers.multiply(M().rotateAxisAngle(...X,-20*k).rotateAxisAngle(...Y,33*k));
+  const LY=c=>qa(c).map(el=>[el,+el.dataset.z||0]),SH=LY('.gsh'),BD=[...LY('.gex'),...LY('.gfr')],CY=LY('.gcy'),KL=LY('.gkl'),CH=qa('.gch');
+  CH.forEach(c=>c.style.zIndex=1);SH.forEach(([e,z])=>e.style.zIndex=40+Math.round(z));BD.forEach(([e,z])=>e.style.zIndex=40+Math.round(z));CY.forEach(([e])=>e.style.zIndex=41);let live=true;
+  const draw=()=>{const C=cam(st.cam),[lx,ly,lz,lr]=st.lock,B=C.multiply(mv(lx,ly,lz)).rotateAxisAngle(...Z,lr);
+    BD.forEach(([e,z])=>put(e,B.translate(0,0,z*u)));CY.forEach(([e,z])=>put(e,B.translate(0,0,z*u).rotateAxisAngle(...Z,st.cy)));
+    /* Bügel: dreht sich um sein linkes Bein */
+    const S1=B.translate(-50*u,-(st.sh[0])*u,-14*u).rotateAxisAngle(...Y,st.sh[1]).translate(50*u,0,14*u);SH.forEach(([e,z])=>{put(e,S1.translate(0,0,z*u));e.style.zIndex=(st.sh[0]>40?60:40)+Math.round(z)});
+    CH.forEach((e,i)=>{const c=st.ch[i];if(!c)return;put(e,C.multiply(mv(c[0],c[1],-14)).rotateAxisAngle(...Z,c[2]));e.style.opacity=c[3]});
+    if(st.key){const [x,y,z,rz,rx,sc]=st.key,K=C.multiply(mv(x,y,z)).rotateAxisAngle(...Z,rz).rotateAxisAngle(...X,rx).scale(sc,sc,sc),up=K.m33/K.m44>=0?1:-1;
+      KL.forEach(([e,d],i)=>{put(e,K.translate(0,0,d*u));e.style.zIndex=80+up*(i-3);e.firstElementChild.style.transform=`translateY(${(-st.ins*u).toFixed(2)}px)`})}};
+  const tw=new Set();const T=(ms,f,delay=0)=>new Promise(res=>{const o={f,ms,t0:performance.now()+delay,res};if(fast){f(1);res();return}tw.add(o)});
+  const step=()=>{const n=performance.now();tw.forEach(o=>{if(!fast&&n<o.t0)return;const t=fast?1:Math.min(1,(n-o.t0)/o.ms);o.f(t);if(t===1){tw.delete(o);o.res()}})};
+  (function loop(){if(!live||!ov.isConnected)return;step();draw();requestAnimationFrame(loop)})();
+  const cl=(t,a,b)=>io(Math.max(0,Math.min(1,(t-a)/(b-a)))),oc=t=>1-Math.pow(1-t,3),CD=[[-1,-1],[1,-1],[-1,1],[1,1]];
+  /* Schloss und Ketten kommen */
+  T(800,t=>{st.lock=[0,t<.55?-900*(1-(t/.55)**2):t<.92?-80*(q=>q*(1-q))((t-.55)/.37):0,0,0]},150);
+  CD.forEach(([a,b],i)=>T(520,t=>{const e=1-oc(t);st.ch[i]=[a*190*e,b*150*e,0,t]},670+i*70));
   P(()=>{snd('drop',.58);snd('chain',.77)});await W(590);P(()=>vib(40));await W(850);
   /* Schlüssel schwebt in einer Kurve heran, dreht seine Spitze zum Schloss, die Kamera schwenkt dabei zur Seite */
-  const bz=(t,a,b,c,d)=>{const v=1-t;return v*v*v*a+3*v*v*t*b+3*v*t*t*c+t*t*t*d},se=t=>1-Math.pow(1-t,2.6)*(1+1.2*t),cl=(t,a,b)=>io(Math.max(0,Math.min(1,(t-a)/(b-a)))),pos=t=>{const e=se(t);return[bz(e,210,-190,-40,0),bz(e,280,-210,70,0),bz(e,20,70,170,54)]},FL=2100;
-  const pose=(x,y,z,rz,rx,sc=1)=>({transform:`${mv(x,y,z)} rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale3d(${sc.toFixed(3)},${sc.toFixed(3)},${sc.toFixed(3)})`});
-  P(()=>snd('fly'));key.style.visibility='visible';F(cam,t=>view(cl(t,.25,1)),FL,60);
-  for(let i=0;i<16;i++){const t=.05+i*.05,[x,y,z]=pos(t),d=document.createElement('i');d.className='gdust';cam.appendChild(d);const dx=(Math.random()-.5)*46,dy=30+Math.random()*40;
-    A(d,[{transform:`${mv(x,y+20,z)} scale(.2)`,opacity:0},{transform:`${mv(x+dx*.4,y+20+dy*.3,z)} scale(${(.7+Math.random()*.6).toFixed(2)}) rotate(40deg)`,opacity:1,offset:.25},{transform:`${mv(x+dx,y+20+dy,z)} scale(.1) rotate(120deg)`,opacity:0}],800,{delay:t*FL})}
-  await F(key,t=>{const [x,y,z]=pos(t),e=se(t);return pose(x,y,z,90-300*Math.pow(1-e,1.35),90*cl(e,.1,.97),Math.min(1,t/.1)*(.55+.45*cl(e,0,.8)))},FL,84);
-  /* ansetzen und in einem Zug hineinschieben: 54 bis zum Schloss, danach verschwinden 64 im Schlüsselloch */
-  P(()=>{snd('in',.31);setTimeout(()=>P(()=>vib([12,30,12,30,30])),420)});const dist=t=>118*io(t);
-  F(key,t=>pose(0,0,54-Math.min(54,dist(t)),90,90),820,60);for(const l of qa('.gkl svg'))F(l,t=>({transform:`translateY(${(-Math.max(0,dist(t)-54)*u).toFixed(2)}px)`}),820,60);await W(690);
+  const bz=(t,a,b,c,d)=>{const v=1-t;return v*v*v*a+3*v*v*t*b+3*v*t*t*c+t*t*t*d},se=t=>1-Math.pow(1-t,2.6)*(1+1.2*t),pos=t=>{const e=se(t);return[bz(e,210,-190,-40,0),bz(e,280,-210,70,0),bz(e,20,70,170,54)]},FL=2100;
+  P(()=>snd('fly'));
+  for(let i=0;i<16;i++){const t=.05+i*.05,[x,y,z]=pos(t),pt=cam(cl(t,.25,1)).transformPoint(new DOMPoint(x*u,(y+20)*u,z*u)),px=pt.x/pt.w,py=pt.y/pt.w,d=document.createElement('i');d.className='gdust';gp.appendChild(d);const dx=(Math.random()-.5)*46*u,dy=(30+Math.random()*40)*u;
+    A(d,[{transform:`translate(${px}px,${py}px) scale(.2)`,opacity:0},{transform:`translate(${px+dx*.4}px,${py+dy*.3}px) scale(${(.7+Math.random()*.6).toFixed(2)}) rotate(40deg)`,opacity:1,offset:.25},{transform:`translate(${px+dx}px,${py+dy}px) scale(.1) rotate(120deg)`,opacity:0}],800,{delay:t*FL})}
+  await T(FL,t=>{const [x,y,z]=pos(t),e=se(t);st.cam=cl(t,.25,1);st.key=[x,y,z,90-300*Math.pow(1-e,1.35),90*cl(e,.1,.97),Math.max(.01,Math.min(1,t/.1)*(.55+.45*cl(e,0,.8)))]});
+  /* in einem Zug hineinschieben: 54 bis zum Schloss, danach verschwinden 64 im Schlüsselloch */
+  P(()=>{snd('in',.31);setTimeout(()=>P(()=>vib([12,30,12,30,30])),420)});
+  T(820,t=>{const d=118*io(t);st.key=[0,0,54-Math.min(54,d),90,90,1];st.ins=Math.max(0,d-54)});await W(690);
   /* Anschlag: das Schloss gibt kurz nach */
-  F(lock,t=>({transform:mv(0,0,-9*Math.sin(Math.PI*t)*Math.pow(1-t,.6))}),420,24);await W(380);
+  await T(420,t=>{st.lock=[0,0,-9*Math.sin(Math.PI*t)*Math.pow(1-t,.6),0]});
   /* etwas Spiel, dann gegen den Widerstand herumdrehen, einrasten */
   P(()=>snd('turn',.2));const ang=t=>t<.2?-9*io(t/.2):t<.74?-9+105*io((t-.2)/.54):96-6*io(Math.min(1,(t-.74)/.2));
-  F(key,t=>pose(0,0,0,90+ang(t),90),1050,72);F(q('.gcy'),t=>({transform:`translateZ(.6px) rotate(${ang(t).toFixed(2)}deg)`}),1050,72);F(lock,t=>({transform:`rotateZ(${(3*Math.sin(Math.PI*cl(t,.2,.95))).toFixed(2)}deg)`}),1050,48);
+  T(1050,t=>{st.key=[0,0,0,90+ang(t),90,1];st.cy=ang(t);st.lock=[0,0,0,3*Math.sin(Math.PI*cl(t,.2,.95))]});
   await W(760);P(()=>vib([30,30,60]));await W(420);
   /* zittern, Bügel springt hoch und schwingt auf, Ketten reißen */
   await F(gp,t=>({transform:`rotate(${(Math.sin(t*Math.PI*6)*4*Math.sin(t*Math.PI)).toFixed(2)}deg) scale(${(1+.05*io(t)).toFixed(4)})`}),460);
   P(()=>{snd('open');vib([60,40,90])});
-  A(q('.gsh'),[{transform:'none',easing:'cubic-bezier(.2,.7,.3,1)'},{transform:`${mv(0,-44)} rotateY(0deg)`,offset:.28,easing:'cubic-bezier(.4,0,.2,1)'},{transform:`${mv(0,-38)} rotateY(-68deg)`,offset:.8,easing:'ease-in-out'},{transform:`${mv(0,-38)} rotateY(-60deg)`}],850,{easing:'linear'});
+  T(850,t=>{st.sh=[t<.28?46*oc(t/.28):46-4*io((t-.28)/.72),t<.24?0:t<.8?-68*io((t-.24)/.56):-68+8*io((t-.8)/.2)]});
   A(gp,[{transform:'scale(1.05)'},{transform:'scale(1.13)',offset:.3},{transform:'scale(1.08)'}],700,{easing:'ease-in-out'});
-  ch.forEach(c=>A(c,[{transform:mv(0,0,-14),opacity:1},{opacity:1,offset:.45},{transform:`${mv(c.dataset.x*270,c.dataset.y*150+170,-14)} rotate(${c.dataset.x*45}deg)`,opacity:0}],850,{easing:'cubic-bezier(.3,.3,.6,1)'}));
+  CD.forEach(([a,b],i)=>T(850,t=>{const e=t*t*.6+t*.4;st.ch[i]=[a*270*e,(b*150+170)*e,a*45*e,t<.45?1:1-(t-.45)/.55]}));
   await W(860);
   /* Blitz, dann alles in Gold */
-  /* das Schloss nicht ausblenden (sonst rechnet der Browser die 3D-Teile falsch zusammen), sondern hinter dem hellsten Moment entfernen */
+  /* das Schloss verschwindet hinter dem hellsten Moment */
   snd('win');A(gp,[{transform:'scale(1.08)'},{transform:'scale(1.35)'}],360,{easing:'ease-in'});
-  A(q('.gflash'),[{opacity:0,easing:'ease-in'},{opacity:1,offset:.3},{opacity:1,offset:.42,easing:'ease-out'},{opacity:0}],1150);await W(410);gp.style.visibility=lock.style.visibility=key.style.visibility='hidden';ch.forEach(c=>c.remove());
+  A(q('.gflash'),[{opacity:0,easing:'ease-in'},{opacity:1,offset:.3},{opacity:1,offset:.42,easing:'ease-out'},{opacity:0}],1150);await W(410);live=false;gp.remove();
   q('.gstw').innerHTML=[[8,20,22],[24,6,16],[50,2,20],[76,8,18],[93,22,24],[3,46,16],[97,48,18],[20,34,14],[82,36,14],[12,66,18],[88,64,16],[36,88,16],[64,90,20],[50,98,14]].map(([x,y,z],k)=>`<i class="spk" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;opacity:.85;animation-delay:-${(k*.43%2.4).toFixed(2)}s"></i>`).join('');
   h.textContent=L2('Gold-Kollektion freigeschaltet','Gold collection unlocked');A(h,[{transform:'scale(.5)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55,easing:'ease-in-out'},{transform:'none',opacity:1}],600);
   if(!noMove.matches){const c=document.createElement('div');c.className='conf';c.style.zIndex=5;c.innerHTML=[...Array(60)].map(()=>`<i style="left:${Math.random()*100}%;background:${rnd(['#ffc800','#ffe27a','#fff6c4','#e0a000'])};animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join('');ov.appendChild(c);setTimeout(()=>c.remove(),4000)}
@@ -3994,7 +4008,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v195';
+const BUILD='dartsman-v196';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
