@@ -2285,7 +2285,7 @@ function finish(){
   S.dayMin.m+=exact;                                /* minutes trained today, all sessions */
   let extended=false;
   if(S.dayMin.m>=MINSTREAK&&!S.days.includes(today)){S.days.push(today);recompute();extended=true;S.back=false}
-  addXp(xp);S.sessions.push({at:Date.now(),min,xp,blocks:bl});qEvent('min',exact);const okH=b=>b.darts?Math.floor(b.hits*capDarts(b.darts,b.m)/b.darts):0;qEvent('darts',tb.reduce((a,b)=>a+capDarts(b.darts,b.m),0));qEvent('hits',tb.reduce((a,b)=>a+okH(b),0));qEvent('dbl',bl.filter(b=>b.t==='dbl').reduce((a,b)=>a+okH(b),0));qEvent('atc',bl.reduce((a,b)=>a+(b.laps||0),0));if(exact>=1)qEvent('day',1,today);S.sessions=S.sessions.slice(-100);save();if(darts>0)award('sess1');if(exact>=60)award('sess60');
+  addXp(xp);S.sessions.push({at:Date.now(),min,xp,blocks:bl,...(R.started?{b0:R.started}:{})});qEvent('min',exact);const okH=b=>b.darts?Math.floor(b.hits*capDarts(b.darts,b.m)/b.darts):0;qEvent('darts',tb.reduce((a,b)=>a+capDarts(b.darts,b.m),0));qEvent('hits',tb.reduce((a,b)=>a+okH(b),0));qEvent('dbl',bl.filter(b=>b.t==='dbl').reduce((a,b)=>a+okH(b),0));qEvent('atc',bl.reduce((a,b)=>a+(b.laps||0),0));if(exact>=1)qEvent('day',1,today);S.sessions=S.sessions.slice(-100);save();if(darts>0)award('sess1');if(exact>=60)award('sess60');
   const tot=(R.series||0)+exact,ct=chestFor(tot),tnt=ct+1<CHESTS.length?ct+1:-1,toffer=tnt>=0&&!R.take;
   S.held=null;if(toffer)S.held={t:ct,a:0,co:[],ttl:'Training',min:tot};else if(ct>=0)S.chests.push(ct);save();
   const st=liveStreak(),left=Math.max(0,Math.ceil(MINSTREAK-S.dayMin.m));
@@ -2734,7 +2734,7 @@ function win(p){
   if(offer)S.held={t:gct,a:gct>=0&&meQ?placeGems(gct,rk.get(meQ),nP):0,co:gct>=0?co:[],ttl:title(),min:total};
   const newChest=!offer&&gct>=0&&!pd.chest?(meQ?{t:gct,a:placeGems(gct,rk.get(meQ),nP)}:gct):null;if(newChest!=null)S.chests.push(newChest);
   const gAt=pd.at||Date.now();S.games=S.games.filter(g=>g.at!==gAt);
-  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts,...stOut(meG)}:{}),...(meG&&G.ps.length>1?{mw:p.pid==='me'?1:0}:{}),...(p.pid==='me'&&G.ps.some(q=>q.bot)?{bl:Math.max(...G.ps.map(q=>q.bot||0))}:{})});S.games=S.games.slice(-60);
+  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),b0:G.started,...(p.pid==='me'||pd.meWon?{won:1}:{}),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts,...stOut(meG)}:{}),...(meG&&G.ps.length>1?{mw:p.pid==='me'?1:0}:{}),...(p.pid==='me'&&G.ps.some(q=>q.bot)?{bl:Math.max(...G.ps.map(q=>q.bot||0))}:{})});S.games=S.games.slice(-60);
   save();
   try{wake&&wake.release()}catch(e){}
   arp(['C5','E5','G5','C6'],.13,0,.16);beep(NT.E6,.3,.55,.6);vib([80,60,80,60,240]);
@@ -2863,8 +2863,10 @@ function mergeRemote(R){
   O.acc=L.acc;O.giftQ=L.giftQ;O.music=L.music;O.bOpen=L.bOpen;O.xpAcc=L.xpAcc;O.mt=Math.max(L.mt||0,R.mt||0);O.xpBase=O.xp;
   S=O;fixSkin();applySkin();recompute();saveRaw();setTimeout(checkTroll,600);
 }
+/* b0 = Beginn der Runde, won = Sieg zählt in S.wins: damit nimmt dm_admin_warn auch Badges und Siege der Runde weg */
 /* Verwarnung vom Admin (dm_admin_warn): entfernte Spiele (rm) kommen auch von anderen Geräten nicht zurück */
-function mergeWarn(O,L,R){O.warn=[L.warn,R.warn].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.warnDone=Math.max(L.warnDone||0,R.warnDone||0);
+function mergeWarn(O,L,R){const rw=R.warn;if(rw&&rw.won&&rw.t>((L.warn||{}).t||0))O.wins=Math.max(0,Math.max(L.wins||0,(R.wins||0)+rw.won)-rw.won);
+  O.warn=[L.warn,R.warn].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.warnDone=Math.max(L.warnDone||0,R.warnDone||0);
   O.rm=[...new Set([...(L.rm||[]),...(R.rm||[])])];if(O.rm.length){const ok=x=>!O.rm.includes(x.at);O.sessions=(O.sessions||[]).filter(ok);O.games=(O.games||[]).filter(ok)}
   setTimeout(checkWarn,700)}
 function cloudData(){const o={};for(const k in S)if(!LOCAL_KEYS.includes(k))o[k]=S[k];o.mt=S.mt||0;return o}
@@ -3032,8 +3034,9 @@ async function checkTroll(){if(trollOn||!trollPend())return;trollOn=true;const t
 let warnOn=false;
 async function checkWarn(){const w=S.warn;if(warnOn||trollOn||trollPend()||!w||!(w.t>(S.warnDone||0)))return;if(R||G||!$('#buddy').classList.contains('hide')){setTimeout(checkWarn,5000);return}
   warnOn=true;const en=isEn(),xp=+w.xp||0,g=+w.gems||0,what=[xp?xp+' XP':'',g?g+' Gems':''].filter(Boolean).join(en?tx(' and '):' und ');
+  const bd=(Array.isArray(w.bd)?w.bd:[]).filter(id=>BID[id]).map(id=>esc(T(BID[id].n))).join(', ');
   try{await trollBox(`<b style="display:block;font-size:21px;margin-bottom:8px">${en?tx('Suspicious activity detected'):'Auffälliges Verhalten gesehen'}</b>`
-    +(en?tx(`The progress from it${what?' ('+what+')':''} has been removed.`):`Der Fortschritt daraus${what?' ('+what+')':''} wurde rausgenommen.`)+'<br><br>'
+    +(en?tx(`The progress from it${what?' ('+what+')':''} has been removed.`):`Der Fortschritt daraus${what?' ('+what+')':''} wurde rausgenommen.`)+(bd?'<br><br>'+(en?tx('Badges removed as well: '+bd):'Auch diese Badges sind weg: '+bd):'')+'<br><br>'
     +(w.ban?(en?tx('Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.'):'Weil das nochmal passiert ist, bist du für die Weltrangliste gesperrt und wirst dort nicht mehr angezeigt.')
       :(en?tx('If it happens again, you will be banned from the worldwide leaderboard.'):'Passiert das nochmal, wirst du für die Weltrangliste gesperrt.')),true);
     S.warnDone=Math.max(S.warnDone||0,w.t);save();cloudSync()}finally{warnOn=false}
@@ -3517,7 +3520,8 @@ const FLAGT={xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${
   new:f=>`Neuer Account, der direkt mit ${f.val} XP angefangen hat.`,
   gift:f=>`Wollte einem Freund ${f.val} XP an einem Tag geben. Erlaubt sind ${f.ref}.`};
 async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr='';banL=await rpc('dm_admin_bans',{p_token:S.acc.token})||[]}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
-const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f.days+(f.days===1?' Trainingstag':' Trainingstage'):''].filter(Boolean).join(', ');
+const flagBd=l=>{const n=(l||[]).filter(id=>BID[id]).map(id=>'„'+BID[id].n+'“');return n.length?(n.length===1?'Badge ':'Badges ')+n.join(', '):''};
+const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f.days+(f.days===1?' Trainingstag':' Trainingstage'):'',flagBd(f.badges)].filter(Boolean).join(', ');
   return (f.ban?'Schon gesperrt. ':f.strikes?'Schon einmal verwarnt. ':'')+(w?'Warnen nimmt weg: '+w:'Hier gibt es nichts wegzunehmen, es kommt nur das Popup.')};
 function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
   b.innerHTML=`<b style="font-size:18px">🔎 Auffälliges ${l.length?`<span class="mcount">${l.length}</span>`:''}</b>
@@ -3531,7 +3535,7 @@ $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('butto
     if(!t.dataset.sure){const o=t.textContent;t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent=o}},3000);return}
     t.disabled=true;
     try{if(un){await rpc('dm_admin_unban',{p_token:S.acc.token,p_id:t.dataset.id});flagMsg='✓ Sperre aufgehoben.'}
-      else{const w=await rpc('dm_admin_warn',{p_token:S.acc.token,p_id:+t.dataset.id});flagMsg=`✓ ${w.name} sieht beim nächsten Öffnen das Popup. Weggenommen: ${w.xp} XP, ${w.gems} Gems.${w.ban?' Aus der Weltrangliste gesperrt.':''}`}}
+      else{const w=await rpc('dm_admin_warn',{p_token:S.acc.token,p_id:+t.dataset.id});flagMsg=`✓ ${w.name} sieht beim nächsten Öffnen das Popup. Weggenommen: ${w.xp} XP, ${w.gems} Gems${flagBd(w.badges)?', '+flagBd(w.badges):''}.${w.ban?' Aus der Weltrangliste gesperrt.':''}`}}
     catch(er){flagMsg=er.message}
     await loadFlags();return}
   if(t.dataset.fl==='ok'){t.disabled=true;try{await rpc('dm_admin_flag_done',{p_token:S.acc.token,p_id:+t.dataset.id});flagL=(flagL||[]).filter(f=>String(f.id)!==t.dataset.id)}catch(er){flagErr=er.message}renderFlags();renderAdmLink()}});
@@ -4027,7 +4031,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v199';
+const BUILD='dartsman-v200';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;

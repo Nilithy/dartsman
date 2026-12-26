@@ -184,6 +184,7 @@ window.DM_LANG={lang:"nl",d:{
 "and":"en",
 "Suspicious activity detected":"Verdachte activiteit gezien",
 "The progress from it ({0}) has been removed.":"De voortgang daaruit ({0}) is verwijderd.",
+"Badges removed as well: {0}":"Ook deze badges zijn weg: {0}",
 "The progress from it has been removed.":"De voortgang daaruit is verwijderd.",
 "Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.":"Omdat het opnieuw is gebeurd, ben je uitgesloten van de wereldranglijst en sta je er niet meer op.",
 "If it happens again, you will be banned from the worldwide leaderboard.":"Als het nog eens gebeurt, word je uitgesloten van de wereldranglijst.",

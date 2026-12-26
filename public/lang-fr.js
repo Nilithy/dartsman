@@ -184,6 +184,7 @@ window.DM_LANG={lang:"fr",d:{
 "and":"et",
 "Suspicious activity detected":"Activité suspecte détectée",
 "The progress from it ({0}) has been removed.":"La progression correspondante ({0}) a été retirée.",
+"Badges removed as well: {0}":"Badges également retirés : {0}",
 "The progress from it has been removed.":"La progression correspondante a été retirée.",
 "Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.":"Comme c’est arrivé une nouvelle fois, tu es exclu du classement mondial et tu n’y apparais plus.",
 "If it happens again, you will be banned from the worldwide leaderboard.":"Si ça se reproduit, tu seras exclu du classement mondial.",
