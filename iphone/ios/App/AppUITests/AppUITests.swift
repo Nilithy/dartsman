@@ -21,20 +21,27 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(loaded, "Die Webansicht ist nicht erschienen, App-Zustand \(app.state.rawValue)")
 
         // Beim ersten Start läuft das Tutorial
-        let skip = web.buttons["Überspringen"]
+        let skip = button("Überspringen", in: web)
         if skip.waitForExistence(timeout: 60) { skip.tap() }
-        let settings = web.buttons["Einstellungen"].firstMatch
-        XCTAssertTrue(settings.waitForExistence(timeout: 60))
+        let settings = button("Einstellungen", in: web)
+        let home = settings.waitForExistence(timeout: 60)
         shot("start")
+        if !home { print(app.debugDescription) }
+        XCTAssertTrue(home, "Der Knopf für die Einstellungen fehlt")
         settings.tap()
-        let pro = web.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dartsman Pro'")).firstMatch
-        XCTAssertTrue(pro.waitForExistence(timeout: 60))
+        let pro = button("Dartsman Pro", in: web)
+        XCTAssertTrue(pro.waitForExistence(timeout: 60), "Der Knopf für Pro fehlt")
         pro.tap()
 
-        let price = web.buttons.matching(NSPredicate(format: "label CONTAINS '19,99'")).firstMatch
+        let price = button("19,99", in: web)
         let found = price.waitForExistence(timeout: 60)
         shot("pro")
         XCTAssertTrue(found, "Der Jahrespreis aus dem App Store fehlt")
+    }
+
+    /// Knöpfe enthalten oft noch ein Symbol oder einen Pfeil, deshalb reicht ein Teil der Beschriftung.
+    private func button(_ text: String, in web: XCUIElement) -> XCUIElement {
+        web.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
     private func shot(_ name: String) {
