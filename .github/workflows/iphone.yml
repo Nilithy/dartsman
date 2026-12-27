@@ -20,6 +20,8 @@ jobs:
       - name: Web-App einpacken
         working-directory: iphone
         run: npm ci && npx cap sync ios
+      - name: Simulator hochfahren
+        run: xcrun simctl boot 'iPhone 17 Pro' && xcrun simctl bootstatus 'iPhone 17 Pro' -b
       - name: Bauen und im Simulator starten
         working-directory: iphone/ios/App
         run: |
@@ -29,11 +31,14 @@ jobs:
       - name: Bilder herausholen
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/bilder" || true
+      - name: Meldungen der App
+        if: failure()
+        run: xcrun simctl spawn booted log show --last 15m --style compact --predicate 'process == "App" AND messageType >= 16 OR process == "App" AND eventMessage CONTAINS "⚡️"' | tail -80 | cut -c1-400 || true
       # klein ins Log, damit man die Bilder auch ohne Download ansehen kann
       - name: Bilder im Log
         if: always()
         run: |
-          for f in "$RUNNER_TEMP"/bilder/*.png; do [ -f "$f" ] || continue
+          for f in "$RUNNER_TEMP"/bilder/*.{png,heic,jpg,jpeg}; do [ -f "$f" ] || continue
             sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "$RUNNER_TEMP/k.jpg" >/dev/null
             echo "BILD $(base64 -i "$RUNNER_TEMP/k.jpg" | tr -d '\n')"
           done
