@@ -44,6 +44,7 @@ window.DM_LANG={lang:"it",d:{"There is no active Pro plan for your Google accoun
 "· vs. previous {0} days":"· rispetto ai {0} giorni precedenti",
 "That did not work. Please try again in a moment.":"Non ha funzionato. Riprova tra un attimo.",
 "In-depth statistics":"Statistiche dettagliate",
+"With Pro you see all your hit rates and how they develop.":"Con Pro vedi tutte le tue percentuali di centro e come cambiano.",
 "Hit rates, average and hit map. Most useful if you play X01.":"Percentuali, media e mappa dei centri. Utile soprattutto se giochi a X01.",
 "Bot at your level":"Un bot al tuo livello",
 "Gets better with you. Currently plays Ø {0}.":"Migliora con te. Ora gioca a Ø {0}.",

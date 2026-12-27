@@ -333,7 +333,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
     <h2>Trefferquote <span id="rateBdg"></span></h2>
     <div class="rates" id="rates"></div>
     <div id="hPro"></div>
-    <p class="note">Alle Einheiten zusammen. Tipp auf eine Quote, um den Verlauf zu sehen. Ein Treffer bei Around the Clock zählt, wenn die aktuelle Zahl getroffen wurde.</p>
+    <p class="note" id="rateNote">Alle Einheiten zusammen. Tipp auf eine Quote, um den Verlauf zu sehen. Ein Treffer bei Around the Clock zählt, wenn die aktuelle Zahl getroffen wurde.</p>
   </section>
 
   <section class="sec">
@@ -930,6 +930,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .adpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.adpick .sk svg.mz{width:84px;height:105px}
 .pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
 .ph{font-size:20px;margin:22px 0 10px}
+.rlock,.sstats .rlock,#dRate .rlock{display:inline-flex;align-items:center;justify-content:center;color:var(--mute);background:none;padding:0;font-size:inherit;vertical-align:top}.sstats .rlock{display:flex}.rlock::before{content:"\200b"}.rlock svg{width:.95em;height:.95em}#dRate .probdg{display:inline-block;background:linear-gradient(180deg,#ffe27a,#ffc800 45%,#f7b500);color:#3c2a00;font-size:12px;padding:2px 8px}.rlockb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:1.2em}.rlockb:focus-visible{outline:3px solid var(--b);border-radius:6px}
 .rate[data-rate]{cursor:pointer;transition:transform .1s}.rate[data-rate]:active{transform:scale(.97)}.rate[data-rate] small:after{content:" ›";opacity:.6}
 .rhead{display:flex;align-items:center;gap:6px;margin:0 0 6px}.rhead .back{display:block}.rhead h1{font-size:22px;margin:0}
 .rhero{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}.rhero b{font-size:44px;font-weight:900;line-height:1}.rhero .up{color:#2fb344;font-weight:900}.rhero .dn{color:#e5383b;font-weight:900}
@@ -1766,8 +1767,15 @@ $('#quests').addEventListener('click',e=>{const b=e.target.closest('[data-qget]'
 let rateK='atc',rateR=30;
 function rateDays(k){const m=new Map();for(const s of S.sessions||[])for(const b of s.blocks||[]){if(!(b.t===k||(k==='fix'&&b.t==='bull'))||!b.darts)continue;const d=dayStr(new Date(s.at)),o=m.get(d)||{d,h:0,n:0};o.h+=b.hits;o.n+=b.darts;m.set(d,o)}
   return [...m.values()].sort((a,b)=>a.d<b.d?-1:1)}
-/* Verlauf gehört zu Pro. Solange nur Nilithy Pro sieht (config.js: open), bleibt er für alle anderen frei. */
+/* Alle Trefferquoten und ihr Verlauf gehören zu Pro. Solange nur Nilithy Pro sieht (config.js: open), bleiben sie für alle anderen frei. */
 const rateLock=()=>proVis()&&!isPro();
+const RLOCK=`<span class="rlock" role="img" aria-label="Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg></span>`;
+function renderRates(){const lk=rateLock();
+  const agg={atc:[0,0],dbl:[0,0],sgl:[0,0],fix:[0,0]};agg.bull=agg.fix;const RK=['atc','dbl','sgl','fix'];
+  S.sessions.forEach(s=>s.blocks.forEach(b=>{if(agg[b.t]){agg[b.t][0]+=b.hits;agg[b.t][1]+=b.darts}}));
+  $('#rates').innerHTML=RK.map(k=>`<div class="rate" role="button" tabindex="0" data-rate="${k}"><b>${!agg[k][1]?'–':lk?RLOCK:pct(agg[k][0],agg[k][1])+'%'}</b><small>${TYPES[k].n}</small></div>`).join('');
+  $('#hist').innerHTML=S.sessions.length?S.sessions.slice(-6).reverse().map(s=>{const h=s.blocks.reduce((a,b)=>a+b.hits,0),d=s.blocks.reduce((a,b)=>a+b.darts,0);return`<div class="hrow"><div><b>${new Date(s.at).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</b> · ${s.min} Min.<br><small>${s.blocks.map(b=>b.t==='buddy'?bname(b):b.t==='bot'?bname(b)+' '+(b.wins||0)+'/'+(b.games||0)+' Siege':bname(b)+(lk?'':' '+pct(b.hits,b.darts)+'%')).join(' · ')}</small></div><div style="text-align:right"><b style="color:var(--yd)">+${s.xp} XP</b><br><small>${lk?'':pct(h,d)+'% · '}${d} Darts</small></div></div>`}).join(''):'<p class="mute">Noch keine Einheit. Deine erste Session erscheint hier.</p>';
+  $('#rateNote').innerHTML=lk?`<span data-notr>${L2('Mit Pro siehst du alle deine Trefferquoten und wie sie sich entwickeln.','With Pro you see all your hit rates and how they develop.')}</span>`:T('Alle Einheiten zusammen. Tipp auf eine Quote, um den Verlauf zu sehen. Ein Treffer bei Around the Clock zählt, wenn die aktuelle Zahl getroffen wurde.')}
 function openRate(k){if(rateLock()){proLoad().then(()=>rateLock()?openPro():openRate(k));return}rateK=k;renderRate();const o=$('#rateOv');o.classList.remove('hide');o.scrollTop=0}
 function renderRate(){const o=$('#rateOv'),k=rateK,all=rateDays(k),cut=rateR?(()=>{const d=new Date();d.setDate(d.getDate()-rateR+1);return dayStr(d)})():'',pts=all.filter(x=>x.d>=cut);
   const prevCut=rateR?(()=>{const d=new Date();d.setDate(d.getDate()-2*rateR+1);return dayStr(d)})():'',prev=rateR?all.filter(x=>x.d>=prevCut&&x.d<cut):[];
@@ -1862,7 +1870,7 @@ async function proLoad(){if(!cloudOn()||!S.acc)return;
     S.pro=r;proErr='';saveRaw()}
   catch(e){if(/function|schema cache|does not exist/i.test(e.message)){proErr=L2('Bitte erst die Datei dartsman-pro.sql in Supabase ausführen.','Please run dartsman-pro.sql in Supabase first.');S.pro=null;saveRaw()}else proErr=e.message}
   proPaint()}
-function proPaint(){proCards();if(!proVis())$('#proOv').classList.add('hide');if(!$('#proOv').classList.contains('hide'))renderPro();
+function proPaint(){proCards();renderRates();if(!proVis())$('#proOv').classList.add('hide');if(!$('#proOv').classList.contains('hide'))renderPro();
   if(!$('#home').classList.contains('hide'))renderChests();if(!$('#shop').classList.contains('hide')&&!buyKey){const y=scrollY;renderShop();scrollTo(0,y)}}
 function proCards(){const h=$('#hPro'),s=$('#setPro'),v=proVis();$('#rateBdg').innerHTML=rateLock()?PROB:'';
   h.innerHTML=v?`<button class="setlink prolink" data-pro="stats" data-notr><b aria-hidden="true">${PICO.stats}</b><span>${L2('Ausführliche Statistiken','In-depth statistics')}</span>${PROB}<i>›</i></button>`:'';
@@ -1872,7 +1880,7 @@ function openPro(){proMsg='';proIx=0;proHold=Date.now()+PROMS;const o=$('#proOv'
 const PROMS=8000;let proIx=0,proHold=0,proAn=null;
 function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},dev=isDev()&&!NAT,apl=p.src==='apple'||p.src==='google',gift=giftOpen();
   const F=[
-   [[PICO.stats,L2('Ausführliche Statistiken','In-depth statistics'),L2('Quoten, Average, Trefferbild. Lohnt sich vor allem mit X01.','Hit rates, average and hit map. Most useful if you play X01.')],
+   [[PICO.stats,L2('Ausführliche Statistiken','In-depth statistics'),L2('Trefferquoten, Average, Trefferbild. Lohnt sich vor allem mit X01.','Hit rates, average and hit map. Most useful if you play X01.')],
     [PICO.bot,L2('Bot auf deinem Niveau','Bot at your level'),on?L2(`Wird mit dir besser. Spielt gerade Ø\u00a0${myAvg().av}.`,`Gets better with you. Currently plays Ø\u00a0${myAvg().av}.`):L2('Spielt immer so gut wie du und wird mit dir besser.','Always plays as well as you and gets better with you.')],
     [PICO.recap,L2('Monatsrückblick','Monthly recap'),L2('Deine besten Momente als Karte zum Teilen.','Your best moments as a card to share.')]],
    [[chestSvg('pro'),L2('Monatliche Truhe','Monthly chest'),on?(gift?L2('Liegt für dich bereit.','Ready for you.'):L2('Die nächste gibt es am ','Next one on ')+proDay(giftNext())+'.'):L2(`Jeden Monat ${PROCH.g[0]} Gems und ein Streak-Schild.`,`${PROCH.g[0]} gems and a streak shield every month.`)],
@@ -2203,10 +2211,7 @@ function renderHome(){try{renderInst()}catch(e){}try{renderPushAsk()}catch(e){}t
    else if(addOpen==='fix')bp.innerHTML='<h3>Welche Felder?</h3>'+fpick({f:tmpF})+`<button class="btn" id="addFixGo" style="width:100%;margin-top:10px;background:#ff9600;box-shadow:0 4px 0 #d97d00"${tmpF.length?'':' disabled'}>${tmpF.length?'ZIELFELD-BLOCK HINZUFÜGEN':'TIPP AUF MINDESTENS 1 FELD'}</button>`;
    else if(addOpen==='bot')bp.innerHTML='<h3>Welches Spiel?</h3><div class="bpgrid">'+[['501','Von 501 runter, Double Out'],['301','Kürzer: von 301 runter'],['Cricket','15–20 und Bull schließen']].map(([g,dsc])=>`<button data-addbot="${g}"><span class="ico bot">BOT</span><span><b>${g}</b><small>${dsc}</small></span></button>`).join('')+'</div>';}
   {const nb=S.plan.filter(b=>b.t==='bot').length;const nl=S.plan.filter(b=>b.t==='atc'&&b.lap).length;$('#totalMin').textContent='Gesamt: '+S.plan.reduce((a,b)=>a+(b.t==='bot'||(b.t==='atc'&&b.lap)?0:b.m),0)+' Min.'+(nl?' + '+(nl>1?nl+' Runden':'1 Runde')+' ATC':'')+(nb?' + '+(nb>1?nb+' Bot-Spiele':'Bot-Spiel'):'')}
-  const agg={atc:[0,0],dbl:[0,0],sgl:[0,0],fix:[0,0]};agg.bull=agg.fix;const RK=['atc','dbl','sgl','fix'];
-  S.sessions.forEach(s=>s.blocks.forEach(b=>{if(agg[b.t]){agg[b.t][0]+=b.hits;agg[b.t][1]+=b.darts}}));
-  $('#rates').innerHTML=RK.map(k=>`<div class="rate" role="button" tabindex="0" data-rate="${k}"><b>${agg[k][1]?pct(agg[k][0],agg[k][1])+'%':'–'}</b><small>${TYPES[k].n}</small></div>`).join('');
-  $('#hist').innerHTML=S.sessions.length?S.sessions.slice(-6).reverse().map(s=>{const h=s.blocks.reduce((a,b)=>a+b.hits,0),d=s.blocks.reduce((a,b)=>a+b.darts,0);return`<div class="hrow"><div><b>${new Date(s.at).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</b> · ${s.min} Min.<br><small>${s.blocks.map(b=>b.t==='buddy'?bname(b):b.t==='bot'?bname(b)+' '+(b.wins||0)+'/'+(b.games||0)+' Siege':bname(b)+' '+pct(b.hits,b.darts)+'%').join(' · ')}</small></div><div style="text-align:right"><b style="color:var(--yd)">+${s.xp} XP</b><br><small>${pct(h,d)}% · ${d} Darts</small></div></div>`}).join(''):'<p class="mute">Noch keine Einheit. Deine erste Session erscheint hier.</p>';
+  renderRates();
   document.querySelectorAll('.tog[data-k]').forEach(t=>t.classList.toggle('on',!!S.set[t.dataset.k]));
   $('#dpt').textContent=S.set.dpt||'Aus';
   $('#pickD').innerHTML=ALLD.map(f=>`<button class="${S.set.dbl.includes(f)?'on':''}" data-pd="${f}">${f}</button>`).join('');
@@ -2330,7 +2335,7 @@ function renderSess(pop){
   if(pop){void tv.offsetWidth;tv.classList.add('pop')}
   $('#tLab').textContent=b.t==='atc'?'ZIEL · RUNDE '+(b.laps+1):b.t==='bull'?'ZIEL · 25 ODER BULL':b.t==='dbl'?'CHECK DAS DOPPEL':(b.t==='fix'&&b.f.length===1)?'ZIEL':!S.set.dpt?'ZIEL · TIPPEN ZUM WECHSELN':'ZIEL · '+Math.max(0,S.set.dpt-b.onT)+' DARTS ÜBRIG';
   const extra=b.t==='atc'?`<div>${b.laps}<span>Runden</span></div>`:'';
-  $('#sStats').innerHTML=`<div>${b.darts}<span>Darts</span></div><div>${b.hits}<span>Treffer</span></div><div>${pct(b.hits,b.darts)}%<span>Quote</span></div>${extra}`;
+  $('#sStats').innerHTML=`<div>${b.darts}<span>Darts</span></div><div>${b.hits}<span>Treffer</span></div><div>${rateLock()?RLOCK:pct(b.hits,b.darts)+'%'}<span>Quote</span></div>${extra}`;
   $('#hint').textContent=b.t==='atc'?'Wie viele Zahlen hast du mit 3 Darts weitergeschafft?':b.t==='dbl'?'Treffer auf dem Doppel pro Aufnahme – bei Treffer gibt\'s ein neues':'Treffer auf das Ziel pro Aufnahme';
   drawProg();
 }
@@ -2384,9 +2389,9 @@ function finish(){
   const tot=(R.series||0)+exact,ct=chestFor(tot),tnt=ct+1<CHESTS.length?ct+1:-1,toffer=tnt>=0&&!R.take;
   S.held=null;if(toffer)S.held={t:ct,a:0,co:[],ttl:'Training',min:tot};else if(ct>=0)S.chests.push(ct);save();
   const st=liveStreak(),left=Math.max(0,Math.ceil(MINSTREAK-S.dayMin.m));
-  $('#dXp').textContent='+'+xp;$('#dRate').textContent=darts?pct(hits,darts)+'%':'–';$('#dStreak').textContent=st;
+  $('#dXp').textContent='+'+xp;$('#dRate').innerHTML=!darts?'–':rateLock()?`<button class="rlockb" data-pro="page" aria-label="Dartsman Pro">${RLOCK}${PROB}</button>`:pct(hits,darts)+'%';$('#dStreak').textContent=st;
   $('#doneMsg').textContent=(darts?`${min} ${min===1?'Minute':'Minuten'}, ${darts} Darts. `:`${min} ${min===1?'Minute':'Minuten'}. `)+(S.days.includes(today)?(st>1?st+' Tage in Folge – weiter so!':'Der Grundstein für deinen Streak ist gelegt.'):`Noch ${left} Min. heute, dann zählt der Tag für deinen Streak.`);
-  $('#dList').innerHTML=bl.map(b=>b.t==='buddy'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Zusammen mit Dartsman trainiert</small></div><b style="font-size:22px">${fmt(b.m*60000)}</b></div>`:b.t==='bot'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Bot Stufe ${b.lv} · ${b.games} ${b.games===1?'Spiel':'Spiele'} beendet</small></div><b style="font-size:22px">${b.wins}/${b.games}</b></div>`:`<div class="hrow"><div><b>${bname(b)}</b><br><small>${b.darts} Darts · ${b.hits} Treffer${b.t==='atc'?' · '+b.laps+' Runden':''}</small></div><b style="font-size:22px">${pct(b.hits,b.darts)}%</b></div>`).join('');
+  $('#dList').innerHTML=bl.map(b=>b.t==='buddy'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Zusammen mit Dartsman trainiert</small></div><b style="font-size:22px">${fmt(b.m*60000)}</b></div>`:b.t==='bot'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Bot Stufe ${b.lv} · ${b.games} ${b.games===1?'Spiel':'Spiele'} beendet</small></div><b style="font-size:22px">${b.wins}/${b.games}</b></div>`:`<div class="hrow"><div><b>${bname(b)}</b><br><small>${b.darts} Darts · ${b.hits} Treffer${b.t==='atc'?' · '+b.laps+' Runden':''}</small></div><b style="font-size:22px">${rateLock()?RLOCK:pct(b.hits,b.darts)+'%'}</b></div>`).join('');
   doneChest(-1);if(toffer){$('#dChest').innerHTML=holdOffer(ct,tnt,tot,1)+`<div class="wbtns" style="margin-top:12px"><button class="btn" id="dMoreT">WEITER TRAINIEREN</button><button class="btn purple" id="dMoreB">MIT BOTS SPIELEN</button></div>`}
   $('#doneBtn').textContent=toffer&&ct>=0?CHESTS[ct].n+' nehmen':toffer?'FERTIG':'WEITER';$('#doneBtn').classList.toggle('ghost',toffer);
   R=null;show('done');$('#tStreak').textContent=st;$('#tXp').textContent=S.xp;$('#hFlame').classList.toggle('lit',st>0);
@@ -2833,7 +2838,7 @@ function win(p){
   save();
   try{wake&&wake.release()}catch(e){}
   arp(['C5','E5','G5','C6'],.13,0,.16);beep(NT.E6,.3,.55,.6);vib([80,60,80,60,240]);
-  const mc=isMulti(),rows=G.ps.map(q=>`<tr><td><i class="pdot" style="background:${q.col}"></i><b>${esc(q.name)}</b>${q===p?' <span style="color:#ffc800">★</span>':''}</td>${mc?`<td>${G.sn>1?q.sets:q.legs}</td>`:''}<td>${G.type==='cricket'?q.pts:G.type==='atc'?q.score+'/'+atcMax():G.type==='killer'?(q.score>0?'♥'.repeat(q.score):'raus'):q.score}</td><td>${G.type==='atc'?(q.darts?pct(q.total,q.darts)+'%':'–'):q.darts?(q.total/q.darts*3).toFixed(1):'–'}</td><td>${q.darts}</td></tr>`).join('');
+  const mc=isMulti(),rows=G.ps.map(q=>`<tr><td><i class="pdot" style="background:${q.col}"></i><b>${esc(q.name)}</b>${q===p?' <span style="color:#ffc800">★</span>':''}</td>${mc?`<td>${G.sn>1?q.sets:q.legs}</td>`:''}<td>${G.type==='cricket'?q.pts:G.type==='atc'?q.score+'/'+atcMax():G.type==='killer'?(q.score>0?'♥'.repeat(q.score):'raus'):q.score}</td><td>${G.type==='atc'?(!q.darts?'–':rateLock()?RLOCK:pct(q.total,q.darts)+'%'):q.darts?(q.total/q.darts*3).toFixed(1):'–'}</td><td>${q.darts}</td></tr>`).join('');
   const sec=Math.round(ms/1000),dur=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   const note=S.days.includes(today)?(ext?'Zählt für deinen Streak!':'Heute schon im Streak ✓'):`Ab 1,5 Minuten zählt ein Spiel für den Streak (dieses: ${dur}).`;
   const w=$('#winOv');
@@ -4176,7 +4181,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v210';
+const BUILD='dartsman-v212';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;

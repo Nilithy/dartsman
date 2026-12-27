@@ -44,6 +44,7 @@ window.DM_LANG={lang:"nl",d:{"There is no active Pro plan for your Google accoun
 "· vs. previous {0} days":"· t.o.v. de {0} dagen ervoor",
 "That did not work. Please try again in a moment.":"Dat is niet gelukt. Probeer het zo nog eens.",
 "In-depth statistics":"Uitgebreide statistieken",
+"With Pro you see all your hit rates and how they develop.":"Met Pro zie je al je trefpercentages en hoe ze zich ontwikkelen.",
 "Hit rates, average and hit map. Most useful if you play X01.":"Percentages, gemiddelde en trefbeeld. Vooral handig als je X01 speelt.",
 "Bot at your level":"Bot op jouw niveau",
 "Gets better with you. Currently plays Ø {0}.":"Wordt samen met jou beter. Speelt nu Ø {0}.",
