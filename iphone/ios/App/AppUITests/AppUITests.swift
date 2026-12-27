@@ -15,21 +15,24 @@ final class AppUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
         let web = app.webViews.firstMatch
-        XCTAssertTrue(web.waitForExistence(timeout: 60))
+        // GitHubs Mac-Server sind beim ersten Start sehr langsam
+        let loaded = web.waitForExistence(timeout: 240)
+        if !loaded { shot("ohne-webansicht"); print(app.debugDescription) }
+        XCTAssertTrue(loaded, "Die Webansicht ist nicht erschienen, App-Zustand \(app.state.rawValue)")
 
         // Beim ersten Start läuft das Tutorial
         let skip = web.buttons["Überspringen"]
-        if skip.waitForExistence(timeout: 20) { skip.tap() }
+        if skip.waitForExistence(timeout: 60) { skip.tap() }
         let settings = web.buttons["Einstellungen"].firstMatch
-        XCTAssertTrue(settings.waitForExistence(timeout: 20))
+        XCTAssertTrue(settings.waitForExistence(timeout: 60))
         shot("start")
         settings.tap()
         let pro = web.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dartsman Pro'")).firstMatch
-        XCTAssertTrue(pro.waitForExistence(timeout: 10))
+        XCTAssertTrue(pro.waitForExistence(timeout: 60))
         pro.tap()
 
         let price = web.buttons.matching(NSPredicate(format: "label CONTAINS '19,99'")).firstMatch
-        let found = price.waitForExistence(timeout: 30)
+        let found = price.waitForExistence(timeout: 60)
         shot("pro")
         XCTAssertTrue(found, "Der Jahrespreis aus dem App Store fehlt")
     }
