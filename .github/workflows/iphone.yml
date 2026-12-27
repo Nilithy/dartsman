@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: macos-26-intel   # ARM-Server (macos-26) waren am 27.12.2026 zweimal nicht frei
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,14 @@ jobs:
       - name: Bilder herausholen
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/bilder" || true
+      # klein ins Log, damit man die Bilder auch ohne Download ansehen kann
+      - name: Bilder im Log
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP"/bilder/*.png; do [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "$RUNNER_TEMP/k.jpg" >/dev/null
+            echo "BILD $(base64 -i "$RUNNER_TEMP/k.jpg" | tr -d '\n')"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
