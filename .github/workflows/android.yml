@@ -32,12 +32,22 @@ jobs:
         env:
           VERSION: ${{ inputs.version || '1.0' }}
         run: ./gradlew --no-daemon assembleDebug bundleRelease lintRelease -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="$VERSION"
+      # Gleicher Code wie in der AAB (verkleinert), nur mit Test-Unterschrift und für den Test erreichbar
+      - name: Verkleinerte App für den Emulator bauen
+        working-directory: android/android
+        run: |
+          C=app/src/main/assets/capacitor.config.json
+          jq '.android.webContentsDebuggingEnabled = true' "$C" > "$RUNNER_TEMP/c.json" && cp "$RUNNER_TEMP/c.json" "$C"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/"
+          ./gradlew --no-daemon assembleRelease -PtestSign -PversionCode="$GITHUB_RUN_NUMBER" -PversionName=1.0
+          cmp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/app-release.aab"
       # Die AAB ist noch nicht unterschrieben, der Schlüssel liegt nicht auf GitHub
       - uses: actions/upload-artifact@v7
         with:
           name: android-app
           path: |
             android/android/app/build/outputs/apk/debug/app-debug.apk
+            android/android/app/build/outputs/apk/release/app-release.apk
             android/android/app/build/outputs/bundle/release/app-release.aab
             android/android/app/build/reports/lint-results-release.txt
             android/android/app/build/intermediates/merged_manifest/release/**/AndroidManifest.xml
@@ -48,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [28, 35, 36] # 28 hat ein zu altes WebView und muss den Hinweis zeigen
+        api: [28, 35, 36] # 28 hat ein zu altes WebView und muss den Hinweis zeigen, 36 nimmt die verkleinerte App
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -76,7 +86,7 @@ jobs:
           ALT: ${{ matrix.api == 28 && '1' || '' }}
         run: |
           npm install --no-save --no-package-lock playwright@1.66.1
-          node android/test/emulator.mjs "$(find app -name app-debug.apk)" bilder
+          node android/test/emulator.mjs "$(find app -name app-${{ matrix.api == 36 && 'release' || 'debug' }}.apk)" bilder
       - uses: actions/upload-artifact@v7
         if: always()
         with:

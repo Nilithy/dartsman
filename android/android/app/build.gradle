@@ -23,6 +23,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (project.hasProperty("testSign")) signingConfig signingConfigs.debug // nur für den Test im Emulator
         }
     }
 }
