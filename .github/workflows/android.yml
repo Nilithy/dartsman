@@ -100,4 +100,4 @@ jobs:
       - run: |
           (cd alles && zip -qr ../android-app.zip .)
           for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[]|select(.draft and .tag_name=="android-entwurf").id'); do gh api -X DELETE "repos/$GH_REPO/releases/$id"; done
-          gh release create android-entwurf android-app.zip --draft --target "$GITHUB_SHA" --title "Android-App, Lauf $GITHUB_RUN_NUMBER" --notes "Noch nicht unterschrieben, nur zum Testen."
+          gh release create android-entwurf android-app.zip --draft --title "Android-App, Lauf $GITHUB_RUN_NUMBER" --notes "Stand $GITHUB_SHA. Noch nicht unterschrieben, nur zum Testen."
