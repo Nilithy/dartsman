@@ -63,12 +63,14 @@ try {
   check('Zurück schließt Pro', await until(async () => !await seen('#proOv')));
 
   // Display anlassen
-  const keep = async () => /KEEP_SCREEN_ON/.test((await sh('dumpsys window windows')).split('Window #').filter(w => w.split('\n')[0].includes(PKG + '/')).join());
-  check('Display geht normal aus', !await keep());
+  // Hält das Fenster den Bildschirm wach, hat der WindowManager dafür eine Sperre beim System
+  const locks = async () => (await sh('dumpsys power')).split('\n').filter(l => /SCREEN_\w+_WAKE_LOCK/.test(l)).join(' | ').trim();
+  const keep = async () => (await locks()).includes("'WindowManager'");
+  check('Display geht normal aus', !await keep(), await locks());
   await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: true }));
   check('Display bleibt an', await until(keep, 5000));
   await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: false }));
-  check('Display darf wieder ausgehen', await until(async () => !await keep(), 5000));
+  check('Display darf wieder ausgehen', await until(async () => !await keep(), 5000), await locks());
 
   // Erinnerung: Erlaubnis geben, planen, anzeigen
   if (sdk >= 33) await sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
