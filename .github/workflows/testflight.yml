@@ -1,0 +1,54 @@
+# Baut die iPhone-App und lädt sie zu TestFlight hoch. Startet nur von Hand (Actions -> TestFlight -> Run workflow).
+# Braucht vier Secrets im Repository (Settings -> Secrets and variables -> Actions):
+#   APPLE_TEAM_ID   Team-ID aus developer.apple.com -> Membership
+#   ASC_KEY_ID      Key-ID des App-Store-Connect-API-Schlüssels (Rolle Admin)
+#   ASC_ISSUER_ID   Issuer-ID von derselben Seite
+#   ASC_KEY_P8      Inhalt der .p8-Datei
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versionsnummer im App Store
+        default: '1.0'
+        required: true
+permissions:
+  contents: read
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Web-App einpacken
+        working-directory: iphone
+        run: npm ci && npx cap sync ios
+      - name: Bauen und hochladen
+        working-directory: iphone/ios/App
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KEY_ID ISSUER P8; do [ -n "${!v}" ] || { echo "::error::Secret fehlt: $v"; exit 1; }; done
+          KEY="$RUNNER_TEMP/key.p8"; printf '%s' "$P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild archive -project App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${AUTH[@]}"
+          cat > "$RUNNER_TEMP/export.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>teamID</key><string>$TEAM</string>
+          <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}"

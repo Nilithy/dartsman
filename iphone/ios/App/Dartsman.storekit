@@ -1,0 +1,30 @@
+{
+  "identifier" : "D4275A01",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : { "_locale" : "de", "_storefront" : "DEU" },
+  "subscriptionGroups" : [
+    {
+      "id" : "D4275A10",
+      "localizations" : [],
+      "name" : "Dartsman Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "19.99", "familyShareable" : false, "groupNumber" : 1,
+          "internalID" : "D4275A11", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Alle Pro-Funktionen für ein Jahr", "displayName" : "Dartsman Pro (Jahr)", "locale" : "de" } ],
+          "productID" : "dartsman_pro_year", "recurringSubscriptionPeriod" : "P1Y", "referenceName" : "Pro Jahr",
+          "subscriptionGroupID" : "D4275A10", "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "5.00", "familyShareable" : false, "groupNumber" : 1,
+          "internalID" : "D4275A12", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Alle Pro-Funktionen für einen Monat", "displayName" : "Dartsman Pro (Monat)", "locale" : "de" } ],
+          "productID" : "dartsman_pro_month", "recurringSubscriptionPeriod" : "P1M", "referenceName" : "Pro Monat",
+          "subscriptionGroupID" : "D4275A10", "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 3, "minor" : 0 }
+}
