@@ -921,6 +921,11 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .pban .back{position:absolute;left:10px;top:10px;z-index:2}.pban .pedit{z-index:2;font-size:22px;font-weight:900;line-height:1}
 .pfig2{width:170px;height:200px;position:relative;margin-bottom:-6px}
 .pavs{position:absolute;left:14px;bottom:12px}.pavs .av{width:54px;height:54px;font-size:24px;border:3px solid var(--bg)}
+.padm{position:absolute;right:12px;bottom:12px;z-index:2;display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;color:inherit;font:inherit}button.padm{cursor:pointer}
+.padm i{display:block;width:54px;height:54px;border-radius:50%;border:3px solid var(--bg);overflow:hidden}.padm i svg{display:block;width:100%;height:100%}
+.padm b{margin-top:-15px;position:relative;padding:2px 7px;border-radius:99px;border:2px solid var(--bg);background:#ffc800;color:#3c2a00;font-size:11px;font-weight:900;line-height:1.1;letter-spacing:.04em}
+.padm.none i{border:3px dashed var(--mute);color:var(--mute);display:grid;place-items:center;font:900 26px/1 inherit;font-style:normal;font-size:26px}
+.adpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.adpick .sk svg.mz{width:84px;height:105px}
 .pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
 .ph{font-size:20px;margin:22px 0 10px}
 .rate[data-rate]{cursor:pointer;transition:transform .1s}.rate[data-rate]:active{transform:scale(.97)}.rate[data-rate] small:after{content:" ›";opacity:.6}
@@ -2901,7 +2906,7 @@ async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncin
   }catch(e){}
   finally{syncing=null}})();return syncing}
 const trollPend=()=>S.troll&&S.troll.t>(S.trollDone||0);
-async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:[skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(S.vac?'V':''),...S.bsel].join(',')})}catch(e){}}
+async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:[skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(S.vac?'V':'')+(isDev()?S.adb||'':''),...S.bsel].join(',')})}catch(e){}}
 async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
 /* Weltweit: alle, die diese Woche XP gesammelt haben (Supabase-Funktion dm_world) */
 async function loadWorld(){if(!S.acc)return;const tk=S.acc.token;let w;try{await cloudSync();w=await rpc('dm_world',{p_token:tk,p_week:weekKey()})}catch(e){w={err:/dm_world/.test(e.message)?'Die weltweite Rangliste ist noch nicht freigeschaltet.':e.message}}
@@ -3174,7 +3179,7 @@ function openProfile(id){const o=$('#profOv');if(!Array.isArray(fBoard))return;c
   const FL='<svg viewBox="0 0 24 24"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z"/><path fill="#ffc800" d="M12 12c.5 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3.5.3 1 .7 1.3 1 1.3 0-1.5 0-2.3.5-3.3z"/></svg>';
   const BOLT='<svg viewBox="0 0 24 24"><path fill="#ffc800" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',CAL='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#1cb0f6"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#1899d6"/><path d="M8 3v4M16 3v4" stroke="#1899d6" stroke-width="2.5" stroke-linecap="round"/></svg>',TRO='<svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffc800"/><path d="M7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5" stroke="#e0a800" stroke-width="2" fill="none"/><rect x="10" y="13" width="4" height="4" fill="#e0a800"/><rect x="7" y="17" width="10" height="4" rx="1.5" fill="#ff9600"/></svg>';
   o.innerHTML=`<div class="profwrap"><div class="pban" style="--pb:${esc(p.col||'#2fb344')}"><button class="back" id="profBack" aria-label="Zurück">←</button>${p.me?'<button class="pedit" id="profEdit" aria-label="Profilfarbe ändern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button>':`<button class="pedit" id="profMore" aria-label="Mehr">⋯</button>`}
-     <svg class="mz idle pfig2" viewBox="20 0 170 200" style="${v}" aria-hidden="true">${fig()}</svg><span class="pavs">${avHtml(p)}</span></div>
+     <svg class="mz idle pfig2" viewBox="20 0 170 200" style="${v}" aria-hidden="true">${fig()}</svg><span class="pavs">${avHtml(p)}</span>${admBadge(p)}</div>
    <h1 class="pname" data-notr>${esc(p.name)}</h1><p class="psub">Level ${lvl}${rank?` · Platz ${rank} diese Woche`:wr?(isEn()?tx(` · #${wr} worldwide this week`):` · Platz ${wr} weltweit diese Woche`):''}</p>
    <h2 class="ph">Statistik</h2>
    <div class="pstats">${st(FL,p.streak||0,'Streak-Tage',(p.streak||0)>0?'hot':'')}${st(BOLT,p.xp||0,'XP insgesamt')}${st(GEMSVG,gm==null?'–':gm,'Gems insgesamt')}${st(TRO,lvl,'Level')}</div>
@@ -3184,7 +3189,21 @@ function openProfile(id){const o=$('#profOv');if(!Array.isArray(fBoard))return;c
 $('#profOv').addEventListener('click',e=>{const o=$('#profOv'),t=e.target.closest('button');if(!t)return;
   if(t.id==='profBack'){o.classList.add('hide');return}
   if(t.id==='profEdit'){colSheet();return}
+  if(t.id==='profAdm'){admSheet();return}
   if(t.id==='profMore'){frSheet(o.dataset.id);return}});
+/* Admin-Zeichen unten rechts im Profil, nur beim Account Nilithy. S.adb: '' keins, A = Admin, B = Glitch, C = beide.
+   Freunde bekommen es als Großbuchstaben hinter der Abzeichen-Zahl (siehe cloudSyncOld) */
+const ADB=[['admin','Admin','#0b2a5c'],['glitch','Glitch','#04240f']];
+const adbSet=c=>c==='C'?['admin','glitch']:c==='A'?['admin']:c==='B'?['glitch']:[];
+const adbOf=p=>String(p.name||'').toLowerCase()!=='nilithy'?[]:adbSet(p.me?S.adb:(/(?:^|,)d[\da-z](?:\.[\da-z]){3}(?:g\d+)?b[0-9a-z]+V?([ABC])/.exec(p.badges||'')||[])[1]);
+function admBadge(p){const on=adbOf(p),ed=p.me&&isDev();if(!on.length&&!ed)return'';const t=ed?'button':'span';
+  return`<${t} class="padm${on.length?'':' none'}"${ed?` id="profAdm" aria-label="${L2('Admin-Zeichen ändern','Change admin badge')}"`:''} data-notr>${on.length?ADB.filter(a=>on.includes(a[0])).map(a=>`<i style="${skStyle({col:a[0]})}">${pfpSvg('face',a[2],'')}</i>`).join('')+'<b>ADMIN</b>':'<i>+</i>'}</${t}>`}
+function admSheet(){const o=$('#frSheet'),on=adbSet(S.adb);delete o.dataset.id;
+  o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" data-notr><h2 style="margin:0 0 4px">${L2('Admin-Zeichen','Admin badge')}</h2><p class="mute" style="margin:0">${L2('Steht unten rechts in deinem Profil. Du kannst auch beide nehmen.','Shown at the bottom right of your profile. You can also pick both.')}</p>
+   <div class="adpick">${ADB.map(a=>{const y=on.includes(a[0]);return`<button class="sk${y?' on':''}" data-adb="${a[0]}" aria-pressed="${y}"><svg class="mz" viewBox="0 0 200 250" style="${skStyle({col:a[0]})}">${fig()}</svg><b>${a[1]}</b><span class="${y?'eq':'ow'}">${y?L2('Im Profil','In profile'):L2('Hinzufügen','Add')}</span></button>`}).join('')}</div>
+   <button class="btn ghost" data-pcclose style="width:100%;min-height:46px">${L2('Fertig','Done')}</button></div>`;
+  o.classList.remove('hide')}
+function setAdb(id){const on=adbSet(S.adb),n=on.includes(id)?on.filter(x=>x!==id):[...on,id];S.adb=n.length>1?'C':n[0]==='admin'?'A':n[0]==='glitch'?'B':'';beep(NT.C6,.08);save();cloudSyncOld();if(!$('#profOv').classList.contains('hide')&&!$('#profOv').dataset.id){const y=$('#profOv').scrollTop;openProfile(null);$('#profOv').scrollTop=y}admSheet()}
 function colSheet(){const o=$('#frSheet'),cur=meCol(),nm=(S.acc&&S.acc.name)||'Ich';delete o.dataset.id;
   o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><h2 style="margin:0 0 4px">Profilfarbe</h2><p class="mute" style="margin:0">So sehen dich deine Freunde in der Rangliste und im Spiel.</p>
    <div class="pcols">${PROFCOL.map(c=>`<button data-pcol="${c}" class="${c.toLowerCase()===cur.toLowerCase()?'on':''}" style="background:${c}" aria-label="${c}">${c.toLowerCase()===cur.toLowerCase()?'✓':esc(nm.slice(0,1).toUpperCase())}</button>`).join('')}</div>
@@ -3194,7 +3213,7 @@ function setMeCol(c){const me=S.players.find(p=>p.id==='me');if(me)me.col=c;save
 function frSheet(id){const p=findP(id);if(!p)return;const fr=Array.isArray(fBoard)&&fBoard.some(x=>x.id===id);const o=$('#frSheet');o.dataset.id=id;o.dataset.nm=p.name;
   o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><h2 style="margin:0 0 12px" data-notr>${esc(p.name)}</h2><div class="shbtns"><button class="btn ghost" id="shRep">🚩 ${T('Melden')}</button><button class="btn ghost" id="shBlock" style="color:var(--r)">🚫 ${T('Blockieren')}</button>${fr?`<button class="btn ghost" id="shRm">${T('Aus Freunden entfernen')}</button>`:''}<button class="btn" id="shClose">${T('Abbrechen')}</button></div><p class="ferr" id="shMsg"></p></div>`;o.classList.remove('hide')}
 $('#frSheet').addEventListener('click',async e=>{const o=$('#frSheet');if(e.target===o){o.classList.add('hide');return}
-  {const pc=e.target.closest('[data-pcol]');if(pc){setMeCol(pc.dataset.pcol);return}if(e.target.closest('[data-pcclose]')){o.classList.add('hide');return}}
+  {const pc=e.target.closest('[data-pcol]');if(pc){setMeCol(pc.dataset.pcol);return}const ab=e.target.closest('[data-adb]');if(ab){if(isDev())setAdb(ab.dataset.adb);return}if(e.target.closest('[data-pcclose]')){o.classList.add('hide');return}}
   const t=e.target.closest('button');if(!t)return;const id=o.dataset.id,nm=o.dataset.nm,msg=()=>$('#shMsg');
   if(t.id==='shClose'){o.classList.add('hide');return}
   if(t.id==='recCopy'){try{await navigator.clipboard.writeText(o.dataset.code);t.textContent=T('Kopiert ✓')}catch(er){}return}
@@ -3467,7 +3486,7 @@ $('#admin').addEventListener('click',async e=>{const t=e.target.closest('button'
     if(adE.streak!==adCurStreak(adT.data||{}))adStreakDays(d,adE.streak);
     d.adm=Date.now();
     t.disabled=true;
-    try{await rpc('dm_admin_save',{p_token:S.acc.token,p_name:adT.name,p_data:d,p_xp:adE.xp,p_streak:adCurStreak(d),p_badges:[skinCode(d.skin||{})+'g'+Math.min(9999999,Math.max(0,d.gems|0))+'b'+bMask(Object.keys(d.badges||{}))+(d.vac?'V':''),...(d.bsel||[])].join(','),p_week_xp:wk,p_week:weekKey()});
+    try{await rpc('dm_admin_save',{p_token:S.acc.token,p_name:adT.name,p_data:d,p_xp:adE.xp,p_streak:adCurStreak(d),p_badges:[skinCode(d.skin||{})+'g'+Math.min(9999999,Math.max(0,d.gems|0))+'b'+bMask(Object.keys(d.badges||{}))+(d.vac?'V':'')+(String(adT.name).toLowerCase()==='nilithy'?d.adb||'':''),...(d.bsel||[])].join(','),p_week_xp:wk,p_week:weekKey()});
       adMsg=adT.name.toLowerCase()===S.acc.name.toLowerCase()?T('✓ Gespeichert.'):(isEn()?tx(`✓ Saved. ${adT.name} gets it the next time they open the app.`):`✓ Gespeichert. ${adT.name} bekommt es beim nächsten Öffnen der App.`);
       if(adT.name.toLowerCase()===S.acc.name.toLowerCase()){await cloudSync();setGems();$('#tXp').textContent=S.xp;$('#tStreak').textContent=liveStreak()}
       const keep=adMsg;$('#admName').value=adT.name;await admLoad();adMsg=keep;renderAdm()}
@@ -4056,7 +4075,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v205';
+const BUILD='dartsman-v206';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
