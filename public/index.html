@@ -921,10 +921,9 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .pban .back{position:absolute;left:10px;top:10px;z-index:2}.pban .pedit{z-index:2;font-size:22px;font-weight:900;line-height:1}
 .pfig2{width:170px;height:200px;position:relative;margin-bottom:-6px}
 .pavs{position:absolute;left:14px;bottom:12px}.pavs .av{width:54px;height:54px;font-size:24px;border:3px solid var(--bg)}
-.padm{position:absolute;right:12px;bottom:12px;z-index:2;display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;color:inherit;font:inherit}button.padm{cursor:pointer}
-.padm i{display:block;width:54px;height:54px;border-radius:50%;border:3px solid var(--bg);overflow:hidden}.padm i svg{display:block;width:100%;height:100%}
-.padm b{margin-top:-15px;position:relative;padding:2px 7px;border-radius:99px;border:2px solid var(--bg);background:#ffc800;color:#3c2a00;font-size:11px;font-weight:900;line-height:1.1;letter-spacing:.04em}
-.padm.none i{border:3px dashed var(--mute);color:var(--mute);display:grid;place-items:center;font:900 26px/1 inherit;font-style:normal;font-size:26px}
+.padm{position:absolute;right:8px;bottom:0;z-index:2;display:flex;align-items:flex-end;min-width:48px;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit}button.padm{cursor:pointer}
+.padm svg{display:block;width:58px;height:73px}.padm svg+svg{margin-left:-16px}
+.padm.none{right:12px;bottom:12px}.padm.none i{width:48px;height:48px;border-radius:50%;border:3px dashed var(--mute);color:var(--mute);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:26px}
 .adpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.adpick .sk svg.mz{width:84px;height:105px}
 .pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
 .ph{font-size:20px;margin:22px 0 10px}
@@ -3193,11 +3192,11 @@ $('#profOv').addEventListener('click',e=>{const o=$('#profOv'),t=e.target.closes
   if(t.id==='profMore'){frSheet(o.dataset.id);return}});
 /* Admin-Zeichen unten rechts im Profil, nur beim Account Nilithy. S.adb: '' keins, A = Admin, B = Glitch, C = beide.
    Freunde bekommen es als Großbuchstaben hinter der Abzeichen-Zahl (siehe cloudSyncOld) */
-const ADB=[['admin','Admin','#0b2a5c'],['glitch','Glitch','#04240f']];
+const ADB=[['admin','Admin'],['glitch','Glitch']];
 const adbSet=c=>c==='C'?['admin','glitch']:c==='A'?['admin']:c==='B'?['glitch']:[];
 const adbOf=p=>String(p.name||'').toLowerCase()!=='nilithy'?[]:adbSet(p.me?S.adb:(/(?:^|,)d[\da-z](?:\.[\da-z]){3}(?:g\d+)?b[0-9a-z]+V?([ABC])/.exec(p.badges||'')||[])[1]);
 function admBadge(p){const on=adbOf(p),ed=p.me&&isDev();if(!on.length&&!ed)return'';const t=ed?'button':'span';
-  return`<${t} class="padm${on.length?'':' none'}"${ed?` id="profAdm" aria-label="${L2('Admin-Zeichen ändern','Change admin badge')}"`:''} data-notr>${on.length?ADB.filter(a=>on.includes(a[0])).map(a=>`<i style="${skStyle({col:a[0]})}">${pfpSvg('face',a[2],'')}</i>`).join('')+'<b>ADMIN</b>':'<i>+</i>'}</${t}>`}
+  return`<${t} class="padm${on.length?'':' none'}"${ed?` id="profAdm" aria-label="${L2('Admin-Zeichen ändern','Change admin badge')}"`:''} data-notr>${on.length?ADB.filter(a=>on.includes(a[0])).map(a=>`<svg class="mz" viewBox="0 0 200 250" style="${skStyle({col:a[0]})}" aria-hidden="true">${fig()}</svg>`).join(''):'<i>+</i>'}</${t}>`}
 function admSheet(){const o=$('#frSheet'),on=adbSet(S.adb);delete o.dataset.id;
   o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" data-notr><h2 style="margin:0 0 4px">${L2('Admin-Zeichen','Admin badge')}</h2><p class="mute" style="margin:0">${L2('Steht unten rechts in deinem Profil. Du kannst auch beide nehmen.','Shown at the bottom right of your profile. You can also pick both.')}</p>
    <div class="adpick">${ADB.map(a=>{const y=on.includes(a[0]);return`<button class="sk${y?' on':''}" data-adb="${a[0]}" aria-pressed="${y}"><svg class="mz" viewBox="0 0 200 250" style="${skStyle({col:a[0]})}">${fig()}</svg><b>${a[1]}</b><span class="${y?'eq':'ow'}">${y?L2('Im Profil','In profile'):L2('Hinzufügen','Add')}</span></button>`}).join('')}</div>
@@ -4075,7 +4074,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v206';
+const BUILD='dartsman-v207';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
