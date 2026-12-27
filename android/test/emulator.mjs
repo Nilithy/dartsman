@@ -1,0 +1,93 @@
+// Startet die gebaute Android-App im Emulator und prüft, was sich nur auf einem echten System zeigt.
+// Aufruf: node emulator.mjs <app.apk> <Ordner für Bilder>   (Playwright muss installiert sein)
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const { _android } = createRequire(process.cwd() + '/')('playwright');
+
+const [apk, out] = process.argv.slice(2), PKG = 'de.dartsman.app';
+mkdirSync(out, { recursive: true });
+const [device] = await _android.devices();
+device.setDefaultTimeout(60000);
+const sh = async c => (await device.shell(c)).toString().trim(), nap = ms => new Promise(r => setTimeout(r, ms));
+const shot = async n => writeFileSync(`${out}/${n}.png`, await device.screenshot());
+let bad = 0;
+const check = (name, ok, info = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${info !== '' ? ' (' + info + ')' : ''}`); if (!ok) bad++; };
+const until = async (f, ms = 15000) => { for (const t = Date.now(); Date.now() - t < ms; await nap(300)) if (await f()) return true; return false; };
+const front = async () => (await sh('dumpsys activity activities')).match(/(?:topResumedActivity|ResumedActivity)[=:].*/)?.[0] ?? '';
+
+const sdk = Number(await sh('getprop ro.build.version.sdk'));
+await device.installApk(apk);
+await sh('logcat -c');
+await sh(`am start -W -n ${PKG}/.MainActivity`);
+const page = await (await device.webView({ pkg: PKG })).page();
+console.log(`Android-API ${sdk}, ${await page.evaluate(() => navigator.userAgent.match(/Chrome\/[\d.]+/)[0])}`);
+
+try {
+  const seen = q => page.evaluate(q => { const e = document.querySelector(q); return !!e && !e.classList.contains('hide'); }, q);
+  await page.waitForSelector('#tutSkip');
+  await nap(1500); await shot('1-tutorial');
+  const hints = await page.evaluate(() => [Capacitor.getPlatform(), Object.keys(Capacitor.Plugins).sort().join()]);
+  check('App läuft als Android-App', hints[0] === 'android');
+  check('Alle Bausteine da', ['App', 'Dartsman', 'LocalNotifications', 'NativePurchases'].every(x => hints[1].split(',').includes(x)), hints[1]);
+  await sh('input keyevent 4');
+  check('Zurück beendet das Tutorial', await until(async () => !await seen('#tutOv') && await seen('#home')));
+  await nap(800); await shot('2-start');
+
+  const box = await page.evaluate(() => {
+    const d = document.createElement('div'); d.style.cssText = 'position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)'; document.body.append(d);
+    const c = getComputedStyle(d), r = { top: parseFloat(c.paddingTop), bottom: parseFloat(c.paddingBottom), h: innerHeight, screen: screen.height, nav: document.querySelector('#tabbar').getBoundingClientRect().bottom }; d.remove(); return r;
+  });
+  check('Platz für Statusleiste und Navigation', box.screen - box.h > 20 || box.top > 20, JSON.stringify(box));
+  check('Vibration erlaubt', await page.evaluate(() => navigator.vibrate(20)));
+
+  // Zurück-Taste
+  await page.click('#tabbar [data-tab=shop]');
+  await nap(700); await shot('3-shop');
+  await sh('input keyevent 4');
+  check('Zurück führt vom Shop zur Startseite', await until(() => seen('#home')));
+
+  // Pro ohne Play-Konto: verständliche Meldung statt Absturz
+  await page.evaluate(() => openPro());
+  check('Pro-Seite ohne Play Store', await until(async () => /Google Play antwortet gerade nicht|ACCOUNT ERSTELLEN|Google Play is not responding|CREATE ACCOUNT/.test(await page.innerText('#proOv'))));
+  await nap(500); await shot('4-pro');
+  await sh('input keyevent 4');
+  check('Zurück schließt Pro', await until(async () => !await seen('#proOv')));
+
+  // Display anlassen
+  const keep = async () => /KEEP_SCREEN_ON/.test((await sh('dumpsys window windows')).split('Window #').filter(w => w.includes(PKG + '/')).join());
+  await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: true }));
+  check('Display bleibt an', await until(keep, 5000));
+  await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: false }));
+  check('Display darf wieder ausgehen', await until(async () => !await keep(), 5000));
+
+  // Erinnerung: Erlaubnis geben, planen, anzeigen
+  if (sdk >= 33) await sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+  await page.evaluate(() => Capacitor.Plugins.LocalNotifications.schedule({ notifications: [
+    { id: 90, title: 'Dartsman Test', body: 'Hallo', schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true } },
+    { id: 91, title: 'Morgen', body: 'Hallo', schedule: { at: new Date(Date.now() + 864e5), allowWhileIdle: true } }] }));
+  check('Erinnerung geplant', (await sh('dumpsys alarm')).includes(PKG));
+  check('Erinnerung kommt an', await until(async () => (await sh('dumpsys notification --noredact')).includes('Dartsman Test'), 90000));
+
+  // Bild speichern und teilen
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const saved = await page.evaluate(d => Capacitor.Plugins.Dartsman.saveImage({ data: d, name: 'dartsman-2026-12.png' }).then(() => 'ok', e => e.message), png);
+  check('Bild in der Galerie', sdk >= 29 ? saved === 'ok' && (await sh('ls /sdcard/Pictures/Dartsman')).includes('dartsman-2026-12') : saved !== 'ok', saved);
+  check('Teilen geht', await page.evaluate(d => Capacitor.Plugins.Dartsman.share({ data: d, name: 'dartsman-2026-12.png' }).then(() => true, () => false), png));
+  check('Teilen-Menü offen', await until(async () => /Chooser|Resolver|intentresolver/i.test(await front()), 10000), await front());
+  await nap(1500); await shot('5-teilen');
+  await sh('input keyevent 4');
+  check('Zurück in der App', await until(async () => (await front()).includes(PKG)));
+
+  // Auf der Startseite legt Zurück die App nur in den Hintergrund
+  const pid = await sh(`pidof ${PKG}`);
+  await nap(500); await sh('input keyevent 4');
+  check('Zurück auf der Startseite verlässt die App', await until(async () => !(await front()).includes(PKG)));
+  check('App läuft im Hintergrund weiter', await sh(`pidof ${PKG}`) === pid);
+} catch (e) { bad++; console.log('✗ Abbruch:', e.message); await shot('fehler').catch(() => {}); }
+
+const log = await sh('logcat -d');
+writeFileSync(`${out}/logcat.txt`, log);
+check('Kein Absturz', !/FATAL EXCEPTION/.test(log));
+check('Keine Fehler auf der Seite', !/Uncaught /.test(log), (log.match(/.*Uncaught .*/) ?? [''])[0]);
+await device.close();
+process.exit(bad ? 1 : 0);

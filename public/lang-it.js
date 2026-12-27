@@ -1,5 +1,12 @@
 /* Italienisch: englischer Text → Übersetzung. {0}, {1} … sind Platzhalter, 1 = bleibt wie im Englischen */
-window.DM_LANG={lang:"it",d:{"There is no active Pro plan for your Apple ID.":"Non c’è nessun piano Pro attivo per il tuo ID Apple.",
+window.DM_LANG={lang:"it",d:{"There is no active Pro plan for your Google account.":"Non c’è nessun abbonamento Pro attivo per il tuo account Google.",
+"You can cancel in Google Play under Subscriptions.":"Puoi disdire su Google Play, in Abbonamenti.",
+"Google Play is not responding right now.":"Google Play non risponde in questo momento.",
+"Renews automatically until you cancel. You can do that anytime in Google Play under Subscriptions.":"Si rinnova automaticamente finché non disdici. Puoi farlo in qualsiasi momento su Google Play, in Abbonamenti.",
+"Notifications are off. Allow them in your phone settings under Apps → Dartsman.":"Le notifiche sono disattivate. Consentile nelle impostazioni del telefono, in App → Dartsman.",
+"The image is in your gallery.":"L’immagine è nella tua galleria.",
+"Saving did not work. Use “Share” instead.":"Salvataggio non riuscito. Usa invece «Condividi».",
+"There is no active Pro plan for your Apple ID.":"Non c’è nessun piano Pro attivo per il tuo ID Apple.",
 "You already have Pro.":"Hai già Pro.",
 "The purchase still needs approval. Pro unlocks by itself after that.":"L’acquisto deve ancora essere approvato. Poi Pro si sblocca da solo.",
 "Your purchase went through, but the server is not responding. Open this page again in a moment and Pro will unlock.":"Il tuo acquisto è andato a buon fine, ma il server non risponde. Riapri questa pagina tra poco e Pro si sbloccherà.",

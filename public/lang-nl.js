@@ -1,5 +1,12 @@
 /* Niederländisch: englischer Text → Übersetzung. {0}, {1} … sind Platzhalter, 1 = bleibt wie im Englischen */
-window.DM_LANG={lang:"nl",d:{"There is no active Pro plan for your Apple ID.":"Er loopt geen Pro-abonnement voor je Apple ID.",
+window.DM_LANG={lang:"nl",d:{"There is no active Pro plan for your Google account.":"Er loopt geen Pro-abonnement voor je Google-account.",
+"You can cancel in Google Play under Subscriptions.":"Opzeggen kan in Google Play onder Abonnementen.",
+"Google Play is not responding right now.":"Google Play reageert op dit moment niet.",
+"Renews automatically until you cancel. You can do that anytime in Google Play under Subscriptions.":"Wordt automatisch verlengd tot je opzegt. Dat kan altijd in Google Play onder Abonnementen.",
+"Notifications are off. Allow them in your phone settings under Apps → Dartsman.":"Meldingen staan uit. Sta ze toe in de instellingen van je telefoon onder Apps → Dartsman.",
+"The image is in your gallery.":"De afbeelding staat in je galerij.",
+"Saving did not work. Use “Share” instead.":"Opslaan is niet gelukt. Gebruik in plaats daarvan ‘Delen’.",
+"There is no active Pro plan for your Apple ID.":"Er loopt geen Pro-abonnement voor je Apple ID.",
 "You already have Pro.":"Je hebt al Pro.",
 "The purchase still needs approval. Pro unlocks by itself after that.":"De aankoop moet nog worden goedgekeurd. Daarna wordt Pro vanzelf ontgrendeld.",
 "Your purchase went through, but the server is not responding. Open this page again in a moment and Pro will unlock.":"Je aankoop is gelukt, maar de server reageert niet. Open deze pagina zo opnieuw, dan wordt Pro ontgrendeld.",
