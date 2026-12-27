@@ -159,7 +159,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .mascot{width:clamp(110px,32vw,170px)}
 .mz{--fig:var(--skfig,light-dark(#1d1d1d,#f1f7fb));--hf:light-dark(#fff,#1b2b32);overflow:visible}
 .mz .cap{display:var(--capd,none)}
-.fxr{display:var(--fxr,none)}.fxs{display:var(--fxs,none)}.fxt{display:var(--fxt,none)}.fxh{display:var(--fxh,none)}.fxi{display:var(--fxi,none)}.crn{display:var(--crn,none)}.fxd{display:var(--fxd,none)}.fxe{display:var(--fxe,none)}.fxc{display:var(--fxc,none)}
+.fxr{display:var(--fxr,none)}.fxs{display:var(--fxs,none)}.fxt{display:var(--fxt,none)}.fxh{display:var(--fxh,none)}.fxi{display:var(--fxi,none)}.crn{display:var(--crn,none)}.fxd{display:var(--fxd,none)}.fxe{display:var(--fxe,none)}.fxc{display:var(--fxc,none)}.fxa{display:var(--fxa,none)}
+.admc{transform-box:view-box;transform-origin:100px 98px;animation:admc 3.2s ease-in-out infinite}@keyframes admc{0%,100%{transform:skewX(-2.5deg)}50%{transform:skewX(2.5deg) scaleY(1.02)}}
+.admsec{border:2px solid #12a5ee;border-radius:20px;padding:14px 10px 12px;background:linear-gradient(180deg,color-mix(in srgb,#12a5ee 16%,var(--card)),var(--card) 60%)}
 .goldov{background:radial-gradient(circle at 50% 46%,#4a2f8f,#1a1240 55%,#0d0a22)!important;cursor:pointer}
 .goldov h2{font-size:clamp(24px,7.4vw,36px);min-height:2.4em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;line-height:1.15}.goldov .csub{max-width:320px;min-height:48px;opacity:0}
 .gstage{--gw:min(84vw,340px,44dvh);position:relative;width:var(--gw);aspect-ratio:300/330;display:grid;place-items:center}.gstage>*{grid-area:1/1}.gp{position:relative;width:100%;height:100%;will-change:transform}.gp>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 62.12%;will-change:transform;visibility:hidden}
@@ -1036,6 +1038,9 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 <linearGradient id="skGoldF" x1="0" y1="0" x2="1" y2="1" spreadMethod="repeat"><stop offset="0" stop-color="#d99400"/><stop offset=".25" stop-color="#ffc200"/><stop offset=".42" stop-color="#ffd84a"/><stop offset=".5" stop-color="#ffee9e"/><stop offset=".58" stop-color="#ffd84a"/><stop offset=".75" stop-color="#ffb700"/><stop offset="1" stop-color="#d99400"/></linearGradient>
 <pattern id="skGStar" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#f2ae00"/><circle cx="26" cy="9" r="9" fill="#ffd34d" opacity=".55"/><circle cx="8" cy="26" r="9" fill="#d98f00" opacity=".45"/><path class="tw" d="M9 2l1.9 5.1L16 9l-5.1 1.9L9 16l-1.9-5.1L2 9l5.1-1.9z" fill="#fff"/><path class="tw" d="M25 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fffbe0"/><circle class="tw" cx="27" cy="7" r="1.8" fill="#fff"/><circle class="tw" cx="9" cy="26" r="1.8" fill="#fff"/></pattern>
 <pattern id="skGStarF" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f2ae00"/><path class="tw" d="M4 0l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff"/><circle class="tw" cx="9" cy="9" r="1.2" fill="#fff"/></pattern>
+<linearGradient id="skAdm" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="230"><stop offset="0" stop-color="#12c2ff"/><stop offset=".55" stop-color="#2f7bff"/><stop offset="1" stop-color="#1b4fe0"/></linearGradient>
+<linearGradient id="skAdmC" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="226"><stop offset="0" stop-color="#ff4256"/><stop offset="1" stop-color="#b3122a"/></linearGradient>
+<radialGradient id="skAdmH"><stop offset="0" stop-color="#12c2ff" stop-opacity=".55"/><stop offset=".6" stop-color="#2f7bff" stop-opacity=".25"/><stop offset="1" stop-color="#2f7bff" stop-opacity="0"/></radialGradient>
 <radialGradient id="skGHalo"><stop offset="0" stop-color="#ffd84a" stop-opacity=".75"/><stop offset=".55" stop-color="#ffc800" stop-opacity=".35"/><stop offset="1" stop-color="#ffc800" stop-opacity="0"/></radialGradient>
 <linearGradient id="skGTrail" gradientUnits="userSpaceOnUse" x1="-12" y1="0" x2="-40" y2="0"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#ffc200" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></linearGradient>
 </defs></svg>
@@ -1391,18 +1396,21 @@ const dart=(cls,tr)=>`<g class="${cls}"${tr?` transform="${tr}"`:''}><g class="f
 const fig=(held=true)=>`<ellipse cx="100" cy="238" rx="48" ry="6" fill="#000" opacity=".12"/>
 <g class="fig">
  <g class="fxr"><g class="gra">${[...Array(12)].map((_,i)=>`<path d="M100 112L${i%2?'94 14H106':'91 0H109'}Z" fill="#ffc800" opacity="${i%2?.16:.28}" transform="rotate(${i*30} 100 112)"/>`).join('')}</g><circle class="gha" cx="100" cy="112" r="98" fill="url(#skGHalo)"/></g>
+ <g class="fxa"><circle class="gha" cx="100" cy="112" r="98" fill="url(#skAdmH)"/><path class="admc" d="M84 98Q56 152 38 204Q50 214 62 205Q74 220 88 208Q101 222 114 208Q128 220 140 205Q152 214 164 204Q146 152 116 98Z" fill="url(#skAdmC)" stroke="#ffc800" stroke-width="4" stroke-linejoin="round"/></g>
  <path class="ln" d="M102 150Q82 186 60 222"/>
  <path class="ln" d="M102 150Q124 188 146 226"/>
  <path d="M100 28c19 0 33 14 33 33s-14 35-33 35-34-15-34-35 15-33 34-33z" fill="var(--hf)" stroke="var(--fig)" stroke-width="11"/>
  <g class="eyes"><path class="ln" style="stroke-width:4" d="M92 52v8M108 52v8"/></g>
  <path class="ln" style="stroke-width:3.5" d="M95 70q5 5 10 0"/>
  <circle cx="84" cy="67" r="4.5" fill="#ff8fa3" opacity=".6"/><circle cx="116" cy="67" r="4.5" fill="#ff8fa3" opacity=".6"/>
+ <g class="fxa"><path d="M70 50H130" stroke="#10151c" stroke-width="4"/><path d="M74 49H98V56Q97 66 86 66T74 56ZM102 49H126V56Q125 66 114 66T102 56Z" fill="#10151c" stroke="#10151c" stroke-width="2" stroke-linejoin="round"/><path d="M79 53L85 53 80 60ZM107 53L113 53 108 60Z" fill="#12c2ff"/></g>
  <g class="cap"><circle cx="100" cy="11" r="7.5" fill="var(--skcap)" stroke="#fff" stroke-width="4"/><path d="M68 44C66 20 80 15 100 15S134 20 132 44Z" fill="var(--skcap)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="63" y="38" width="74" height="11" rx="5.5" fill="#fff" stroke="light-dark(#d5dbe0,#fff)" stroke-width="1"/><path d="M70 43.5H130" stroke="#aab4bb" stroke-width="2" stroke-dasharray="3 4"/></g>
  <g class="crn"><path d="M66 44L59 13 81 25 100 5 119 25 141 13 134 44Z" fill="url(#skGoldB)" stroke="#a86b00" stroke-width="3.5" stroke-linejoin="round"/><circle cx="59" cy="12" r="5" fill="#ffe27a" stroke="#a86b00" stroke-width="2.5"/><circle cx="100" cy="6" r="5" fill="#ffe27a" stroke="#a86b00" stroke-width="2.5"/><circle cx="141" cy="12" r="5" fill="#ffe27a" stroke="#a86b00" stroke-width="2.5"/><rect x="63" y="36" width="74" height="12" rx="5" fill="#ffd84a" stroke="#a86b00" stroke-width="2.5"/><circle cx="100" cy="42" r="4" fill="#e5383b"/><circle cx="82" cy="42" r="3.2" fill="#1cb0f6"/><circle cx="118" cy="42" r="3.2" fill="#2fb344"/>${gst(76,22,7,0)}${gst(122,14,6,1.1)}</g>
  <g class="fxh">${gst(62,14,8,0)}${gst(140,20,7,.7)}${gst(118,3,6,1.4)}${gst(84,26,5,2)}</g>
  <g class="fxi">${gst(84,24,8,.3)}</g>
  <g class="arm armL"><path class="ln" d="M102 150Q72 116 44 82"/></g>
  <g class="arm armR"><path class="ln" d="M102 150Q128 118 156 84"/>${held?dart('hdart','translate(156 84) rotate(-40)'):''}</g>
+ <g class="fxa"><rect x="68" y="107" width="64" height="24" rx="8" fill="#ffc800" stroke="#7a4e00" stroke-width="3"/><path d="M75 125L79.5 113L84 125M76.7 121H82.3M88 113V125H89.5Q95.5 125 95.5 119T89.5 113ZM99.5 125V113L104.5 120L109.5 113V125M114 113V125M118.5 125V113L125 125V113" fill="none" stroke="#3c2a00" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g>
  <g class="fxs">${gst(40,60,10,0)}${gst(164,128,9,.6)}${gst(52,160,8,1.2)}${gst(132,176,10,1.8)}${gst(152,40,7,2.4)}${gst(28,112,7,1.5)}${gst(100,206,7,.9)}</g>
  <g class="fxt">${gst(76,122,9,.2)}${gst(134,206,8,1.3)}</g>
 </g>`;
@@ -2944,8 +2952,8 @@ $('#fBody').addEventListener('click',async e=>{
   if(t.dataset.rm){const p=fBoard.find(x=>x.id===t.dataset.rm);if(t.dataset.sure){try{await rpc('dm_remove_friend',{p_token:S.acc.token,p_id:t.dataset.rm});fBoard=fBoard.filter(x=>x.id!==t.dataset.rm);renderFriends()}catch(er){alertMsg(er.message)}}else{t.dataset.sure=1;t.textContent='?';t.title=(p?p.name:'')+' wirklich entfernen?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×'}},2500)}return}
   if(t.id==='pColBtn'){colSheet();return}
   if(t.id==='fShare'){const txt=T('Lass uns in Dartsman um XP wetteifern! Mein Freundescode:')+' '+S.acc.code;try{if(navigator.share){await navigator.share({title:'Dartsman',text:txt,url:location.protocol.startsWith('http')?location.origin+location.pathname:undefined});return}}catch(er){if(er.name==='AbortError')return}try{await navigator.clipboard.writeText(S.acc.code);t.textContent='Kopiert ✓';setTimeout(()=>{if(t.isConnected)t.textContent='Teilen'},1800)}catch(er){}return}
-  if(t.id==='fOut'){if(t.dataset.sure){try{pushOff(true)}catch(er){}S.acc=null;S.pro=null;stData=null;syncMeName();fBoard=fWorld=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Wirklich abmelden?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Abmelden'}},2500)}return}
-  if(t.id==='fDel'){if(t.dataset.sure){try{await rpc('dm_delete',{p_token:S.acc.token})}catch(er){delete t.dataset.sure;t.textContent='Account löschen';if(S.acc){alertMsg(er.message);const m=$('#fAddMsg');m&&m.scrollIntoView({block:'center'});return}}S.acc=null;S.pro=null;stData=null;syncMeName();fBoard=fWorld=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Sicher? Nochmal tippen';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Account löschen'}},3000)}return}
+  if(t.id==='fOut'){if(t.dataset.sure){try{pushOff(true)}catch(er){}S.acc=null;S.pro=null;stData=null;fixSkin();applySkin();syncMeName();fBoard=fWorld=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Wirklich abmelden?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Abmelden'}},2500)}return}
+  if(t.id==='fDel'){if(t.dataset.sure){try{await rpc('dm_delete',{p_token:S.acc.token})}catch(er){delete t.dataset.sure;t.textContent='Account löschen';if(S.acc){alertMsg(er.message);const m=$('#fAddMsg');m&&m.scrollIntoView({block:'center'});return}}S.acc=null;S.pro=null;stData=null;fixSkin();applySkin();syncMeName();fBoard=fWorld=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Sicher? Nochmal tippen';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Account löschen'}},3000)}return}
 });
 const feedOk=e=>!(e.kind==='xpday'&&(+e.val||0)<70);
 function inUnread(){const rin=fReq&&fReq.in?fReq.in.length:0,seen=S.feedSeen||0,fu=Array.isArray(fFeed)?fFeed.filter(e=>feedOk(e)&&!e.me&&e.at>seen).length:0;return rin+fu}
@@ -3729,9 +3737,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 });
 
 /* ---------- SHOP ----------
-   Neue Items nur hinten anhängen (skinCode speichert die Stelle). Ein 5. Feld heißt Gold-Kollektion: Name des Effekts, erst kaufbar, wenn alles andere gekauft ist */
+   Neue Items nur hinten anhängen (skinCode speichert die Stelle). Ein 5. Feld heißt Gold-Kollektion: Name des Effekts, erst kaufbar, wenn alles andere gekauft ist.
+   Ein 6. Feld 'adm' heißt: nur für den Account Nilithy, alle anderen sehen es nicht und können es nicht tragen */
 var SHOP={
- col:[['def','Klassik',0,null],['ocean','Ozean',60,'#1cb0f6'],['fire','Feuer',60,'#e5383b'],['forest','Wald',60,'#2fb344'],['royal','Royal',80,'#8b5cf6'],['pink','Pink',80,'#ff4fa3'],['gold','Gold',150,'#e0a800'],['lava','Lava',400,'url(#skLavaB)'],['neon','Neon',650,'url(#skNeonB)'],['gshine','Glanzgold',1000,'url(#skGoldB)','fxt'],['gstar','Sternengold',1000,'url(#skGStar)','fxs'],['gaura','Goldaura',1000,'url(#skGoldB)','fxr']],
+ col:[['def','Klassik',0,null],['ocean','Ozean',60,'#1cb0f6'],['fire','Feuer',60,'#e5383b'],['forest','Wald',60,'#2fb344'],['royal','Royal',80,'#8b5cf6'],['pink','Pink',80,'#ff4fa3'],['gold','Gold',150,'#e0a800'],['lava','Lava',400,'url(#skLavaB)'],['neon','Neon',650,'url(#skNeonB)'],['gshine','Glanzgold',1000,'url(#skGoldB)','fxt'],['gstar','Sternengold',1000,'url(#skGStar)','fxs'],['gaura','Goldaura',1000,'url(#skGoldB)','fxr'],['admin','Admin',0,'url(#skAdm)','fxa','adm']],
  pat:[['def','Schlicht',0,null],['stripe','Streifen',80,'url(#skStripe)'],['dots','Tupfen',80,'url(#skDots)'],['check','Karo',100,'url(#skCheck)'],['board','Dartscheibe',150,'url(#skBoard)'],['stars','Sternenhimmel',150,'url(#skStars)'],['galaxy','Galaxie',400,'url(#skGalaxy)'],['storm','Gewitter',600,'url(#skStorm)'],['gshine','Goldmütze',1000,'url(#skGoldB)','fxi'],['gstar','Funkelmütze',1000,'url(#skGStar)','fxh'],['gcrown','Goldkrone',1000,'url(#skGoldB)','crn']],
  pfp:[['def','Buchstabe',0,null],['face','Dartsman',0,null],['board','Dartscheibe',60,null],['bull','Volltreffer',80,null],['dart','Pfeil',100,null],['flame','Streak-Flamme',150,null],['chest','Schatztruhe',200,null],['gold','Goldener Gem',1000,null],['gking','Goldkönig',1000,null,'pfp'],['gboard','Goldscheibe',1000,null,'pfp'],['gcup','Goldpokal',1000,null,'pfp']],
  dart:[['def','Blau',0,['#1cb0f6','#6b7680']],['red','Rot',50,['#e5383b','#6b7680']],['green','Grün',50,['#2fb344','#6b7680']],['purple','Lila',50,['#8b5cf6','#4d565d']],['punk','Schwarz-Pink',80,['#ff4fa3','#1d1d1d']],['gold','Gold',120,['#ffc800','#e0a800']],['rainbow','Regenbogen',150,['url(#skRainbow)','#c0c8ce']],['neon','Neon',400,['url(#skNeonF)','#1d1d1d']],['galaxy','Galaxie',650,['url(#skGalaxyF)','#2a1d5c']],['gshine','Glanzpfeil',1000,['url(#skGoldF)','url(#skGoldF)'],'fxe'],['gstar','Funkelpfeil',1000,['url(#skGStarF)','#c98a00'],'fxd'],['gcomet','Goldkomet',1000,['url(#skGoldF)','#ffd84a'],'fxc']]};
@@ -3772,7 +3781,7 @@ function pfpSvg(id,col,name){col=col||'#2fb344';const L=esc(String(name||'?').sl
   return`<svg class="pfp${id==='gold'||GB?' pfp-gold':''}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${u}"><circle cx="50" cy="50" r="50"/></clipPath>${id==='gold'?`<radialGradient id="${u}b" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#5b3cc4"/><stop offset="1" stop-color="#1a1240"/></radialGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffc800"/><stop offset="1" stop-color="#d48a00"/></linearGradient><clipPath id="${u}c"><path d="M30 32h40l12 14-32 32-32-32z"/></clipPath>`:GB?`<radialGradient id="${u}b" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="${GB[0]}"/><stop offset="1" stop-color="${GB[1]}"/></radialGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffc800"/><stop offset="1" stop-color="#d48a00"/></linearGradient><clipPath id="${u}c"><path d="${GP[id]}"/></clipPath>`:''}</defs><g clip-path="url(#${u})"><rect width="100" height="100" fill="${bg}"/>${g}</g></svg>`}
 function skinCode(sk){sk=sk||S.skin||{};const ix=c=>Math.max(0,SHOP[c].findIndex(x=>x[0]===(sk[c]||'def'))).toString(36);return 'd'+['pfp','col','pat','dart'].map(ix).join('.')}
 function skinOf(p){if(p.me)return Object.assign({col:'def',pat:'def',dart:'def',pfp:'def'},S.skin||{});const o={col:'def',pat:'def',dart:'def',pfp:'def'},m=/(?:^|,)d([\da-z])\.([\da-z])\.([\da-z])\.([\da-z])/.exec(p.badges||'');
-  if(m){['pfp','col','pat','dart'].forEach((c,i)=>{const it=SHOP[c][parseInt(m[i+1],36)];if(it)o[c]=it[0]});}else{const q=/(?:^|,)pfp:([a-z]+)/.exec(p.badges||'');if(q)o.pfp=q[1]}return o}
+  if(m){['pfp','col','pat','dart'].forEach((c,i)=>{const it=SHOP[c][parseInt(m[i+1],36)];if(it&&(!it[5]||String(p.name||'').toLowerCase()==='nilithy'))o[c]=it[0]});}else{const q=/(?:^|,)pfp:([a-z]+)/.exec(p.badges||'');if(q)o.pfp=q[1]}return o}
 function pfpOf(p){const id=skinOf(p).pfp;return SHOP.pfp.some(x=>x[0]===id)?id:'def'}
 function avHtml(p){const id=pfpOf(p);return id==='def'?`<span class="av" style="background:${esc(p.col||'#2fb344')}">${esc((p.name||'?')[0].toUpperCase())}</span>`:`<span class="av avp" style="${id==='face'?skStyle(skinOf(p)):''}">${pfpSvg(id,p.col,p.name)}</span>`}
 /* Skin der jeweiligen Person (sonst würde der eigene Skin vom :root geerbt) */
@@ -3791,7 +3800,7 @@ function skStyle(sk){return styleStr(Object.assign(skVars(sk),!skItem('col',sk.c
     TW.forEach((el,i)=>el.setAttribute('opacity',(.35+.65*Math.abs(Math.sin(t/700+i*1.7))).toFixed(2)));
     requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 function skItem(cat,id){return SHOP[cat].find(x=>x[0]===id)||SHOP[cat][0]}
-const FXV=['fxr','fxs','fxt','fxh','fxi','crn','fxd','fxe','fxc'];
+const FXV=['fxr','fxs','fxt','fxh','fxi','crn','fxd','fxe','fxc','fxa'];
 function skVars(sk){const C=skItem('col',sk.col),P=skItem('pat',sk.pat),D=skItem('dart',sk.dart),p=P[3],d=D[3],o={'--skfig':C[3]||'','--skcap':p||'','--capd':p&&P[4]!=='crn'?'inline':'none','--dfl':d[0],'--dbr':d[1]},fx=[C[4],P[4],D[4]];for(const k of FXV)o['--'+k]=fx.includes(k)?'inline':'none';return o}
 function applySkin(){const v=skVars(S.skin),r=document.documentElement.style;for(const k in v){if(v[k])r.setProperty(k,v[k]);else r.removeProperty(k)}}
 function styleStr(v){return Object.entries(v).filter(([k,x])=>x).map(([k,x])=>k+':'+x).join(';')}
@@ -3802,11 +3811,12 @@ function renderShop(){
     const sk=Object.assign({},S.skin,{[cat]:id});if(cat==='pat')sk.col='def';const vv=skVars(sk);if(cat==='pat'||!vv['--skfig'])vv['--skfig']='light-dark(#1d1d1d,#f1f7fb)';const v=styleStr(vv);
     const pv=cat==='pfp'?pfpSvg(id,meCol(),(S.acc&&S.acc.name)||'Ich'):cat==='dart'?`<svg class="dpv" viewBox="-24 -14 70 28" style="${v}">${dart('')}</svg>`:`<svg class="mz" viewBox="0 0 200 250" style="${v}">${fig()}</svg>`;
     return`<button class="sk${on?' on':''}${own?'':' lock'}${lk?' glk':''}" data-sk="${key}">${pv}<b>${n}</b>${on?'<span class="eq">Ausgerüstet</span>':own?'<span class="ow">Ausrüsten</span>':`<span>${lk?LOCKSVG:''}${price} ${GEMSVG}</span>`}</button>`};
-  const nrm=c=>SHOP[c].filter(i=>!i[4]).map(i=>cell(c,i)).join(''),gn=goldGot(),ga=goldBase().length,gsec=(c,h)=>`<h3>${h}</h3><div class="skgrid">${SHOP[c].filter(i=>i[4]).map(i=>cell(c,i)).join('')}</div>`;
+  const nrm=c=>SHOP[c].filter(i=>!i[4]).map(i=>cell(c,i)).join(''),gn=goldGot(),ga=goldBase().length,gsec=(c,h)=>`<h3>${h}</h3><div class="skgrid">${SHOP[c].filter(i=>i[4]&&!i[5]).map(i=>cell(c,i)).join('')}</div>`;
   el.innerHTML=`<div class="shead2"><h1>Shop</h1><div class="gbal">${GEMSVG}${S.gems}</div></div>
   <section class="shsec"><h2>Power-ups</h2>
    <div class="pwr">${SHIELDSVG}<div><b>Streak-Schild</b><small>Verpasst du einen Tag, rettet das Schild automatisch deinen Streak. Du kannst bis zu ${shieldMax()} haben.</small><div class="own">${Array.from({length:Math.max(shieldMax(),Math.min(3,S.shields))},(_,i)=>`<i class="${i<S.shields?'on':''}"></i>`).join('')}</div>${proVis()&&!isPro()?`<button class="linkbtn" data-pro="page" data-notr style="padding:4px 0 0">${L2('3. Platz mit Pro','3rd slot with Pro')}</button>`:''}</div>
    <button class="btn buy" id="buyShield"${S.shields>=shieldMax()?' disabled':''}>${S.shields>=shieldMax()?'Voll':'25 '+GEMSVG}</button></div></section>
+  ${isDev()?`<section class="shsec admsec" id="admSec"><h2 data-notr>${L2('Nur für dich','Just for you')}</h2><p data-notr>${L2('Der Admin-Dartsman. Den hat sonst niemand.','The admin Dartsman. Nobody else has it.')}</p><div class="skgrid">${SHOP.col.filter(i=>i[5]).map(i=>cell('col',i)).join('')}</div></section>`:''}
   <section class="shsec"><h2>Profilbilder</h2><p>So sehen dich deine Freunde in der Rangliste.</p><div class="skgrid">${nrm('pfp')}</div></section>
   <section class="shsec"><h2>Farben</h2><p>Die Farbe von Dartsman.</p><div class="skgrid">${nrm('col')}</div></section>
   <section class="shsec"><h2>Mützen</h2><p>Coole Mützen für Dartsman.</p><div class="skgrid">${nrm('pat')}</div></section>
@@ -3835,7 +3845,7 @@ const SAY={col:['Wow, die Farbe steht mir richtig gut!','Neue Farbe, neues Glüc
  dart:['Die fliegen bestimmt direkt ins Bull!','Neue Pfeile, neue 180er!','Die liegen super in der Hand!','Ab jetzt treffe ich alles!','Schöne Pfeile, jetzt fehlt nur noch Talent!'],
  def:['Zurück zum Klassiker!','Schlicht ist auch schön.','So kennt man mich!']};
 function outfitSay(cat,id){
-  const arr=id==='def'?SAY.def:SAY[cat],line=arr[Math.floor(Math.random()*arr.length)];
+  const arr=id==='def'?SAY.def:skItem(cat,id)[5]?[L2('Chef ist da!','The boss is here!'),L2('Admin-Modus an!','Admin mode on!'),L2('Hier hab ich das Sagen!','I run this place!')]:SAY[cat],line=arr[Math.floor(Math.random()*arr.length)];
   const o=document.createElement('div');o.className='say';
   o.innerHTML=`<div><p class="bubble">${T(line)}</p><svg class="mz cheer" viewBox="0 0 200 250" aria-hidden="true">${fig()}</svg></div>`;
   document.body.appendChild(o);beep(NT.E6||NT.C6,.06);
@@ -3996,7 +4006,7 @@ function useShields(){
 }
 /* Einmal-Reset: Test-Gems (1000er-Button) und damit gekaufte Outfits weg */
 function shopVal(o){let v=o.gems||0;for(const k in (o.owned||{})){const [c,i]=k.split(':');if(SHOP[c])v+=(SHOP[c].find(x=>x[0]===i)||[0,0,0])[2]||0}return v}
-function fixSkin(){S.skin=S.skin||{col:'def',pat:'def',dart:'def'};for(const c of ['col','pat','dart','pfp']){const id=S.skin[c]||'def',it=(SHOP[c]||[]).find(x=>x[0]===id);if(id!=='def'&&(!it||(it[2]&&!(S.owned||{})[c+':'+id])))S.skin[c]='def'}}
+function fixSkin(){S.skin=S.skin||{col:'def',pat:'def',dart:'def'};for(const c of ['col','pat','dart','pfp']){const id=S.skin[c]||'def',it=(SHOP[c]||[]).find(x=>x[0]===id);if(id!=='def'&&(!it||(it[5]&&!isDev())||(it[2]&&!(S.owned||{})[c+':'+id])))S.skin[c]='def'}}
 if((S.wipe||0)<1){if(shopVal(S)>=1000){S.gems=0;S.owned={};S.skin={col:'def',pat:'def',dart:'def'};S.gemsBase=0}S.wipe=1;saveRaw()}
 applySkin();
 if(S.held&&!G&&!RES)grantHeld();   /* nach dem Auto-Update läuft die Serie weiter */
@@ -4033,7 +4043,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v203';
+const BUILD='dartsman-v204';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
