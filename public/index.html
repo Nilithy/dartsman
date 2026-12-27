@@ -923,6 +923,9 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .pavs{position:absolute;left:14px;bottom:12px}.pavs .av{width:54px;height:54px;font-size:24px;border:3px solid var(--bg)}
 .padm{position:absolute;right:8px;bottom:0;z-index:2;display:flex;align-items:flex-end;min-width:48px;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit}button.padm{cursor:pointer}
 .padm svg{display:block;width:58px;height:73px}.padm svg+svg{margin-left:-16px}
+/* leichtes Schaukeln auf den Füßen, die zweite Figur versetzt */
+.padm .fig{animation:padF 2.8s ease-in-out infinite}.padm .armL{animation:padL 2.8s ease-in-out infinite}.padm .armR{animation:padR 2.8s ease-in-out infinite}.padm svg+svg :is(.fig,.armL,.armR){animation-delay:-1.1s}
+@keyframes padF{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scaleY(.98)}}@keyframes padL{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-10deg)}}@keyframes padR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .padm.none{right:12px;bottom:12px}.padm.none i{width:48px;height:48px;border-radius:50%;border:3px dashed var(--mute);color:var(--mute);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:26px}
 .adpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.adpick .sk svg.mz{width:84px;height:105px}
 .pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
@@ -4074,7 +4077,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v207';
+const BUILD='dartsman-v208';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
