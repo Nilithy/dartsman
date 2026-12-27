@@ -110,6 +110,7 @@ try {
 const log = await sh('logcat -d');
 writeFileSync(`${out}/logcat.txt`, log);
 noCrash(log);
-check('Keine Fehler auf der Seite', !/Uncaught /.test(log), (log.match(/.*Uncaught .*/) ?? [''])[0]);
+const err = log.split('\n').filter(l => /console/i.test(l) && /Uncaught /.test(l)); // nur Meldungen der Seite, nicht vom System
+check('Keine Fehler auf der Seite', !err.length, err[0] ?? '');
 await device.close();
 process.exit(bad ? 1 : 0);
