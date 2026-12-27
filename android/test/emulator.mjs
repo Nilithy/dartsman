@@ -49,7 +49,8 @@ try {
   check('Vibration erlaubt', await page.evaluate(() => navigator.vibrate(20)));
 
   // Zurück-Taste
-  await page.click('#tabbar [data-tab=shop]');
+  await page.evaluate(() => document.querySelector('#tabbar [data-tab=shop]').click()); // Mausklicks von Playwright kommen im WebView nicht an
+  check('Shop offen', await until(() => seen('#shop')));
   await nap(700); await shot('3-shop');
   await sh('input keyevent 4');
   check('Zurück führt vom Shop zur Startseite', await until(() => seen('#home')));
