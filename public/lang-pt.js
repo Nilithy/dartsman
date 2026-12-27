@@ -37,6 +37,7 @@ window.DM_LANG={lang:"pt",d:{"There is no active Pro plan for your Apple ID.":"N
 "· vs. previous {0} days":"· em relação aos {0} dias anteriores",
 "That did not work. Please try again in a moment.":"Não deu certo. Tente de novo daqui a pouco.",
 "In-depth statistics":"Estatísticas detalhadas",
+"With Pro you see all your hit rates and how they develop.":"Com o Pro você vê todos os seus índices de acerto e como eles evoluem.",
 "Hit rates, average and hit map. Most useful if you play X01.":"Aproveitamento, média e mapa de acertos. Útil principalmente se você joga X01.",
 "Bot at your level":"Um bot no seu nível",
 "Gets better with you. Currently plays Ø {0}.":"Melhora junto com você. Joga agora com Ø {0}.",
