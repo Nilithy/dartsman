@@ -19,7 +19,15 @@ const sdk = Number(await sh('getprop ro.build.version.sdk'));
 await device.installApk(apk);
 await sh('logcat -c');
 await sh(`am start -W -n ${PKG}/.MainActivity`);
+if (process.env.ALT) {
+  // Altes WebView: Es muss der Hinweis zum Aktualisieren kommen, keine kaputte Seite
+  const ok = await until(async () => /aktualisieren/i.test(await sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml')), 60000);
+  await shot('alt'); check('Hinweis bei altem WebView', ok); check('Kein Absturz', !/FATAL EXCEPTION/.test(await sh('logcat -d')));
+  await device.close(); process.exit(bad ? 1 : 0);
+}
 const page = await (await device.webView({ pkg: PKG })).page();
+page.setDefaultTimeout(30000);
+setTimeout(async () => { console.log('✗ Zeit abgelaufen'); await shot('haengt').catch(() => {}); process.exit(1); }, 8 * 60000).unref();
 console.log(`Android-API ${sdk}, ${await page.evaluate(() => navigator.userAgent.match(/Chrome\/[\d.]+/)[0])}`);
 
 try {
@@ -54,7 +62,8 @@ try {
   check('Zurück schließt Pro', await until(async () => !await seen('#proOv')));
 
   // Display anlassen
-  const keep = async () => /KEEP_SCREEN_ON/.test((await sh('dumpsys window windows')).split('Window #').filter(w => w.includes(PKG + '/')).join());
+  const keep = async () => /KEEP_SCREEN_ON/.test((await sh('dumpsys window windows')).split('Window #').filter(w => w.split('\n')[0].includes(PKG + '/')).join());
+  check('Display geht normal aus', !await keep());
   await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: true }));
   check('Display bleibt an', await until(keep, 5000));
   await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: false }));
@@ -62,9 +71,10 @@ try {
 
   // Erinnerung: Erlaubnis geben, planen, anzeigen
   if (sdk >= 33) await sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
-  await page.evaluate(() => Capacitor.Plugins.LocalNotifications.schedule({ notifications: [
-    { id: 90, title: 'Dartsman Test', body: 'Hallo', schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true } },
-    { id: 91, title: 'Morgen', body: 'Hallo', schedule: { at: new Date(Date.now() + 864e5), allowWhileIdle: true } }] }));
+  const planned = await Promise.race([nap(15000).then(() => 'hängt'), page.evaluate(() => Capacitor.Plugins.LocalNotifications.schedule({ notifications: [
+    { id: 90, title: 'Dartsman Test', body: 'Hallo', isExactNotification: false, schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true } },
+    { id: 91, title: 'Morgen', body: 'Hallo', isExactNotification: false, schedule: { at: new Date(Date.now() + 864e5), allowWhileIdle: true } }] }).then(() => 'ok', e => e.message))]);
+  check('Planen ohne Umweg über die Einstellungen', planned === 'ok' && (await front()).includes(PKG), planned);
   check('Erinnerung geplant', (await sh('dumpsys alarm')).includes(PKG));
   check('Erinnerung kommt an', await until(async () => (await sh('dumpsys notification --noredact')).includes('Dartsman Test'), 90000));
 

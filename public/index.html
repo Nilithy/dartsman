@@ -3164,14 +3164,15 @@ async function pushReg(){return await Promise.race([navigator.serviceWorker.read
 async function pushSave(sub){const j=sub.toJSON();await rpc('dm_push_save',{p_token:S.acc.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Berlin',p_lang:isEn()?'en':'de'});S.push=j.endpoint;saveRaw()}
 let pushMsg='';
 /* Store-Apps: Die Abend-Erinnerung um 19 Uhr plant das Gerät selbst für die nächsten 7 Tage, ohne Server und ohne Account.
-   Bei jedem Speichern wird neu geplant, heute fällt weg, sobald trainiert ist. */
+   Bei jedem Speichern wird neu geplant, heute fällt weg, sobald trainiert ist.
+   Android: isExactNotification muss false sein, sonst öffnet jedes Planen die System-Einstellung für Wecker. */
 let remT=0,remOK=false;
 function remSoon(){clearTimeout(remT);remT=setTimeout(()=>remPlan().catch(()=>{}),1500)}
 async function remPlan(){const LN=NP.LocalNotifications;if(!LN)return;const ids=[1,2,3,4,5,6,7].map(id=>({id}));await LN.cancel({notifications:ids});
   if(!S.push||S.vac)return;const n=liveStreak(),done=(S.days||[]).includes(dayStr()),l=[];
   ids.forEach(({id},k)=>{const at=new Date();at.setDate(at.getDate()+k);at.setHours(19,0,0,0);if(at<=new Date()||!k&&done)return;
     const risk=n>0&&k===(done?1:0);
-    l.push({id,schedule:{at,allowWhileIdle:true},title:risk?L2('🔥 Dein Streak','🔥 Your streak'):'🎯 Dartsman',
+    l.push({id,isExactNotification:false,schedule:{at,allowWhileIdle:true},title:risk?L2('🔥 Dein Streak','🔥 Your streak'):'🎯 Dartsman',
       body:risk?n===1?L2('Dein Streak endet heute, wenn du nicht trainierst. Nur 5 Minuten!','Your streak ends today if you don’t train. Just 5 minutes!'):L2(`Dein ${n}-Tage-Streak endet heute, wenn du nicht trainierst. Nur 5 Minuten!`,`Your ${n}-day streak ends today if you don’t train. Just 5 minutes!`)
         :L2('Dein Board wartet auf dich. 5 Minuten reichen!','Your board is waiting for you. 5 minutes is enough!')})});
   if(l.length)await LN.schedule({notifications:l})}

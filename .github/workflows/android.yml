@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [28, 36]
+        api: [28, 35, 36] # 28 hat ein zu altes WebView und muss den Hinweis zeigen
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -72,6 +72,8 @@ jobs:
           tail -50 emulator.log; "$ADB" devices; exit 1
       - name: App testen
         timeout-minutes: 10
+        env:
+          ALT: ${{ matrix.api == 28 && '1' || '' }}
         run: |
           npm install --no-save --no-package-lock playwright@1.66.1
           node android/test/emulator.mjs "$(find app -name app-debug.apk)" bilder

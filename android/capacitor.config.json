@@ -2,9 +2,20 @@
   "appId": "de.dartsman.app",
   "appName": "Dartsman",
   "webDir": "../public",
-  "android": { "backgroundColor": "#131f24" },
+  "android": {
+    "backgroundColor": "#131f24",
+    "minWebViewVersion": 123
+  },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_dartsman", "iconColor": "#2FB344" },
-    "SystemBars": { "initialViewportFitValueHint": "cover" }
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_dartsman",
+      "iconColor": "#2FB344"
+    },
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  },
+  "server": {
+    "errorPath": "webview-alt.html"
   }
 }
