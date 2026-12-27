@@ -13,6 +13,9 @@ const shot = async n => writeFileSync(`${out}/${n}.png`, await device.screenshot
 let bad = 0;
 const check = (name, ok, info = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${info !== '' ? ' (' + info + ')' : ''}`); if (!ok) bad++; };
 const until = async (f, ms = 15000) => { for (const t = Date.now(); Date.now() - t < ms; await nap(300)) if (await f()) return true; return false; };
+// Abstürze mit Grund. Nur die eigenen zählen, andere System-Apps stürzen im Emulator auch mal ab.
+const crashes = log => log.split('\n').flatMap((l, i, a) => /FATAL EXCEPTION/.test(l) ? [a.slice(i, i + 4).map(x => x.replace(/^.*AndroidRuntime: /, '').trim()).join(' | ')] : []);
+const noCrash = log => { const c = crashes(log), own = c.filter(x => x.includes(PKG)); check('Kein Absturz', !own.length, own.join(' ')); if (c.length > own.length) console.log('Fremder Absturz:', c.filter(x => !x.includes(PKG)).join('\n')); };
 const front = async () => (await sh('dumpsys activity activities')).match(/(?:topResumedActivity|ResumedActivity)[=:].*/)?.[0] ?? '';
 
 const sdk = Number(await sh('getprop ro.build.version.sdk'));
@@ -22,7 +25,7 @@ await sh(`am start -W -n ${PKG}/.MainActivity`);
 if (process.env.ALT) {
   // Altes WebView: Es muss der Hinweis zum Aktualisieren kommen, keine kaputte Seite
   const ok = await until(async () => /aktualisieren/i.test(await sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml')), 60000);
-  await shot('alt'); check('Hinweis bei altem WebView', ok); check('Kein Absturz', !/FATAL EXCEPTION/.test(await sh('logcat -d')));
+  await shot('alt'); check('Hinweis bei altem WebView', ok); noCrash(await sh('logcat -d'));
   await device.close(); process.exit(bad ? 1 : 0);
 }
 // Hält das Fenster das Display an, hat der WindowManager dafür eine Sperre beim System.
@@ -106,7 +109,7 @@ try {
 
 const log = await sh('logcat -d');
 writeFileSync(`${out}/logcat.txt`, log);
-check('Kein Absturz', !/FATAL EXCEPTION/.test(log));
+noCrash(log);
 check('Keine Fehler auf der Seite', !/Uncaught /.test(log), (log.match(/.*Uncaught .*/) ?? [''])[0]);
 await device.close();
 process.exit(bad ? 1 : 0);
