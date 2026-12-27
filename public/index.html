@@ -159,7 +159,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .mascot{width:clamp(110px,32vw,170px)}
 .mz{--fig:var(--skfig,light-dark(#1d1d1d,#f1f7fb));--hf:light-dark(#fff,#1b2b32);overflow:visible}
 .mz .cap{display:var(--capd,none)}
-.fxr{display:var(--fxr,none)}.fxs{display:var(--fxs,none)}.fxt{display:var(--fxt,none)}.fxh{display:var(--fxh,none)}.fxi{display:var(--fxi,none)}.crn{display:var(--crn,none)}.fxd{display:var(--fxd,none)}.fxe{display:var(--fxe,none)}.fxc{display:var(--fxc,none)}.fxa{display:var(--fxa,none)}
+.fxr{display:var(--fxr,none)}.fxs{display:var(--fxs,none)}.fxt{display:var(--fxt,none)}.fxh{display:var(--fxh,none)}.fxi{display:var(--fxi,none)}.crn{display:var(--crn,none)}.fxd{display:var(--fxd,none)}.fxe{display:var(--fxe,none)}.fxc{display:var(--fxc,none)}.fxa{display:var(--fxa,none)}.fxg{display:var(--fxg,none)}
+/* Glitch: kurze Ruckler mit Pausen dazwischen, bewusst kein schnelles Blitzen */
+.gla{animation:gla 2.8s steps(1) infinite}.glb{animation:glb 2.8s steps(1) infinite}.glf{animation:glb 3.7s steps(1) infinite}.glk{animation:glk 3.8s steps(1) infinite}
+@keyframes gla{0%,46%,62%,100%{transform:none}48%{transform:translate(-9px,3px)}52%{transform:translate(5px,-4px)}57%{transform:translate(-5px,0)}}
+@keyframes glb{0%,46%,62%,100%{transform:none}48%{transform:translate(9px,-3px)}52%{transform:translate(-5px,4px)}57%{transform:translate(6px,0)}}
+@keyframes glk{0%{opacity:.95;transform:none}14%{transform:translateX(10px)}24%{opacity:0}60%{opacity:.8;transform:translateX(-8px)}72%,100%{opacity:0}}
 .admc{transform-box:view-box;transform-origin:100px 98px;animation:admc 3.2s ease-in-out infinite}@keyframes admc{0%,100%{transform:skewX(-2.5deg)}50%{transform:skewX(2.5deg) scaleY(1.02)}}
 .admsec{border:2px solid #12a5ee;border-radius:20px;padding:14px 10px 12px;background:linear-gradient(180deg,color-mix(in srgb,#12a5ee 16%,var(--card)),var(--card) 60%)}
 .goldov{background:radial-gradient(circle at 50% 46%,#4a2f8f,#1a1240 55%,#0d0a22)!important;cursor:pointer}
@@ -1038,6 +1043,8 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 <linearGradient id="skGoldF" x1="0" y1="0" x2="1" y2="1" spreadMethod="repeat"><stop offset="0" stop-color="#d99400"/><stop offset=".25" stop-color="#ffc200"/><stop offset=".42" stop-color="#ffd84a"/><stop offset=".5" stop-color="#ffee9e"/><stop offset=".58" stop-color="#ffd84a"/><stop offset=".75" stop-color="#ffb700"/><stop offset="1" stop-color="#d99400"/></linearGradient>
 <pattern id="skGStar" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#f2ae00"/><circle cx="26" cy="9" r="9" fill="#ffd34d" opacity=".55"/><circle cx="8" cy="26" r="9" fill="#d98f00" opacity=".45"/><path class="tw" d="M9 2l1.9 5.1L16 9l-5.1 1.9L9 16l-1.9-5.1L2 9l5.1-1.9z" fill="#fff"/><path class="tw" d="M25 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fffbe0"/><circle class="tw" cx="27" cy="7" r="1.8" fill="#fff"/><circle class="tw" cx="9" cy="26" r="1.8" fill="#fff"/></pattern>
 <pattern id="skGStarF" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f2ae00"/><path class="tw" d="M4 0l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff"/><circle class="tw" cx="9" cy="9" r="1.2" fill="#fff"/></pattern>
+<linearGradient id="skGli" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="230"><stop offset="0" stop-color="#4dff7c"/><stop offset=".55" stop-color="#1fd655"/><stop offset="1" stop-color="#0c9a3a"/></linearGradient>
+<radialGradient id="skGliH"><stop offset="0" stop-color="#2bff6a" stop-opacity=".5"/><stop offset=".6" stop-color="#1fd655" stop-opacity=".2"/><stop offset="1" stop-color="#1fd655" stop-opacity="0"/></radialGradient>
 <linearGradient id="skAdm" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="230"><stop offset="0" stop-color="#12c2ff"/><stop offset=".55" stop-color="#2f7bff"/><stop offset="1" stop-color="#1b4fe0"/></linearGradient>
 <linearGradient id="skAdmC" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="226"><stop offset="0" stop-color="#ff4256"/><stop offset="1" stop-color="#b3122a"/></linearGradient>
 <radialGradient id="skAdmH"><stop offset="0" stop-color="#12c2ff" stop-opacity=".55"/><stop offset=".6" stop-color="#2f7bff" stop-opacity=".25"/><stop offset="1" stop-color="#2f7bff" stop-opacity="0"/></radialGradient>
@@ -1393,10 +1400,14 @@ const pct=(h,d)=>d?Math.round(h/d*100):0;
 /* Effekte der Gold-Kollektion: liegen in jeder Figur, sichtbar nur über die Variablen aus skVars */
 const gst=(x,y,q,d)=>`<path class="gst" style="animation-delay:${d}s" d="M${x} ${y-q}Q${x} ${y} ${x+q} ${y}Q${x} ${y} ${x} ${y+q}Q${x} ${y} ${x-q} ${y}Q${x} ${y} ${x} ${y-q}Z" fill="#fff" stroke="#e0a000" stroke-width="${q/9}"/>`;
 const dart=(cls,tr)=>`<g class="${cls}"${tr?` transform="${tr}"`:''}><g class="fxc"><path class="gtr" d="M-10-8Q-24-7-40 0-24 7-10 8L-13 0Z" fill="url(#skGTrail)"/><path class="gtr" style="animation-delay:.25s" d="M-13-3.5Q-24-3-32 0-24 3-13 3.5Z" fill="#fff6c4" opacity=".8"/></g><path d="M28 0H42" stroke="#9aa4ab" stroke-width="2.5" stroke-linecap="round"/><rect x="8" y="-3.5" width="21" height="7" rx="3" fill="var(--dbr,#6b7680)"/><path d="M-4 0H9" stroke="#444" stroke-width="2.5"/><path d="M-18-10L-3 0-18 10-13 0Z" fill="var(--dfl,#1cb0f6)"/><g class="fxd">${gst(-14,-9,5,0)}${gst(19,-7,4,.8)}${gst(-9,9,4,1.5)}${gst(33,5,3.5,2.1)}</g><g class="fxe">${gst(22,-3,4.5,.4)}</g></g>`;
+/* Glitch-Arme ohne eigenes <g>, weil pfpSvg die Arm-Gruppen per Suche ersetzt */
+const glA=(y,a,b,c,d)=>[['gla','#ff2bd6',-6],['glb','#00e5ff',6]].map(([k,f,x])=>`<path class="fxg ${k}" d="M${102+x} ${y}Q${a+x} ${b} ${c+x} ${d}" fill="none" stroke="${f}" stroke-width="13" stroke-linecap="round" opacity=".85"/>`).join('');
+const ADML='M75 125L79.5 113L84 125M76.7 121H82.3M88 113V125H89.5Q95.5 125 95.5 119T89.5 113ZM99.5 125V113L104.5 120L109.5 113V125M114 113V125M118.5 125V113L125 125V113';
 const fig=(held=true)=>`<ellipse cx="100" cy="238" rx="48" ry="6" fill="#000" opacity=".12"/>
 <g class="fig">
  <g class="fxr"><g class="gra">${[...Array(12)].map((_,i)=>`<path d="M100 112L${i%2?'94 14H106':'91 0H109'}Z" fill="#ffc800" opacity="${i%2?.16:.28}" transform="rotate(${i*30} 100 112)"/>`).join('')}</g><circle class="gha" cx="100" cy="112" r="98" fill="url(#skGHalo)"/></g>
  <g class="fxa"><circle class="gha" cx="100" cy="112" r="98" fill="url(#skAdmH)"/><path class="admc" d="M84 98Q56 152 38 204Q50 214 62 205Q74 220 88 208Q101 222 114 208Q128 220 140 205Q152 214 164 204Q146 152 116 98Z" fill="url(#skAdmC)" stroke="#ffc800" stroke-width="4" stroke-linejoin="round"/></g>
+ <g class="fxg"><circle class="gha" cx="100" cy="112" r="98" fill="url(#skGliH)"/>${[['gla','#ff2bd6',-6],['glb','#00e5ff',6]].map(([c,k,x])=>`<g class="${c}" fill="none" stroke="${k}" stroke-width="13" stroke-linecap="round" opacity=".85"><path d="M${102+x} 150Q${82+x} 186 ${60+x} 222M${102+x} 150Q${124+x} 188 ${146+x} 226"/><circle cx="${100+x}" cy="61" r="33"/></g>`).join('')}</g>
  <path class="ln" d="M102 150Q82 186 60 222"/>
  <path class="ln" d="M102 150Q124 188 146 226"/>
  <path d="M100 28c19 0 33 14 33 33s-14 35-33 35-34-15-34-35 15-33 34-33z" fill="var(--hf)" stroke="var(--fig)" stroke-width="11"/>
@@ -1404,13 +1415,15 @@ const fig=(held=true)=>`<ellipse cx="100" cy="238" rx="48" ry="6" fill="#000" op
  <path class="ln" style="stroke-width:3.5" d="M95 70q5 5 10 0"/>
  <circle cx="84" cy="67" r="4.5" fill="#ff8fa3" opacity=".6"/><circle cx="116" cy="67" r="4.5" fill="#ff8fa3" opacity=".6"/>
  <g class="fxa"><path d="M70 50H130" stroke="#10151c" stroke-width="4"/><path d="M74 49H98V56Q97 66 86 66T74 56ZM102 49H126V56Q125 66 114 66T102 56Z" fill="#10151c" stroke="#10151c" stroke-width="2" stroke-linejoin="round"/><path d="M79 53L85 53 80 60ZM107 53L113 53 108 60Z" fill="#12c2ff"/></g>
+ <g class="fxg"><circle cx="100" cy="61" r="28" fill="#04140a"/><path d="M76 49H124M73 57H127M73 65H127M76 73H124" stroke="#2bff6a" stroke-width="1.5" opacity=".28"/><g class="glf"><path d="M84 50h6v5h5v5h-5v5h-6v-5h4v-5h-4zM116 50h-6v5h-5v5h5v5h6v-5h-4v-5h4z" fill="#4dff7c"/><path d="M88 74h5v-3h5v3h5v-3h5v3h5" fill="none" stroke="#4dff7c" stroke-width="3"/></g></g>
  <g class="cap"><circle cx="100" cy="11" r="7.5" fill="var(--skcap)" stroke="#fff" stroke-width="4"/><path d="M68 44C66 20 80 15 100 15S134 20 132 44Z" fill="var(--skcap)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="63" y="38" width="74" height="11" rx="5.5" fill="#fff" stroke="light-dark(#d5dbe0,#fff)" stroke-width="1"/><path d="M70 43.5H130" stroke="#aab4bb" stroke-width="2" stroke-dasharray="3 4"/></g>
  <g class="crn"><path d="M66 44L59 13 81 25 100 5 119 25 141 13 134 44Z" fill="url(#skGoldB)" stroke="#a86b00" stroke-width="3.5" stroke-linejoin="round"/><circle cx="59" cy="12" r="5" fill="#ffe27a" stroke="#a86b00" stroke-width="2.5"/><circle cx="100" cy="6" r="5" fill="#ffe27a" stroke="#a86b00" stroke-width="2.5"/><circle cx="141" cy="12" r="5" fill="#ffe27a" stroke="#a86b00" stroke-width="2.5"/><rect x="63" y="36" width="74" height="12" rx="5" fill="#ffd84a" stroke="#a86b00" stroke-width="2.5"/><circle cx="100" cy="42" r="4" fill="#e5383b"/><circle cx="82" cy="42" r="3.2" fill="#1cb0f6"/><circle cx="118" cy="42" r="3.2" fill="#2fb344"/>${gst(76,22,7,0)}${gst(122,14,6,1.1)}</g>
  <g class="fxh">${gst(62,14,8,0)}${gst(140,20,7,.7)}${gst(118,3,6,1.4)}${gst(84,26,5,2)}</g>
  <g class="fxi">${gst(84,24,8,.3)}</g>
- <g class="arm armL"><path class="ln" d="M102 150Q72 116 44 82"/></g>
- <g class="arm armR"><path class="ln" d="M102 150Q128 118 156 84"/>${held?dart('hdart','translate(156 84) rotate(-40)'):''}</g>
- <g class="fxa"><rect x="68" y="107" width="64" height="24" rx="8" fill="#ffc800" stroke="#7a4e00" stroke-width="3"/><path d="M75 125L79.5 113L84 125M76.7 121H82.3M88 113V125H89.5Q95.5 125 95.5 119T89.5 113ZM99.5 125V113L104.5 120L109.5 113V125M114 113V125M118.5 125V113L125 125V113" fill="none" stroke="#3c2a00" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <g class="arm armL">${glA(150,72,116,44,82)}<path class="ln" d="M102 150Q72 116 44 82"/></g>
+ <g class="arm armR">${glA(150,128,118,156,84)}<path class="ln" d="M102 150Q128 118 156 84"/>${held?dart('hdart','translate(156 84) rotate(-40)'):''}</g>
+ <g class="fxa"><rect x="68" y="107" width="64" height="24" rx="8" fill="#ffc800" stroke="#7a4e00" stroke-width="3"/><path d="${ADML}" fill="none" stroke="#3c2a00" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <g class="fxg"><rect x="68" y="107" width="64" height="24" rx="3" fill="#04140a" stroke="#2bff6a" stroke-width="3"/><g fill="none" stroke-width="2.7" stroke-linecap="square"><path class="gla" d="${ADML}" transform="translate(-1.5 0)" stroke="#ff2bd6"/><path class="glb" d="${ADML}" transform="translate(1.5 0)" stroke="#00e5ff"/><path d="${ADML}" stroke="#4dff7c"/></g>${[[30,70,22,5,'#2bff6a'],[148,52,26,4,'#00e5ff'],[138,148,30,6,'#2bff6a'],[34,168,24,4,'#ff2bd6'],[22,128,14,8,'#1fd655'],[160,186,14,8,'#2bff6a'],[76,34,34,4,'#eafff0'],[104,188,30,4,'#eafff0']].map(([x,y,w,h,c],i)=>`<rect class="glk" style="animation-delay:${-i*.47}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('')}</g>
  <g class="fxs">${gst(40,60,10,0)}${gst(164,128,9,.6)}${gst(52,160,8,1.2)}${gst(132,176,10,1.8)}${gst(152,40,7,2.4)}${gst(28,112,7,1.5)}${gst(100,206,7,.9)}</g>
  <g class="fxt">${gst(76,122,9,.2)}${gst(134,206,8,1.3)}</g>
 </g>`;
@@ -3740,7 +3753,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
    Neue Items nur hinten anhängen (skinCode speichert die Stelle). Ein 5. Feld heißt Gold-Kollektion: Name des Effekts, erst kaufbar, wenn alles andere gekauft ist.
    Ein 6. Feld 'adm' heißt: nur für den Account Nilithy, alle anderen sehen es nicht und können es nicht tragen */
 var SHOP={
- col:[['def','Klassik',0,null],['ocean','Ozean',60,'#1cb0f6'],['fire','Feuer',60,'#e5383b'],['forest','Wald',60,'#2fb344'],['royal','Royal',80,'#8b5cf6'],['pink','Pink',80,'#ff4fa3'],['gold','Gold',150,'#e0a800'],['lava','Lava',400,'url(#skLavaB)'],['neon','Neon',650,'url(#skNeonB)'],['gshine','Glanzgold',1000,'url(#skGoldB)','fxt'],['gstar','Sternengold',1000,'url(#skGStar)','fxs'],['gaura','Goldaura',1000,'url(#skGoldB)','fxr'],['admin','Admin',0,'url(#skAdm)','fxa','adm']],
+ col:[['def','Klassik',0,null],['ocean','Ozean',60,'#1cb0f6'],['fire','Feuer',60,'#e5383b'],['forest','Wald',60,'#2fb344'],['royal','Royal',80,'#8b5cf6'],['pink','Pink',80,'#ff4fa3'],['gold','Gold',150,'#e0a800'],['lava','Lava',400,'url(#skLavaB)'],['neon','Neon',650,'url(#skNeonB)'],['gshine','Glanzgold',1000,'url(#skGoldB)','fxt'],['gstar','Sternengold',1000,'url(#skGStar)','fxs'],['gaura','Goldaura',1000,'url(#skGoldB)','fxr'],['admin','Admin',0,'url(#skAdm)','fxa','adm'],['glitch','Glitch',0,'url(#skGli)','fxg','adm']],
  pat:[['def','Schlicht',0,null],['stripe','Streifen',80,'url(#skStripe)'],['dots','Tupfen',80,'url(#skDots)'],['check','Karo',100,'url(#skCheck)'],['board','Dartscheibe',150,'url(#skBoard)'],['stars','Sternenhimmel',150,'url(#skStars)'],['galaxy','Galaxie',400,'url(#skGalaxy)'],['storm','Gewitter',600,'url(#skStorm)'],['gshine','Goldmütze',1000,'url(#skGoldB)','fxi'],['gstar','Funkelmütze',1000,'url(#skGStar)','fxh'],['gcrown','Goldkrone',1000,'url(#skGoldB)','crn']],
  pfp:[['def','Buchstabe',0,null],['face','Dartsman',0,null],['board','Dartscheibe',60,null],['bull','Volltreffer',80,null],['dart','Pfeil',100,null],['flame','Streak-Flamme',150,null],['chest','Schatztruhe',200,null],['gold','Goldener Gem',1000,null],['gking','Goldkönig',1000,null,'pfp'],['gboard','Goldscheibe',1000,null,'pfp'],['gcup','Goldpokal',1000,null,'pfp']],
  dart:[['def','Blau',0,['#1cb0f6','#6b7680']],['red','Rot',50,['#e5383b','#6b7680']],['green','Grün',50,['#2fb344','#6b7680']],['purple','Lila',50,['#8b5cf6','#4d565d']],['punk','Schwarz-Pink',80,['#ff4fa3','#1d1d1d']],['gold','Gold',120,['#ffc800','#e0a800']],['rainbow','Regenbogen',150,['url(#skRainbow)','#c0c8ce']],['neon','Neon',400,['url(#skNeonF)','#1d1d1d']],['galaxy','Galaxie',650,['url(#skGalaxyF)','#2a1d5c']],['gshine','Glanzpfeil',1000,['url(#skGoldF)','url(#skGoldF)'],'fxe'],['gstar','Funkelpfeil',1000,['url(#skGStarF)','#c98a00'],'fxd'],['gcomet','Goldkomet',1000,['url(#skGoldF)','#ffd84a'],'fxc']]};
@@ -3800,7 +3813,7 @@ function skStyle(sk){return styleStr(Object.assign(skVars(sk),!skItem('col',sk.c
     TW.forEach((el,i)=>el.setAttribute('opacity',(.35+.65*Math.abs(Math.sin(t/700+i*1.7))).toFixed(2)));
     requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 function skItem(cat,id){return SHOP[cat].find(x=>x[0]===id)||SHOP[cat][0]}
-const FXV=['fxr','fxs','fxt','fxh','fxi','crn','fxd','fxe','fxc','fxa'];
+const FXV=['fxr','fxs','fxt','fxh','fxi','crn','fxd','fxe','fxc','fxa','fxg'];
 function skVars(sk){const C=skItem('col',sk.col),P=skItem('pat',sk.pat),D=skItem('dart',sk.dart),p=P[3],d=D[3],o={'--skfig':C[3]||'','--skcap':p||'','--capd':p&&P[4]!=='crn'?'inline':'none','--dfl':d[0],'--dbr':d[1]},fx=[C[4],P[4],D[4]];for(const k of FXV)o['--'+k]=fx.includes(k)?'inline':'none';return o}
 function applySkin(){const v=skVars(S.skin),r=document.documentElement.style;for(const k in v){if(v[k])r.setProperty(k,v[k]);else r.removeProperty(k)}}
 function styleStr(v){return Object.entries(v).filter(([k,x])=>x).map(([k,x])=>k+':'+x).join(';')}
@@ -3816,7 +3829,7 @@ function renderShop(){
   <section class="shsec"><h2>Power-ups</h2>
    <div class="pwr">${SHIELDSVG}<div><b>Streak-Schild</b><small>Verpasst du einen Tag, rettet das Schild automatisch deinen Streak. Du kannst bis zu ${shieldMax()} haben.</small><div class="own">${Array.from({length:Math.max(shieldMax(),Math.min(3,S.shields))},(_,i)=>`<i class="${i<S.shields?'on':''}"></i>`).join('')}</div>${proVis()&&!isPro()?`<button class="linkbtn" data-pro="page" data-notr style="padding:4px 0 0">${L2('3. Platz mit Pro','3rd slot with Pro')}</button>`:''}</div>
    <button class="btn buy" id="buyShield"${S.shields>=shieldMax()?' disabled':''}>${S.shields>=shieldMax()?'Voll':'25 '+GEMSVG}</button></div></section>
-  ${isDev()?`<section class="shsec admsec" id="admSec"><h2 data-notr>${L2('Nur für dich','Just for you')}</h2><p data-notr>${L2('Der Admin-Dartsman. Den hat sonst niemand.','The admin Dartsman. Nobody else has it.')}</p><div class="skgrid">${SHOP.col.filter(i=>i[5]).map(i=>cell('col',i)).join('')}</div></section>`:''}
+  ${isDev()?`<section class="shsec admsec" id="admSec"><h2 data-notr>${L2('Nur für dich','Just for you')}</h2><p data-notr>${L2('Deine Admin-Dartsmen. Die hat sonst niemand.','Your admin Dartsmen. Nobody else has them.')}</p><div class="skgrid">${SHOP.col.filter(i=>i[5]).map(i=>cell('col',i)).join('')}</div></section>`:''}
   <section class="shsec"><h2>Profilbilder</h2><p>So sehen dich deine Freunde in der Rangliste.</p><div class="skgrid">${nrm('pfp')}</div></section>
   <section class="shsec"><h2>Farben</h2><p>Die Farbe von Dartsman.</p><div class="skgrid">${nrm('col')}</div></section>
   <section class="shsec"><h2>Mützen</h2><p>Coole Mützen für Dartsman.</p><div class="skgrid">${nrm('pat')}</div></section>
@@ -3845,7 +3858,7 @@ const SAY={col:['Wow, die Farbe steht mir richtig gut!','Neue Farbe, neues Glüc
  dart:['Die fliegen bestimmt direkt ins Bull!','Neue Pfeile, neue 180er!','Die liegen super in der Hand!','Ab jetzt treffe ich alles!','Schöne Pfeile, jetzt fehlt nur noch Talent!'],
  def:['Zurück zum Klassiker!','Schlicht ist auch schön.','So kennt man mich!']};
 function outfitSay(cat,id){
-  const arr=id==='def'?SAY.def:skItem(cat,id)[5]?[L2('Chef ist da!','The boss is here!'),L2('Admin-Modus an!','Admin mode on!'),L2('Hier hab ich das Sagen!','I run this place!')]:SAY[cat],line=arr[Math.floor(Math.random()*arr.length)];
+  const arr=id==='def'?SAY.def:id==='glitch'?[L2('Syst3m geh4ckt!','Syst3m h4cked!'),L2('Fehler 180: zu gut!','Error 180: too good!'),L2('Bzzt! Ich bin drin!','Bzzt! I am in!')]:skItem(cat,id)[5]?[L2('Chef ist da!','The boss is here!'),L2('Admin-Modus an!','Admin mode on!'),L2('Hier hab ich das Sagen!','I run this place!')]:SAY[cat],line=arr[Math.floor(Math.random()*arr.length)];
   const o=document.createElement('div');o.className='say';
   o.innerHTML=`<div><p class="bubble">${T(line)}</p><svg class="mz cheer" viewBox="0 0 200 250" aria-hidden="true">${fig()}</svg></div>`;
   document.body.appendChild(o);beep(NT.E6||NT.C6,.06);
@@ -4043,7 +4056,7 @@ mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRe
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v204';
+const BUILD='dartsman-v205';
 const swOK='serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
