@@ -25,6 +25,13 @@ if (process.env.ALT) {
   await shot('alt'); check('Hinweis bei altem WebView', ok); check('Kein Absturz', !/FATAL EXCEPTION/.test(await sh('logcat -d')));
   await device.close(); process.exit(bad ? 1 : 0);
 }
+// Hält das Fenster das Display an, hat der WindowManager dafür eine Sperre beim System.
+// Eine Verbindung zum Untersuchen des WebViews hält das Display selbst an. Deshalb wird das nur ohne diese Verbindung geprüft.
+const locks = async () => (await sh('dumpsys power')).split('\n').filter(l => /SCREEN_\w+_WAKE_LOCK/.test(l)).map(l => l.trim()).join(' | ');
+const keep = async () => (await locks()).includes("'WindowManager");
+await nap(8000);
+check('Display geht normal aus', (await front()).includes(PKG) && !await keep(), await locks());
+
 const page = await (await device.webView({ pkg: PKG })).page();
 page.setDefaultTimeout(30000);
 setTimeout(async () => { console.log('✗ Zeit abgelaufen'); await shot('haengt').catch(() => {}); process.exit(1); }, 8 * 60000).unref();
@@ -62,16 +69,6 @@ try {
   await sh('input keyevent 4');
   check('Zurück schließt Pro', await until(async () => !await seen('#proOv')));
 
-  // Display anlassen
-  // Hält das Fenster den Bildschirm wach, hat der WindowManager dafür eine Sperre beim System
-  const locks = async () => (await sh('dumpsys power')).split('\n').filter(l => /SCREEN_\w+_WAKE_LOCK/.test(l)).join(' | ').trim();
-  const keep = async () => (await locks()).includes("'WindowManager'");
-  check('Display geht normal aus', !await keep(), await locks());
-  await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: true }));
-  check('Display bleibt an', await until(keep, 5000));
-  await page.evaluate(() => Capacitor.Plugins.Dartsman.awake({ on: false }));
-  check('Display darf wieder ausgehen', await until(async () => !await keep(), 5000), await locks());
-
   // Erinnerung: Erlaubnis geben, planen, anzeigen
   if (sdk >= 33) await sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
   const planned = await Promise.race([nap(15000).then(() => 'hängt'), page.evaluate(() => Capacitor.Plugins.LocalNotifications.schedule({ notifications: [
@@ -96,6 +93,15 @@ try {
   await nap(500); await sh('input keyevent 4');
   check('Zurück auf der Startseite verlässt die App', await until(async () => !(await front()).includes(PKG)));
   check('App läuft im Hintergrund weiter', await sh(`pidof ${PKG}`) === pid);
+
+  // Display anlassen: im Voraus planen, dann die Verbindung trennen und von außen zusehen
+  await sh(`am start -W -n ${PKG}/.MainActivity`);
+  await page.evaluate(() => { const a = on => Capacitor.Plugins.Dartsman.awake({ on }); setTimeout(() => a(true), 10000); setTimeout(() => a(false), 30000); });
+  await page.context().close();
+  check('Ohne Verbindung keine Sperre', await until(async () => !await keep(), 8000), await locks());
+  check('Display bleibt an', await until(keep, 20000), await locks());
+  check('Display darf wieder ausgehen', await until(async () => !await keep(), 40000), await locks());
+  check('App läuft noch', await sh(`pidof ${PKG}`) === pid);
 } catch (e) { bad++; console.log('✗ Abbruch:', e.message); await shot('fehler').catch(() => {}); }
 
 const log = await sh('logcat -d');
