@@ -99,11 +99,11 @@ try {
 
   // Display anlassen: im Voraus planen, dann die Verbindung trennen und von außen zusehen
   await sh(`am start -W -n ${PKG}/.MainActivity`);
-  await page.evaluate(() => { const a = on => Capacitor.Plugins.Dartsman.awake({ on }); setTimeout(() => a(true), 35000); setTimeout(() => a(false), 55000); });
+  await page.evaluate(() => { const a = on => Capacitor.Plugins.Dartsman.awake({ on }); setTimeout(() => a(true), 50000); setTimeout(() => a(false), 75000); });
   await page.context().close();
-  check('Ohne Verbindung keine Sperre', await until(async () => !await keep(), 30000), await locks());
-  check('Display bleibt an', await until(keep, 45000), await locks());
-  check('Display darf wieder ausgehen', await until(async () => !await keep(), 40000), await locks());
+  check('Ohne Verbindung keine Sperre', await until(async () => { for (let i = 0; i < 8; i++) { if (await keep()) return false; await nap(500); } return true; }, 35000), await locks()); // beim Zurückkehren fehlt sie kurz, also 4 s lang prüfen
+  check('Display bleibt an', await until(keep, 60000), await locks());
+  check('Display darf wieder ausgehen', await until(async () => !await keep(), 60000), await locks());
   check('App läuft noch', await sh(`pidof ${PKG}`) === pid);
 } catch (e) { bad++; console.log('✗ Abbruch:', e.message); await shot('fehler').catch(() => {}); }
 
