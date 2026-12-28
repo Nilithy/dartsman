@@ -1,0 +1,56 @@
+name: iPhone-App testen
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['iphone/**', 'public/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-26-intel   # ARM-Server (macos-26) waren am 27.12.2026 zweimal nicht frei
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Web-App einpacken
+        working-directory: iphone
+        run: npm ci && npx cap sync ios
+      - name: Simulator hochfahren
+        # iOS 26.2: auf 26.5 liefert der nachgebaute App Store per xcodebuild keine Produkte (Apple FB22237318)
+        run: |
+          ID=$(xcrun simctl list devices available -j | jq -r '.devices["com.apple.CoreSimulator.SimRuntime.iOS-26-2"][] | select(.name=="iPhone 17 Pro") | .udid' | head -1)
+          test -n "$ID"
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+      - name: Bauen und im Simulator starten
+        working-directory: iphone/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild test -project App.xcodeproj -scheme App -destination "platform=iOS Simulator,id=$SIM" \
+            -resultBundlePath "$RUNNER_TEMP/test.xcresult" | tee "$RUNNER_TEMP/xcode.log" | grep -E "error:|warning: .*App/|Test |TEST|\*\*" 
+      - name: Bilder herausholen
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/bilder" || true
+      - name: Meldungen der App
+        if: failure()
+        run: xcrun simctl spawn booted log show --last 15m --style compact --predicate 'process == "App" AND messageType >= 16 OR process == "App" AND eventMessage CONTAINS "⚡️"' | tail -80 | cut -c1-400 || true
+      # klein ins Log, damit man die Bilder auch ohne Download ansehen kann
+      - name: Bilder im Log
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP"/bilder/*.{png,heic,jpg,jpeg}; do [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "$RUNNER_TEMP/k.jpg" >/dev/null
+            echo "BILD $(base64 -i "$RUNNER_TEMP/k.jpg" | tr -d '\n')"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-test
+          path: |
+            ${{ runner.temp }}/bilder
+            ${{ runner.temp }}/xcode.log

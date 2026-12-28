@@ -1,0 +1,6 @@
+{
+  "appId": "de.dartsman.app",
+  "appName": "Dartsman",
+  "webDir": "../public",
+  "ios": { "backgroundColor": "#131f24", "contentInset": "never" }
+}
