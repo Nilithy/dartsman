@@ -959,6 +959,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 .pst{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
 .pst svg{width:28px;height:28px;flex:none}.pst b{display:block;font-size:20px;font-weight:900;line-height:1.1}.pst small{color:var(--mute);font-weight:800;font-size:13px}
 .pst.hot{background:linear-gradient(135deg,#ffc800,#ffb000);border-color:#ffb000;color:#fff}.pst.hot small{color:#fff;opacity:.9}.pst.hot svg path:first-child{fill:#fff}
+.pst.ice{border-color:#7cc8f5;background:light-dark(#eaf7ff,#12303f)}.pst.ice svg{filter:hue-rotate(170deg) saturate(1.4)}
 .pbadges{border:2px solid var(--line);border-radius:16px;overflow:hidden}
 .pbrow{display:flex;align-items:center;gap:14px;padding:12px 14px;border-top:2px solid var(--line)}.pbrow:first-child{border-top:0}
 .pbrow .pbi{width:52px;height:52px;flex:none}.pbrow b{display:block;font-size:16px}.pbrow small{color:var(--mute);font-weight:700;font-size:13px}
@@ -3304,7 +3305,7 @@ function openProfile(id){const o=$('#profOv');if(!Array.isArray(fBoard))return;c
      <svg class="mz idle pfig2" viewBox="20 0 170 200" style="${v}" aria-hidden="true">${fig()}</svg><span class="pavs">${avHtml(p)}</span>${admBadge(p)}</div>
    <h1 class="pname" data-notr>${esc(p.name)}</h1><p class="psub">Level ${lvl}${rank?` · Platz ${rank} diese Woche`:wr?(isEn()?tx(` · #${wr} worldwide this week`):` · Platz ${wr} weltweit diese Woche`):''}</p>
    <h2 class="ph">Statistik</h2>
-   <div class="pstats">${st(FL,p.streak||0,'Streak-Tage',(p.streak||0)>0?'hot':'')}${st(BOLT,p.xp||0,'XP insgesamt')}${st(GEMSVG,gm==null?'–':gm,'Gems insgesamt')}${st(TRO,lvl,'Level')}</div>
+   <div class="pstats">${st(FL,p.streak||0,'Streak-Tage',(p.streak||0)>0?(onVac(p)?'ice':'hot'):'')}${st(BOLT,p.xp||0,'XP insgesamt')}${st(GEMSVG,gm==null?'–':gm,'Gems insgesamt')}${st(TRO,lvl,'Level')}</div>
    <h2 class="ph">Abzeichen</h2>
    <div class="pbadges">${bids.length?bids.map(id=>{const b=BID[id];return`<div class="pbrow">${bIcon(id,'pbi')}<div><b>${esc(T(b.n))}</b><small>${esc(T(b.d))}</small></div></div>`}).join(''):`<p class="mute" style="margin:6px 4px">${p.me?'Noch keine Abzeichen. Trainier und spiel, um welche freizuschalten!':'Noch keine Abzeichen.'}</p>`}</div></div>`;
   o.dataset.id=id||'';o.classList.remove('hide');o.scrollTop=0}
@@ -4237,7 +4238,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v215';
+const BUILD='dartsman-v216';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
