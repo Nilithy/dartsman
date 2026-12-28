@@ -1,6 +1,7 @@
 // Startet die gebaute Android-App im Emulator und prüft, was sich nur auf einem echten System zeigt.
 // Aufruf: node emulator.mjs <app.apk> <Ordner für Bilder>   (Playwright muss installiert sein)
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const { _android } = createRequire(process.cwd() + '/')('playwright');
 
@@ -8,7 +9,9 @@ const [apk, out] = process.argv.slice(2), PKG = 'de.dartsman.app';
 mkdirSync(out, { recursive: true });
 const [device] = await _android.devices();
 device.setDefaultTimeout(60000);
-const sh = async c => (await device.shell(c)).toString().trim(), nap = ms => new Promise(r => setTimeout(r, ms));
+const adb = (...a) => execFileSync(`${process.env.ANDROID_HOME}/platform-tools/adb`, a, { maxBuffer: 1 << 28 }).toString().trim();
+let offen = true; // solange Playwright verbunden ist
+const sh = async c => offen ? (await device.shell(c)).toString().trim() : adb('shell', c), nap = ms => new Promise(r => setTimeout(r, ms));
 const shot = async n => writeFileSync(`${out}/${n}.png`, await device.screenshot());
 let bad = 0;
 const check = (name, ok, info = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${info !== '' ? ' (' + info + ')' : ''}`); if (!ok) bad++; };
@@ -100,7 +103,8 @@ try {
   // Display anlassen: im Voraus planen, dann die Verbindung trennen und von außen zusehen
   await sh(`am start -W -n ${PKG}/.MainActivity`);
   await page.evaluate(() => { const a = on => Capacitor.Plugins.Dartsman.awake({ on }); setTimeout(() => a(true), 50000); setTimeout(() => a(false), 75000); });
-  await page.context().close();
+  await device.close(); offen = false;
+  adb('kill-server'); adb('wait-for-device'); // trennt auch hängende Verbindungen zum WebView sicher
   check('Ohne Verbindung keine Sperre', await until(async () => { for (let i = 0; i < 8; i++) { if (await keep()) return false; await nap(500); } return true; }, 35000), await locks()); // beim Zurückkehren fehlt sie kurz, also 4 s lang prüfen
   check('Display bleibt an', await until(keep, 60000), await locks());
   check('Display darf wieder ausgehen', await until(async () => !await keep(), 60000), await locks());
@@ -112,5 +116,5 @@ writeFileSync(`${out}/logcat.txt`, log);
 noCrash(log);
 const err = log.split('\n').filter(l => /console/i.test(l) && /Uncaught /.test(l)); // nur Meldungen der Seite, nicht vom System
 check('Keine Fehler auf der Seite', !err.length, err[0] ?? '');
-await device.close();
+if (offen) await device.close();
 process.exit(bad ? 1 : 0);
