@@ -12,7 +12,7 @@ device.setDefaultTimeout(60000);
 const adb = (...a) => execFileSync(`${process.env.ANDROID_HOME}/platform-tools/adb`, a, { maxBuffer: 1 << 28 }).toString().trim();
 let offen = true; // solange Playwright verbunden ist
 const sh = async c => offen ? (await device.shell(c)).toString().trim() : adb('shell', c), nap = ms => new Promise(r => setTimeout(r, ms));
-const shot = async n => writeFileSync(`${out}/${n}.png`, await device.screenshot());
+const shot = async n => { if (offen) return writeFileSync(`${out}/${n}.png`, await device.screenshot()); adb('shell', 'screencap -p /sdcard/bild.png'); adb('pull', '/sdcard/bild.png', `${out}/${n}.png`); };
 let bad = 0;
 const check = (name, ok, info = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${info !== '' ? ' (' + info + ')' : ''}`); if (!ok) bad++; };
 const until = async (f, ms = 15000) => { for (const t = Date.now(); Date.now() - t < ms; await nap(300)) if (await f()) return true; return false; };
@@ -100,15 +100,35 @@ try {
   check('Zurück auf der Startseite verlässt die App', await until(async () => !(await front()).includes(PKG)));
   check('App läuft im Hintergrund weiter', await sh(`pidof ${PKG}`) === pid);
 
-  // Display anlassen: im Voraus planen, dann die Verbindung trennen und von außen zusehen
+  // Display im Spiel: Knöpfe jetzt ausmessen, dann die App ohne Verbindung neu starten und mit echten Tipps durchspielen
+  await sh('settings put system screen_off_timeout 1800000');
   await sh(`am start -W -n ${PKG}/.MainActivity`);
-  await page.evaluate(() => { const a = on => Capacitor.Plugins.Dartsman.awake({ on }); setTimeout(() => a(true), 50000); setTimeout(() => a(false), 75000); });
+  await page.reload(); await until(() => seen('#home')); await nap(1500);
+  const [mx, my] = (await sh('wm size')).match(/(\d+)x(\d+)\s*$/).slice(1).map(n => Math.round(n / 2));
+  await page.evaluate(() => {
+    addEventListener('touchstart', e => { window.tipp = [e.touches[0].clientX, e.touches[0].clientY, devicePixelRatio]; }, { capture: true, once: true });
+    addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); }, { capture: true, once: true });
+  });
+  await sh(`input tap ${mx} ${my}`);
+  check('Tipp kommt an', await until(() => page.evaluate(() => !!window.tipp)));
+  await nap(500);
+  const [cx, cy, dpr] = await page.evaluate(() => window.tipp);
+  const ort = async q => { const [x, y] = await page.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q); return `${Math.round(mx + (x - cx) * dpr)} ${Math.round(my + (y - cy) * dpr)}`; };
+  const klick = async q => { await page.evaluate(q => document.querySelector(q).click(), q); await nap(1000); };
+  const tab = await ort('#tabbar [data-tab=play]'); await klick('#tabbar [data-tab=play]');
+  const los = await ort('#playGo'); await klick('#playGo');
+  const zu = await ort('#gQuit');
   await device.close(); offen = false;
-  adb('kill-server'); adb('wait-for-device'); // trennt auch hängende Verbindungen zum WebView sicher
-  check('Ohne Verbindung keine Sperre', await until(async () => { for (let i = 0; i < 8; i++) { if (await keep()) return false; await nap(500); } return true; }, 35000), await locks()); // beim Zurückkehren fehlt sie kurz, also 4 s lang prüfen
-  check('Display bleibt an', await until(keep, 60000), await locks());
-  check('Display darf wieder ausgehen', await until(async () => !await keep(), 60000), await locks());
-  check('App läuft noch', await sh(`pidof ${PKG}`) === pid);
+  adb('kill-server'); adb('wait-for-device');
+  await sh(`am force-stop ${PKG}`); await sh(`am start -W -n ${PKG}/.MainActivity`);
+  await nap(8000);
+  check('Display geht auf der Startseite normal aus', (await front()).includes(PKG) && !await keep(), await locks());
+  await sh(`input tap ${tab}`); await nap(2000); await sh(`input tap ${los}`);
+  check('Display bleibt im Spiel an', await until(keep), await locks());
+  await nap(1500); await shot('6-spiel');
+  await sh(`input tap ${zu}; input tap ${zu}`); // der zweite Tipp bestätigt
+  check('Display darf nach dem Spiel wieder ausgehen', await until(async () => !await keep()), await locks());
+  await shot('7-nach-spiel');
 } catch (e) { bad++; console.log('✗ Abbruch:', e.message); await shot('fehler').catch(() => {}); }
 
 const log = await sh('logcat -d');
