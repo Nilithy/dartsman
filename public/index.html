@@ -292,7 +292,7 @@ body .profov,body .winov{top:env(safe-area-inset-top);box-shadow:0 calc(-1*env(s
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tog{width:56px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none}
 .tog::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
-.tog.on{background:var(--g)}.tog.on::after{left:28px}
+.tog.on{background:var(--g)}.tog:disabled{opacity:.4;cursor:default}.tog.on::after{left:28px}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
 .pick button{min-width:48px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:900}
 .pick button.on{background:var(--r);border-color:var(--rd);color:#fff}
@@ -1256,6 +1256,7 @@ const EN_P=[
 ['Tage in Folge – weiter so!','days in a row – keep it up!'],
 ['Der Grundstein für deinen Streak ist gelegt.','Your streak has begun.'],
 ['Alles zurückgesetzt. Frischer Start!','Everything reset. Fresh start!'],
+['Fährst du weg? Hier in den Einstellungen frierst du deinen Streak ein. Das gilt ab dem nächsten Tag, und nach einem Urlaub sind 14 Tage Pause.','Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.'],
 ['Friert deinen Streak ein, solange du weg bist.','Freezes your streak while you’re away.'],
 ['Dein Streak ist eingefroren. Zum Beenden ausschalten.','Your streak is frozen. Switch off to end.'],
 ['Ab 1,5 Minuten zählt ein Spiel für den Streak (dieses:','From 1.5 minutes a game counts for your streak (this one:'],
@@ -1556,6 +1557,7 @@ const TOUR=[
  {tab:'home',sel:'#buddyBtn',h:'Mit Dartsman trainieren',p:'Handy hinstellen und einfach drauflos werfen, ich werfe nebenher mit. Darunter kannst du Freunde mitnehmen.'},
  {tab:'home',sel:'#week',h:'Dein Streak',p:'Trainier oder spiel jeden Tag mindestens 5 Minuten, dann wird der Tag orange und deine Flamme wächst.'},
  {tab:'home',sel:'#topbar .chips',h:'Flamme, Gems & XP',p:'Hier siehst du deinen Streak, deine Gems und deine XP. Gems gibt es in Truhen, die du nach dem Training oder Spielen bekommst.'},
+ {tab:'settings',sel:'.vacbox',h:'Urlaubsmodus',p:'Fährst du weg? Hier in den Einstellungen frierst du deinen Streak ein. Das gilt ab dem nächsten Tag, und nach einem Urlaub sind 14 Tage Pause.'},
  {tab:'play',sel:'#gameSel',h:'Spielen',p:'X01, Cricket, Shanghai, Killer und mehr. Spiel gegen Freunde oder Bots. Mit einem Account bekommen deine Freunde auch XP.'},
  {tab:'qtab',sel:'[data-tab="qtab"]',h:'Quests',p:'Jeden Tag und jede Woche neue Aufgaben. Geschafft? Dann holst du dir hier deine Gems ab.'},
  {tab:'shop',sel:'[data-tab="shop"]',h:'Shop',p:'Mit deinen Gems kaufst du mir neue Farben, Mützen, Pfeile und Profilbilder.'},
@@ -1581,7 +1583,7 @@ async function tourStep(i){tutI=i;const st=TOUR[i];if(!st){tourEnd();return}cons
   if(!first){tip.classList.add('tswap');await twait(180)}
   const view=$('#'+st.tab),tabChange=view&&view.classList.contains('hide');
   if(tabChange){document.body.classList.add('tvfade');await twait(260);if(tok!==tourTok)return;
-    const tb=document.querySelector(`[data-tab="${st.tab}"]`);tb&&tb.click()}
+    const tb=document.querySelector(st.tab==='settings'?'#openSet':`[data-tab="${st.tab}"]`);tb&&tb.click()}
   const el=document.querySelector(st.sel);if(!el){tourStep(i+1);return}
   el.scrollIntoView({block:'center',behavior:tabChange?'instant':'smooth'});
   await twait(tabChange?60:120);{let last=-1;for(let k=0;k<20;k++){const y=el.getBoundingClientRect().top;if(Math.abs(y-last)<1)break;last=y;await twait(60)}}if(tok!==tourTok)return;
@@ -1707,6 +1709,27 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&B&&B.run)
 const parseDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dayDiff=(a,b)=>Math.round((b-a)/864e5);
 /* Frozen days: saved vacation days plus the running vacation up to today */
+/* Urlaub: S.vac ist der erste eingefrorene Tag, beim Einschalten immer morgen. S.vacEnd ist der Tag, an dem der letzte Urlaub beendet wurde, danach VACGAP Tage Pause.
+   Vor dem ersten Urlaubstag ausschalten zählt nicht als Urlaub. -1: Zeitzone nach Westen gewechselt */
+const VACGAP=14,vacOn=(d=S)=>!!d.vac&&d.vac<=dayStr();
+function vacFree(){if(!S.vacEnd)return null;const n=dayDiff(parseDay(S.vacEnd),parseDay(dayStr()));if(n<-1||n>=VACGAP)return null;const d=parseDay(S.vacEnd);d.setDate(d.getDate()+VACGAP);return d}
+function vacText(){const f=d=>d.toLocaleDateString(LOC(),{day:'numeric',month:'long'}),free=vacFree();
+  if(vacOn())return vacSure?L2('Wirklich beenden? Danach geht der Urlaubsmodus 14 Tage lang nicht. Tipp nochmal zum Beenden.','Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.')
+    :L2(`Dein Streak ist seit dem ${f(parseDay(S.vac))} eingefroren. Ausschalten, wenn du zurück bist.`,`Your streak has been frozen since ${f(parseDay(S.vac))}. Switch off when you’re back.`);
+  if(S.vac)return S.days.includes(dayStr())?L2('Startet morgen. Bis dahin kannst du ihn einfach wieder ausschalten.','Starts tomorrow. Until then you can simply switch it off again.')
+    :L2('Startet morgen. Trainier heute noch, damit dein Streak hält.','Starts tomorrow. Train today to keep your streak.');
+  if(free)return L2(`Nach einem Urlaub sind 14 Tage Pause. Wieder verfügbar ab ${f(free)}.`,`There is a 14-day break after a vacation. Available again from ${f(free)}.`);
+  return L2('Friert deinen Streak ab morgen ein, solange du weg bist. Danach sind 14 Tage Pause.','Freezes your streak from tomorrow while you’re away. After that there is a 14-day break.')}
+let vacSure=0;
+function vacTap(){const td=dayStr();
+  if(vacOn()){
+    if(!vacSure){vacSure=setTimeout(()=>{vacSure=0;renderHome()},6000);renderHome();return}
+    clearTimeout(vacSure);vacSure=0;
+    const d=parseDay(S.vac),t=parseDay(td);S.frozen=S.frozen||[];while(d<t){S.frozen.push(dayStr(d));d.setDate(d.getDate()+1)}
+    S.frozen=[...new Set(S.frozen)].slice(-180);S.vac=null;S.vacEnd=td;S.back=true;save();renderHome();freezeFire(false);return}
+  if(S.vac){S.vac=null;save();renderHome();return}
+  if(vacFree())return;
+  const m=parseDay(td);m.setDate(m.getDate()+1);S.vac=dayStr(m);S.back=false;save();renderHome();freezeFire(true)}
 function frozen(){const f=new Set(S.frozen||[]);if(S.vac){const d=parseDay(S.vac),t=parseDay(dayStr());while(d<=t){f.add(dayStr(d));d.setDate(d.getDate()+1)}}return f}
 function alive(){if(!S.last)return false;const a=parseDay(S.last),t=parseDay(dayStr()),n=dayDiff(a,t);if(n<=1)return true;const f=frozen();for(let i=1;i<n;i++){const d=new Date(a);d.setDate(a.getDate()+i);if(!f.has(dayStr(d)))return false}return true}
 function liveStreak(){return alive()?S.streak:0}
@@ -2217,16 +2240,16 @@ function stHover(e){const o=$('#stOv');if(e.type==='pointerout'&&e.pointerType!=
 function renderHome(){try{renderInst()}catch(e){}try{renderPushAsk()}catch(e){}try{proCards()}catch(e){}try{renderQuests()}catch(e){}
   if(typeof checkMeta==='function'&&S.badges)checkMeta();
   const st=liveStreak();
-  $('#tStreak').textContent=st;$('#hFlame').classList.toggle('lit',st>0);$('#hFlame').classList.toggle('ice',!!S.vac&&st>0);$('#tXp').textContent=S.xp;
+  $('#tStreak').textContent=st;$('#hFlame').classList.toggle('lit',st>0);$('#hFlame').classList.toggle('ice',vacOn()&&st>0);$('#tXp').textContent=S.xp;
   if(typeof renderChests==='function')try{renderChests()}catch(e){}
   const doneToday=S.last===dayStr();
-  $('#greet').textContent=S.back&&!S.vac?'Ich hoffe der Urlaub war gut! Jetzt wird wieder trainiert!':S.vac?(st?`Urlaubsmodus an – dein Streak von ${st} ${st===1?'Tag':'Tagen'} ist eingefroren. Erhol dich und hab viel Spaß!`:'Urlaubsmodus an. Schönen Urlaub!'):doneToday?'Stark! Heute schon trainiert. Noch eine Runde?':st?`${st} ${st===1?'Tag':'Tage'} Streak – lass ihn nicht abreißen!`:'Bereit fürs Board? Starte deine erste Session.';
+  $('#greet').textContent=S.back&&!vacOn()?'Ich hoffe der Urlaub war gut! Jetzt wird wieder trainiert!':vacOn()?(st?`Urlaubsmodus an – dein Streak von ${st} ${st===1?'Tag':'Tagen'} ist eingefroren. Erhol dich und hab viel Spaß!`:'Urlaubsmodus an. Schönen Urlaub!'):doneToday?'Stark! Heute schon trainiert. Noch eine Runde?':st?`${st} ${st===1?'Tag':'Tage'} Streak – lass ihn nicht abreißen!`:'Bereit fürs Board? Starte deine erste Session.';
   const W=weekDays(),names=isEn()?['Su','Mo','Tu','We','Th','Fr','Sa'].map(tx):['So','Mo','Di','Mi','Do','Fr','Sa'],F=frozen(),tdy=dayStr(),seen=S.fireSeen===tdy;
   /* heute erst orange, wenn die Streak-Animation lief; fehlt sie noch, wird sie nachgeholt */
-  if(S.days.includes(tdy)&&!seen&&!firePending&&!S.vac){firePending=true;setTimeout(()=>whenIdle(()=>{if(S.fireSeen!==dayStr()&&S.days.includes(dayStr())){const st=liveStreak();streakFire(Math.max(0,st-1),st,true,()=>{if(S.chests.length)setTimeout(openPending,300)})}else firePending=false}),1200)}
+  if(S.days.includes(tdy)&&!seen&&!firePending&&!vacOn()){firePending=true;setTimeout(()=>whenIdle(()=>{if(S.fireSeen!==dayStr()&&S.days.includes(dayStr())){const st=liveStreak();streakFire(Math.max(0,st-1),st,true,()=>{if(S.chests.length)setTimeout(openPending,300)})}else firePending=false}),1200)}
   $('#week').innerHTML=W.days.map((d,i)=>{const ds=dayStr(d),on=S.days.includes(ds)&&(ds!==tdy||seen),ice=!on&&F.has(ds);return`<div>${names[d.getDay()]}<div class="dot${on?' on':ice?' ice':''}${i===W.ti?' today':''}">${on?'✓':ice?ICESVG:''}</div></div>`}).join('');
   $('#vacTog').classList.toggle('on',!!S.vac);
-  $('#vacInfo').textContent=S.vac?'An seit '+parseDay(S.vac).toLocaleDateString(LOC(),{day:'numeric',month:'long'})+'. Dein Streak ist eingefroren. Zum Beenden ausschalten.':'Friert deinen Streak ein, solange du weg bist.';
+  $('#vacTog').disabled=!S.vac&&!!vacFree();$('#vacInfo').textContent=vacText();
   const lvl=Math.floor(S.xp/100)+1,inL=S.xp%100;
   $('#lvlName').textContent='Level '+lvl;$('#lvlXp').textContent=inL+' / 100 XP';$('#lvlBar').style.width=inL+'%';
   $('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="pre${S.preset===i?' on':''}" data-p="${i}">${p.n}</button>`).join('');
@@ -2270,7 +2293,7 @@ function homeClick(e){
   else if(d.pd){const a=S.set.dbl,i=a.indexOf(d.pd);i>=0?(a.length>1&&a.splice(i,1)):a.push(d.pd)}
   else if(d.ps){const a=S.set.sgl,i=a.indexOf(d.ps);i>=0?(a.length>1&&a.splice(i,1)):a.push(d.ps)}
   else if(t.id==='resetBtn'){if(t.dataset.sure){const keep={plan:S.plan,set:S.set,preset:S.preset};S=Object.assign(structuredClone(DEF),keep);delete t.dataset.sure;t.textContent='Fortschritt zurücksetzen'}else{t.dataset.sure=1;t.textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{delete t.dataset.sure;t.textContent='Fortschritt zurücksetzen'},4000);return}}
-  else if(t.id==='vacTog'){const td=dayStr();if(S.vac){const d=parseDay(S.vac),y=parseDay(td);y.setDate(y.getDate()-1);S.frozen=S.frozen||[];while(d<=y){S.frozen.push(dayStr(d));d.setDate(d.getDate()+1)}S.frozen=[...new Set(S.frozen)].slice(-180);S.vac=null;S.back=true;save();renderHome();freezeFire(false);return}else{S.vac=td;S.back=false;save();renderHome();freezeFire(true);return}}
+  else if(t.id==='vacTog'){vacTap();return}
   else if(t.id==='startBtn'){startSession();return}
   else if(t.id==='resetAll'){$('#resetModal').classList.remove('hide');$('#rmNo').focus();return}
   else if(t.id==='fireTest'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}const s=liveStreak();streakFire(s,s+1,true);return}
@@ -2442,8 +2465,8 @@ function freezeFire(on){
    <path class="i pi" d="M100 120c6 20 36 36 36 64a36 36 0 0 1-72 0c0-18 10-28 16-40 4 10 8 16 12 16 0-14 2-26 8-40z"/>
   </svg>
   <div class="fnum"><span>${st}</span></div></div>
-  <h2 style="${on?'':'color:#ff9600;text-shadow:0 3px 0 #d97d00'}">${on?'Streak eingefroren!':'Willkommen zurück!'}</h2>
-  <p>${on?(st?`${st===1?'Dein 1 Tag ist':'Deine '+st+' Tage sind'} sicher, solange du weg bist. Erhol dich und hab viel Spaß!`:'Urlaubsmodus ist an. Erhol dich und hab viel Spaß!'):'Die Flamme brennt wieder. Jetzt wird wieder trainiert!'}</p>
+  <h2 style="${on?'':'color:#ff9600;text-shadow:0 3px 0 #d97d00'}">${on?L2('Urlaub ab morgen!','Vacation from tomorrow!'):'Willkommen zurück!'}</h2>
+  <p>${on?(S.days.includes(dayStr())?L2('Ab morgen ist dein Streak eingefroren. Erhol dich und hab viel Spaß!','Your streak is frozen from tomorrow. Relax and have fun!'):L2('Ab morgen ist dein Streak eingefroren. Heute zählt noch, also wirf noch ein paar Darts!','Your streak is frozen from tomorrow. Today still counts, so throw a few more darts!')):'Die Flamme brennt wieder. Jetzt wird wieder trainiert!'}</p>
   <button class="btn ${on?'blue':''}" id="fireGo" style="min-width:220px;${on?'':'background:#ff9600;box-shadow:0 4px 0 #d97d00'}">WEITER</button></div>`;
   f.classList.remove('hide');
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
@@ -2973,6 +2996,7 @@ function mergeRemote(R){
   O.skin=Object.assign({},(newer?L:R).skin||{},B.skin||{});
   O.days=[...new Set([...(L.days||[]),...(R.days||[])])].sort();
   O.frozen=[...new Set([...(L.frozen||[]),...(R.frozen||[])])].sort().slice(-180);
+  O.vacEnd=[L.vacEnd,R.vacEnd].filter(Boolean).sort().pop()||null;
   O.cut=[L.cut,R.cut].filter(Boolean).sort().pop()||null;O.cutAt=O.cut?(O.cut===R.cut?R.cutAt:L.cutAt)||null:null;
   const byAt=(a,b,n)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>x&&x.at&&m.set(x.at,x));return [...m.values()].sort((x,y)=>x.at-y.at).slice(-n)};
   O.sessions=byAt(L.sessions,R.sessions,100);O.games=byAt(L.games,R.games,60);
@@ -3013,7 +3037,7 @@ async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncin
   }catch(e){}
   finally{syncing=null}})();return syncing}
 const trollPend=()=>S.troll&&S.troll.t>(S.trollDone||0);
-async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:bCode(skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(S.vac?'V':'')+(isDev()?S.adb||'':''),S.bsel)})}catch(e){}}
+async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:bCode(skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(vacOn()?'V':'')+(isDev()?S.adb||'':''),S.bsel)})}catch(e){}}
 async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
 /* Weltweit: alle, die diese Woche XP gesammelt haben (Supabase-Funktion dm_world) */
 async function loadWorld(){if(!S.acc)return;const tk=S.acc.token;let w;try{await cloudSync();w=await rpc('dm_world',{p_token:tk,p_week:weekKey()})}catch(e){w={err:/dm_world/.test(e.message)?'Die weltweite Rangliste ist noch nicht freigeschaltet.':e.message}}
@@ -3208,8 +3232,8 @@ let pushMsg='';
 let remT=0,remOK=false;
 function remSoon(){clearTimeout(remT);remT=setTimeout(()=>remPlan().catch(()=>{}),1500)}
 async function remPlan(){const LN=NP.LocalNotifications;if(!LN)return;const ids=[1,2,3,4,5,6,7].map(id=>({id}));await LN.cancel({notifications:ids});
-  if(!S.push||S.vac)return;const n=liveStreak(),done=(S.days||[]).includes(dayStr()),l=[];
-  ids.forEach(({id},k)=>{const at=new Date();at.setDate(at.getDate()+k);at.setHours(19,0,0,0);if(at<=new Date()||!k&&done)return;
+  if(!S.push||vacOn())return;const n=liveStreak(),done=(S.days||[]).includes(dayStr()),l=[];
+  ids.forEach(({id},k)=>{const at=new Date();at.setDate(at.getDate()+k);at.setHours(19,0,0,0);if(at<=new Date()||!k&&done||S.vac&&dayStr(at)>=S.vac)return;
     const risk=n>0&&k===(done?1:0);
     l.push({id,isExactNotification:false,schedule:{at,allowWhileIdle:true},title:risk?L2('🔥 Dein Streak','🔥 Your streak'):'🎯 Dartsman',
       body:risk?n===1?L2('Dein Streak endet heute, wenn du nicht trainierst. Nur 5 Minuten!','Your streak ends today if you don’t train. Just 5 minutes!'):L2(`Dein ${n}-Tage-Streak endet heute, wenn du nicht trainierst. Nur 5 Minuten!`,`Your ${n}-day streak ends today if you don’t train. Just 5 minutes!`)
@@ -3418,7 +3442,7 @@ const BID=Object.fromEntries(BADGES.map(b=>[b.id,b]));
 const bMask=ids=>BADGES.reduce((a,b,i)=>ids.includes(b.id)?a+2**i:a,0).toString(36);
 const bUnmask=m=>{const n=parseInt(m,36)||0;return BADGES.filter((b,i)=>Math.floor(n/2**i)%2).map(b=>b.id)};
 /* Urlaubsmodus: ein V hinter der Badge-Maske sagt den anderen, dass die Flamme blau ist */
-const onVac=p=>p.me?!!S.vac:/(?:^|,)d[\da-z](?:\.[\da-z]){3}(?:g\d+)?b[0-9a-z]+V/.test(p.badges||'');
+const onVac=p=>p.me?vacOn():/(?:^|,)d[\da-z](?:\.[\da-z]){3}(?:g\d+)?b[0-9a-z]+V/.test(p.badges||'');
 /* Kurzform für den Server (dm_sync kürzt auf 40 Zeichen): passen die gewählten Abzeichen nicht mehr rein, steht statt der id ~Stelle da */
 const bCode=(head,sel)=>{const l=[head,...sel].join(',');return l.length<=40?l:[head,...sel.map(id=>'~'+BADGES.findIndex(b=>b.id===id).toString(36))].join(',')};
 const bOfP=p=>{const m=/(?:^|,)d[\da-z](?:\.[\da-z]){3}(?:g\d+)?b([0-9a-z]+)/.exec(p.badges||'');return m?bUnmask(m[1]):String(p.badges||'').split(',').filter(i=>BID[i])};
@@ -3639,7 +3663,7 @@ $('#admin').addEventListener('click',async e=>{const t=e.target.closest('button'
     if(adE.streak!==adCurStreak(adT.data||{}))adStreakDays(d,adE.streak);
     d.adm=Date.now();
     t.disabled=true;
-    try{await rpc('dm_admin_save',{p_token:S.acc.token,p_name:adT.name,p_data:d,p_xp:adE.xp,p_streak:adCurStreak(d),p_badges:bCode(skinCode(d.skin||{})+'g'+Math.min(9999999,Math.max(0,d.gems|0))+'b'+bMask(Object.keys(d.badges||{}))+(d.vac?'V':'')+(String(adT.name).toLowerCase()==='nilithy'?d.adb||'':''),d.bsel||[]),p_week_xp:wk,p_week:weekKey()});
+    try{await rpc('dm_admin_save',{p_token:S.acc.token,p_name:adT.name,p_data:d,p_xp:adE.xp,p_streak:adCurStreak(d),p_badges:bCode(skinCode(d.skin||{})+'g'+Math.min(9999999,Math.max(0,d.gems|0))+'b'+bMask(Object.keys(d.badges||{}))+(vacOn(d)?'V':'')+(String(adT.name).toLowerCase()==='nilithy'?d.adb||'':''),d.bsel||[]),p_week_xp:wk,p_week:weekKey()});
       adMsg=adT.name.toLowerCase()===S.acc.name.toLowerCase()?T('✓ Gespeichert.'):(isEn()?tx(`✓ Saved. ${adT.name} gets it the next time they open the app.`):`✓ Gespeichert. ${adT.name} bekommt es beim nächsten Öffnen der App.`);
       if(adT.name.toLowerCase()===S.acc.name.toLowerCase()){await cloudSync();setGems();$('#tXp').textContent=S.xp;$('#tStreak').textContent=liveStreak()}
       const keep=adMsg;$('#admName').value=adT.name;await admLoad();adMsg=keep;renderAdm()}
@@ -3825,7 +3849,7 @@ function chestSvg(t){const c=chOf(t);return`<svg class="chest" viewBox="0 0 140 
 <path d="M63.5 73.5Q66.5 70.8 70 70.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".8"/>
 </svg>`}
 function setGems(){$('#tGem').textContent=S.gems}
-function streakBroken(){if(!S.last||S.vac||!S.streak||alive())return 0;const gap=dayDiff(parseDay(S.last),parseDay(dayStr()))-1;return gap>=1&&gap<=7?gap:0}
+function streakBroken(){if(!S.last||!S.streak||alive())return 0;const gap=dayDiff(parseDay(S.last),parseDay(dayStr()))-1;return gap>=1&&gap<=7?gap:0}
 let pendT=null;
 /* öffnet alle wartenden Truhen nacheinander; cb läuft, wenn keine mehr da ist */
 let pendCbs=[];
@@ -4182,7 +4206,7 @@ $('#shop').addEventListener('click',e=>{
     if(S.skin[cat]===id)return;beep(NT.C6,.08);S.skin[cat]=id;applySkin();save();if(cat==='pfp')cloudSyncOld();const y=scrollY;renderShop();scrollTo(0,y);outfitSay(cat,id)}});
 /* Streak-Schild: fängt verpasste Tage automatisch ab */
 function useShields(){
-  if(!S.shields||!S.last||S.vac||!S.streak||alive())return;
+  if(!S.shields||!S.last||!S.streak||alive())return;
   const f=frozen(),d=parseDay(S.last),t=parseDay(dayStr()),miss=[];d.setDate(d.getDate()+1);
   while(d<t){const ds=dayStr(d);if(!f.has(ds)&&!S.days.includes(ds))miss.push(ds);d.setDate(d.getDate()+1)}
   if(!miss.length||miss.length>S.shields)return;
@@ -4243,7 +4267,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v218';
+const BUILD='dartsman-v219';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;

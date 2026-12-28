@@ -1074,5 +1074,15 @@ window.DM_LANG={lang:"es",d:{"There is no active Pro plan for your Google accoun
 "Buy everything in the shop first. Items still missing: {0}":"Compra primero toda la tienda. Artículos que faltan: {0}",
 "Whole shop bought!":"¡Tienda completa comprada!",
 "Gold collection unlocked":"Colección de oro desbloqueada",
-"12 golden items are waiting for you at the bottom of the shop":"12 artículos dorados te esperan al final de la tienda"
+"12 golden items are waiting for you at the bottom of the shop":"12 artículos dorados te esperan al final de la tienda",
+"Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.":"¿Terminar de verdad? Después, el modo vacaciones no estará disponible durante 14 días. Toca otra vez para terminar.",
+"Your streak has been frozen since {0}. Switch off when you’re back.":"Tu racha está congelada desde el {0}. Desactívalo cuando vuelvas.",
+"Starts tomorrow. Until then you can simply switch it off again.":"Empieza mañana. Hasta entonces puedes desactivarlo sin más.",
+"Starts tomorrow. Train today to keep your streak.":"Empieza mañana. Entrena hoy para mantener tu racha.",
+"There is a 14-day break after a vacation. Available again from {0}.":"Después de unas vacaciones hay 14 días de pausa. Disponible de nuevo a partir del {0}.",
+"Freezes your streak from tomorrow while you’re away. After that there is a 14-day break.":"Congela tu racha desde mañana mientras estás fuera. Después hay 14 días de pausa.",
+"Vacation from tomorrow!":"¡Vacaciones desde mañana!",
+"Your streak is frozen from tomorrow. Relax and have fun!":"Tu racha se congela desde mañana. ¡Descansa y pásalo bien!",
+"Your streak is frozen from tomorrow. Today still counts, so throw a few more darts!":"Tu racha se congela desde mañana. Hoy todavía cuenta, ¡así que lanza unos dardos más!",
+"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"¿Te vas de viaje? Aquí, en los ajustes, puedes congelar tu racha. Vale desde el día siguiente, y después de unas vacaciones hay 14 días de pausa."
 }};

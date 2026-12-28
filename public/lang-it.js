@@ -1074,5 +1074,15 @@ window.DM_LANG={lang:"it",d:{"There is no active Pro plan for your Google accoun
 "Buy everything in the shop first. Items still missing: {0}":"Prima compra tutto il negozio. Articoli mancanti: {0}",
 "Whole shop bought!":"Negozio comprato per intero!",
 "Gold collection unlocked":"Collezione Oro sbloccata",
-"12 golden items are waiting for you at the bottom of the shop":"12 articoli dorati ti aspettano in fondo al negozio"
+"12 golden items are waiting for you at the bottom of the shop":"12 articoli dorati ti aspettano in fondo al negozio",
+"Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.":"Vuoi davvero terminare? Poi la modalità vacanza non sarà disponibile per 14 giorni. Tocca di nuovo per terminare.",
+"Your streak has been frozen since {0}. Switch off when you’re back.":"La tua serie è congelata dal {0}. Disattiva quando torni.",
+"Starts tomorrow. Until then you can simply switch it off again.":"Inizia domani. Fino ad allora puoi semplicemente disattivarla.",
+"Starts tomorrow. Train today to keep your streak.":"Inizia domani. Allenati oggi per mantenere la serie.",
+"There is a 14-day break after a vacation. Available again from {0}.":"Dopo una vacanza ci sono 14 giorni di pausa. Di nuovo disponibile dal {0}.",
+"Freezes your streak from tomorrow while you’re away. After that there is a 14-day break.":"Congela la tua serie da domani mentre sei via. Dopo ci sono 14 giorni di pausa.",
+"Vacation from tomorrow!":"In vacanza da domani!",
+"Your streak is frozen from tomorrow. Relax and have fun!":"La tua serie è congelata da domani. Riposati e divertiti!",
+"Your streak is frozen from tomorrow. Today still counts, so throw a few more darts!":"La tua serie è congelata da domani. Oggi conta ancora, quindi lancia qualche altra freccetta!",
+"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"Parti? Qui nelle impostazioni puoi congelare la tua serie. Vale dal giorno dopo, e dopo una vacanza ci sono 14 giorni di pausa."
 }};

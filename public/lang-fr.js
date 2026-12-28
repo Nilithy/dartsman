@@ -1074,5 +1074,15 @@ window.DM_LANG={lang:"fr",d:{"There is no active Pro plan for your Google accoun
 "Buy everything in the shop first. Items still missing: {0}":"Achète d'abord toute la boutique. Objets manquants : {0}",
 "Whole shop bought!":"Toute la boutique achetée !",
 "Gold collection unlocked":"Collection Or débloquée",
-"12 golden items are waiting for you at the bottom of the shop":"12 objets dorés t'attendent en bas de la boutique"
+"12 golden items are waiting for you at the bottom of the shop":"12 objets dorés t'attendent en bas de la boutique",
+"Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.":"Vraiment terminer ? Le mode vacances sera ensuite indisponible pendant 14 jours. Touche encore pour terminer.",
+"Your streak has been frozen since {0}. Switch off when you’re back.":"Ta série est gelée depuis le {0}. Désactive à ton retour.",
+"Starts tomorrow. Until then you can simply switch it off again.":"Commence demain. D’ici là, tu peux simplement le désactiver.",
+"Starts tomorrow. Train today to keep your streak.":"Commence demain. Entraîne-toi aujourd’hui pour garder ta série.",
+"There is a 14-day break after a vacation. Available again from {0}.":"Après des vacances, il y a 14 jours de pause. De nouveau disponible à partir du {0}.",
+"Freezes your streak from tomorrow while you’re away. After that there is a 14-day break.":"Gèle ta série dès demain pendant ton absence. Ensuite, il y a 14 jours de pause.",
+"Vacation from tomorrow!":"Vacances dès demain !",
+"Your streak is frozen from tomorrow. Relax and have fun!":"Ta série est gelée dès demain. Repose-toi et amuse-toi bien !",
+"Your streak is frozen from tomorrow. Today still counts, so throw a few more darts!":"Ta série est gelée dès demain. Aujourd’hui compte encore, alors lance quelques fléchettes !",
+"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"Tu pars ? Ici, dans les réglages, tu peux geler ta série. Cela s’applique dès le lendemain, et après des vacances il y a 14 jours de pause."
 }};
