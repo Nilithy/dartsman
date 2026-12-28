@@ -22,12 +22,18 @@ final class AppUITests: XCTestCase {
 
         // Beim ersten Start läuft das Tutorial
         let skip = button("Überspringen", in: web)
-        if skip.waitForExistence(timeout: 60) { skip.tap() }
         let settings = button("Einstellungen", in: web)
-        let home = settings.waitForExistence(timeout: 60)
+        _ = skip.waitForExistence(timeout: 60)
+        // Auf langsamen Servern geht der erste Tipp manchmal verloren, solange die Seite noch einblendet
+        let end = Date().addingTimeInterval(120)
+        while Date() < end, !(settings.exists && settings.isHittable) {
+            if skip.exists && skip.isHittable { skip.tap() }
+            Thread.sleep(forTimeInterval: 2)
+        }
+        let home = settings.exists && settings.isHittable
         shot("start")
         if !home { print(app.debugDescription) }
-        XCTAssertTrue(home, "Der Knopf für die Einstellungen fehlt")
+        XCTAssertTrue(home, "Der Knopf für die Einstellungen fehlt oder ist verdeckt")
         settings.tap()
         let pro = button("Dartsman Pro", in: web)
         XCTAssertTrue(pro.waitForExistence(timeout: 60), "Der Knopf für Pro fehlt")
