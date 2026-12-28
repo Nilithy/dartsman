@@ -2646,7 +2646,7 @@ function renderGame(){
   jumpI=-1;const on=$('#pStrip .pc.on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'});
   const slots=[0,1,2].map(i=>{const d=G.visit[i];return`<div class="slot${d?' f':''}${d&&d.m===3?' t':''}${d&&d.m===2?' d':''}">${d?dname(d):''}</div>`}).join('');
   const vs=G.visit.reduce((a,d)=>a+dval(d),0);
-  let st=`<div class="who"><em style="color:${p.col}">${esc(p.name)}</em> ist dran</div>`;
+  let st=`<div class="who">${p.pid==='me'?`<em style="color:${p.col}">${L2('Du bist dran','You to throw')}</em>`:`<em style="color:${p.col}">${esc(p.name)}</em> ist dran`}</div>`;
   if(G.type==='cricket'){
     const two=false,cell=(q,i,n)=>`<td class="${i===G.cur?'cur':''}${q.mk[n]>=3?' cl':''}"><span class="mk${q.mk[n]>=3?' c':''}">${mkSym(Math.min(3,q.mk[n]))}</span></td>`;
     const numc=n=>{const dead=G.ps.every(q=>q.mk[n]>=3);return`<td class="num${dead?' dead':''}">${n===25?'Bull':n}</td>`};
@@ -2705,7 +2705,7 @@ function applyDart(d){
     if(h&&d.n>=1&&d.n<=20){
       if(own&&!p.kil){p.kh+=h;if(p.kh>=(G.kany?3:1)){p.kil=true;toast(p.pid==='me'?'Du bist Killer!':L2(p.name+' ist Killer!',p.name+' is a killer!'),'#e5383b');beep(NT.G5,.15)}}
       else if(own&&p.kil&&!G.kany){p.score=Math.max(0,p.score-1);toast('Autsch, eigenes Leben!','#e5383b');beep(NT.C5,.2)}
-      else if(p.kil){const o=G.ps.find(q=>q!==p&&q.num===d.n&&q.score>0);if(o){o.score=Math.max(0,o.score-h);beep(NT.C5,.15);toast(o.score?L2(o.name+' verliert ein Leben',o.name+' loses a life'):L2(o.name+' ist raus!',o.name+' is out!'),'#e5383b')}}
+      else if(p.kil){const o=G.ps.find(q=>q!==p&&q.num===d.n&&q.score>0);if(o){o.score=Math.max(0,o.score-h);beep(NT.C5,.15);toast(o.pid==='me'?(o.score?L2('Du verlierst ein Leben','You lose a life'):L2('Du bist raus!','You’re out!')):o.score?L2(o.name+' verliert ein Leben',o.name+' loses a life'):L2(o.name+' ist raus!',o.name+' is out!'),'#e5383b')}}
       const alive=G.ps.filter(q=>q.score>0);
       if(alive.length===1){win(alive[0]);return}
       if(p.score<=0){renderGame();turnSoon(900);G.lock=true;return}
@@ -2718,7 +2718,7 @@ function applyDart(d){
     if(nw>G.target){bust();return}
     p.score=nw;p.total+=v;
     if(nw===G.target){win(p);return}
-    G.ps.forEach(o=>{if(o!==p&&o.score===nw&&nw>0){o.score=0;toast(o.name+' fliegt raus!','#e5383b');beep(NT.C5,.2)}});
+    G.ps.forEach(o=>{if(o!==p&&o.score===nw&&nw>0){o.score=0;toast(o.pid==='me'?L2('Du fliegst raus!','You’re out!'):o.name+' fliegt raus!','#e5383b');beep(NT.C5,.2)}});
   }else{
     if(CN.includes(d.n)){
       const n=d.n,before=p.mk[n];p.mk[n]+=d.m;const extra=Math.max(0,p.mk[n]-Math.max(3,before));
@@ -4185,7 +4185,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v213';
+const BUILD='dartsman-v214';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
