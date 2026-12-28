@@ -1075,7 +1075,6 @@ window.DM_LANG={lang:"fr",d:{"There is no active Pro plan for your Google accoun
 "Whole shop bought!":"Toute la boutique achetée !",
 "Gold collection unlocked":"Collection Or débloquée",
 "12 golden items are waiting for you at the bottom of the shop":"12 objets dorés t'attendent en bas de la boutique",
-"Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.":"Vraiment terminer ? Le mode vacances sera ensuite indisponible pendant 14 jours. Touche encore pour terminer.",
 "Your streak has been frozen since {0}. Switch off when you’re back.":"Ta série est gelée depuis le {0}. Désactive à ton retour.",
 "Starts tomorrow. Until then you can simply switch it off again.":"Commence demain. D’ici là, tu peux simplement le désactiver.",
 "Starts tomorrow. Train today to keep your streak.":"Commence demain. Entraîne-toi aujourd’hui pour garder ta série.",
@@ -1084,5 +1083,11 @@ window.DM_LANG={lang:"fr",d:{"There is no active Pro plan for your Google accoun
 "Vacation from tomorrow!":"Vacances dès demain !",
 "Your streak is frozen from tomorrow. Relax and have fun!":"Ta série est gelée dès demain. Repose-toi et amuse-toi bien !",
 "Your streak is frozen from tomorrow. Today still counts, so throw a few more darts!":"Ta série est gelée dès demain. Aujourd’hui compte encore, alors lance quelques fléchettes !",
-"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"Tu pars ? Ici, dans les réglages, tu peux geler ta série. Cela s’applique dès le lendemain, et après des vacances il y a 14 jours de pause."
+"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"Tu pars ? Ici, dans les réglages, tu peux geler ta série. Cela s’applique dès le lendemain, et après des vacances il y a 14 jours de pause.",
+"Really end vacation mode?":"Vraiment terminer le mode vacances ?",
+"Really turn on vacation mode?":"Vraiment activer le mode vacances ?",
+"You need to train again from today. After that you can’t turn on vacation mode for 14 days.":"Tu dois t’entraîner à nouveau dès aujourd’hui. Ensuite, tu ne pourras pas activer le mode vacances pendant 14 jours.",
+"Your streak is frozen from tomorrow, today still counts. Once you end your vacation, vacation mode is unavailable for 14 days.":"Ta série est gelée dès demain, aujourd’hui compte encore. Une fois tes vacances terminées, le mode vacances est indisponible pendant 14 jours.",
+"Yes, end it":"Oui, terminer",
+"Yes, turn it on":"Oui, activer"
 }};
