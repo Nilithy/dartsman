@@ -1074,5 +1074,15 @@ window.DM_LANG={lang:"pt",d:{"There is no active Pro plan for your Google accoun
 "Buy everything in the shop first. Items still missing: {0}":"Compre toda a loja primeiro. Itens que faltam: {0}",
 "Whole shop bought!":"Loja inteira comprada!",
 "Gold collection unlocked":"Coleção Ouro desbloqueada",
-"12 golden items are waiting for you at the bottom of the shop":"12 itens dourados esperam por você no fim da loja"
+"12 golden items are waiting for you at the bottom of the shop":"12 itens dourados esperam por você no fim da loja",
+"Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.":"Encerrar mesmo? Depois, o modo férias fica indisponível por 14 dias. Toque de novo para encerrar.",
+"Your streak has been frozen since {0}. Switch off when you’re back.":"Sua sequência está congelada desde {0}. Desative quando voltar.",
+"Starts tomorrow. Until then you can simply switch it off again.":"Começa amanhã. Até lá, você pode simplesmente desativar.",
+"Starts tomorrow. Train today to keep your streak.":"Começa amanhã. Treine hoje para manter sua sequência.",
+"There is a 14-day break after a vacation. Available again from {0}.":"Depois das férias há uma pausa de 14 dias. Disponível de novo a partir de {0}.",
+"Freezes your streak from tomorrow while you’re away. After that there is a 14-day break.":"Congela sua sequência a partir de amanhã enquanto você estiver fora. Depois há uma pausa de 14 dias.",
+"Vacation from tomorrow!":"Férias a partir de amanhã!",
+"Your streak is frozen from tomorrow. Relax and have fun!":"Sua sequência fica congelada a partir de amanhã. Descanse e divirta-se!",
+"Your streak is frozen from tomorrow. Today still counts, so throw a few more darts!":"Sua sequência fica congelada a partir de amanhã. Hoje ainda conta, então jogue mais alguns dardos!",
+"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"Vai viajar? Aqui nas configurações você congela sua sequência. Vale a partir do dia seguinte, e depois das férias há uma pausa de 14 dias."
 }};
