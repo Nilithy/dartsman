@@ -41,7 +41,9 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(pro.waitForExistence(timeout: 60), "Der Knopf für Pro fehlt")
         pro.tap()
 
-        let price = button("19,99", in: web)
+        // Die Preiskarten sind Auswahlfelder und keine Knöpfe, deshalb jede Art von Element zulassen.
+        // Ohne Antwort vom App Store steht nirgends ein Betrag, nur ein Strich.
+        let price = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "19,99")).firstMatch
         let found = price.waitForExistence(timeout: 60)
         shot("pro")
         XCTAssertTrue(found, "Der Jahrespreis aus dem App Store fehlt")
