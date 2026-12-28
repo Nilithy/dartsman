@@ -1075,7 +1075,6 @@ window.DM_LANG={lang:"nl",d:{"There is no active Pro plan for your Google accoun
 "Whole shop bought!":"Hele shop gekocht!",
 "Gold collection unlocked":"Goudcollectie vrijgespeeld",
 "12 golden items are waiting for you at the bottom of the shop":"12 gouden items wachten onderaan de shop op je",
-"Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.":"Echt stoppen? Daarna is de vakantiemodus 14 dagen niet beschikbaar. Tik nog een keer om te stoppen.",
 "Your streak has been frozen since {0}. Switch off when you’re back.":"Je streak is bevroren sinds {0}. Zet uit als je terug bent.",
 "Starts tomorrow. Until then you can simply switch it off again.":"Begint morgen. Tot dan kun je hem gewoon weer uitzetten.",
 "Starts tomorrow. Train today to keep your streak.":"Begint morgen. Train vandaag om je streak te houden.",
@@ -1084,5 +1083,11 @@ window.DM_LANG={lang:"nl",d:{"There is no active Pro plan for your Google accoun
 "Vacation from tomorrow!":"Vakantie vanaf morgen!",
 "Your streak is frozen from tomorrow. Relax and have fun!":"Je streak is vanaf morgen bevroren. Rust uit en veel plezier!",
 "Your streak is frozen from tomorrow. Today still counts, so throw a few more darts!":"Je streak is vanaf morgen bevroren. Vandaag telt nog, dus gooi nog een paar darts!",
-"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"Ga je weg? Hier in de instellingen bevries je je streak. Dat geldt vanaf de volgende dag, en na een vakantie is er 14 dagen pauze."
+"Going away? Here in the settings you can freeze your streak. It applies from the next day, and there is a 14-day break after a vacation.":"Ga je weg? Hier in de instellingen bevries je je streak. Dat geldt vanaf de volgende dag, en na een vakantie is er 14 dagen pauze.",
+"Really end vacation mode?":"Vakantiemodus echt stoppen?",
+"Really turn on vacation mode?":"Vakantiemodus echt aanzetten?",
+"You need to train again from today. After that you can’t turn on vacation mode for 14 days.":"Vanaf vandaag moet je weer trainen. Daarna kun je de vakantiemodus 14 dagen niet aanzetten.",
+"Your streak is frozen from tomorrow, today still counts. Once you end your vacation, vacation mode is unavailable for 14 days.":"Je streak is vanaf morgen bevroren, vandaag telt nog. Als je je vakantie stopt, is de vakantiemodus 14 dagen niet beschikbaar.",
+"Yes, end it":"Ja, stoppen",
+"Yes, turn it on":"Ja, aanzetten"
 }};

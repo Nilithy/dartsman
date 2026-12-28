@@ -838,9 +838,21 @@ html:has(body.touring),body.touring{overscroll-behavior:none;touch-action:none}b
 .modal .card{max-width:400px;width:100%;text-align:center;padding:24px}
 .modal h2{font-size:26px;margin:8px 0}
 .modal p{margin:0 0 18px;color:var(--mute)}
+.warnico.vmi{background:var(--b)}.vmi svg{width:36px;height:36px}
 .modal .btns{display:grid;gap:12px}
 .warnico{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--r);color:#fff;font-size:38px;font-weight:900;display:grid;place-items:center}
 </style>
+<div class="modal hide" id="vacModal" role="dialog" aria-modal="true" aria-labelledby="vmT">
+  <div class="card">
+    <div class="warnico vmi" id="vmI"></div>
+    <h2 id="vmT"></h2>
+    <p id="vmP"></p>
+    <div class="btns">
+      <button class="btn ghost" id="vmNo">Abbrechen</button>
+      <button class="btn blue" id="vmYes"></button>
+    </div>
+  </div>
+</div>
 <div class="modal hide" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="rmT">
   <div class="card">
     <div class="warnico">!</div>
@@ -1714,22 +1726,30 @@ const dayDiff=(a,b)=>Math.round((b-a)/864e5);
 const VACGAP=14,vacOn=(d=S)=>!!d.vac&&d.vac<=dayStr();
 function vacFree(){if(!S.vacEnd)return null;const n=dayDiff(parseDay(S.vacEnd),parseDay(dayStr()));if(n<-1||n>=VACGAP)return null;const d=parseDay(S.vacEnd);d.setDate(d.getDate()+VACGAP);return d}
 function vacText(){const f=d=>d.toLocaleDateString(LOC(),{day:'numeric',month:'long'}),free=vacFree();
-  if(vacOn())return vacSure?L2('Wirklich beenden? Danach geht der Urlaubsmodus 14 Tage lang nicht. Tipp nochmal zum Beenden.','Really end it? Vacation mode is then unavailable for 14 days. Tap again to end.')
-    :L2(`Dein Streak ist seit dem ${f(parseDay(S.vac))} eingefroren. Ausschalten, wenn du zurück bist.`,`Your streak has been frozen since ${f(parseDay(S.vac))}. Switch off when you’re back.`);
+  if(vacOn())return L2(`Dein Streak ist seit dem ${f(parseDay(S.vac))} eingefroren. Ausschalten, wenn du zurück bist.`,`Your streak has been frozen since ${f(parseDay(S.vac))}. Switch off when you’re back.`);
   if(S.vac)return S.days.includes(dayStr())?L2('Startet morgen. Bis dahin kannst du ihn einfach wieder ausschalten.','Starts tomorrow. Until then you can simply switch it off again.')
     :L2('Startet morgen. Trainier heute noch, damit dein Streak hält.','Starts tomorrow. Train today to keep your streak.');
   if(free)return L2(`Nach einem Urlaub sind 14 Tage Pause. Wieder verfügbar ab ${f(free)}.`,`There is a 14-day break after a vacation. Available again from ${f(free)}.`);
   return L2('Friert deinen Streak ab morgen ein, solange du weg bist. Danach sind 14 Tage Pause.','Freezes your streak from tomorrow while you’re away. After that there is a 14-day break.')}
-let vacSure=0;
-function vacTap(){const td=dayStr();
-  if(vacOn()){
-    if(!vacSure){vacSure=setTimeout(()=>{vacSure=0;renderHome()},6000);renderHome();return}
-    clearTimeout(vacSure);vacSure=0;
+/* fragt vor dem Einschalten und vor dem Beenden nach. Vor dem ersten Urlaubstag ausschalten hat keine Folgen, da braucht es keine Frage */
+let vacAsk='';
+function vacTap(){
+  if(S.vac&&!vacOn()){S.vac=null;save();renderHome();return}
+  if(!S.vac&&vacFree())return;
+  const off=vacOn();vacAsk=off?'off':'on';
+  $('#vmI').innerHTML=ICESVG;
+  $('#vmT').textContent=off?L2('Urlaubsmodus wirklich beenden?','Really end vacation mode?'):L2('Urlaubsmodus wirklich einschalten?','Really turn on vacation mode?');
+  $('#vmP').textContent=off?L2('Ab heute musst du wieder trainieren. Danach kannst du den Urlaubsmodus 14 Tage lang nicht einschalten.','You need to train again from today. After that you can’t turn on vacation mode for 14 days.')
+    :L2('Dein Streak ist ab morgen eingefroren, heute zählt noch. Wenn du den Urlaub beendest, geht der Urlaubsmodus 14 Tage lang nicht mehr.','Your streak is frozen from tomorrow, today still counts. Once you end your vacation, vacation mode is unavailable for 14 days.');
+  $('#vmYes').textContent=off?L2('Ja, beenden','Yes, end it'):L2('Ja, einschalten','Yes, turn it on');
+  $('#vacModal').classList.remove('hide');$('#vmNo').focus()}
+const closeVM=()=>{vacAsk='';$('#vacModal').classList.add('hide')};
+function vacGo(){const a=vacAsk,td=dayStr();closeVM();
+  if(a==='off'&&vacOn()){
     const d=parseDay(S.vac),t=parseDay(td);S.frozen=S.frozen||[];while(d<t){S.frozen.push(dayStr(d));d.setDate(d.getDate()+1)}
-    S.frozen=[...new Set(S.frozen)].slice(-180);S.vac=null;S.vacEnd=td;S.back=true;save();renderHome();freezeFire(false);return}
-  if(S.vac){S.vac=null;save();renderHome();return}
-  if(vacFree())return;
-  const m=parseDay(td);m.setDate(m.getDate()+1);S.vac=dayStr(m);S.back=false;save();renderHome();freezeFire(true)}
+    S.frozen=[...new Set(S.frozen)].slice(-180);S.vac=null;S.vacEnd=td;S.back=true;save();renderHome();freezeFire(false)}
+  else if(a==='on'&&!S.vac&&!vacFree()){const m=parseDay(td);m.setDate(m.getDate()+1);S.vac=dayStr(m);S.back=false;save();renderHome();freezeFire(true)}
+  else renderHome()}
 function frozen(){const f=new Set(S.frozen||[]);if(S.vac){const d=parseDay(S.vac),t=parseDay(dayStr());while(d<=t){f.add(dayStr(d));d.setDate(d.getDate()+1)}}return f}
 function alive(){if(!S.last)return false;const a=parseDay(S.last),t=parseDay(dayStr()),n=dayDiff(a,t);if(n<=1)return true;const f=frozen();for(let i=1;i<n;i++){const d=new Date(a);d.setDate(a.getDate()+i);if(!f.has(dayStr(d)))return false}return true}
 function liveStreak(){return alive()?S.streak:0}
@@ -2498,9 +2518,9 @@ function streakFire(from,to,preview,next){
   $('#fireGo').onclick=()=>{f.classList.add('hide');f.innerHTML='';if(!$('#home').classList.contains('hide'))renderHome();if(typeof next==='function'){next();return}if(!preview)celebrate();if(S.chests&&S.chests.length)setTimeout(openPending,preview?400:1300)};
 }
 const closeRM=()=>$('#resetModal').classList.add('hide');
-$('#rmNo').onclick=closeRM;
+$('#rmNo').onclick=closeRM;$('#vmNo').onclick=closeVM;$('#vmYes').onclick=vacGo;$('#vacModal').addEventListener('click',e=>{if(e.target.id==='vacModal')closeVM()});
 $('#resetModal').addEventListener('click',e=>{if(e.target.id==='resetModal')closeRM()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeRM();closeVM()}});
 $('#rmYes').onclick=()=>{const lg=S.set.lang;try{localStorage.removeItem('dartlingo')}catch(e){}S=structuredClone(DEF);if(lg)S.set.lang=lg;openBlk=-1;closeRM();renderHome();window.scrollTo(0,0);$('#greet').textContent='Alles zurückgesetzt. Frischer Start!'};
 $('#doneBtn').onclick=()=>{$('#conf').innerHTML='';const got=grantHeld();show('home');renderHome();if(got)setTimeout(openPending,400)};
 $('#done').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
@@ -4254,6 +4274,7 @@ function natBack(){const vis=q=>{const e=$(q);return !!e&&!e.classList.contains(
   if(vis('#chestOv'))return;
   if(vis('#tutOv')||document.body.classList.contains('touring')){endTut();return}
   if(vis('#resetModal')){closeRM();return}
+  if(vis('#vacModal')){closeVM();return}
   if(vis('#frSheet')){$('#frSheet').classList.add('hide');return}
   if(vis('#buyOv')){closeBuy();return}
   for(const id of ['recOv','stOv','proOv','rateOv','profOv'])if(vis('#'+id)){tap('#'+id+' .back');return}
@@ -4267,7 +4288,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v219';
+const BUILD='dartsman-v220';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
