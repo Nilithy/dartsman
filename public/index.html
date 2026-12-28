@@ -186,7 +186,7 @@ body .profov,body .winov{top:env(safe-area-inset-top);box-shadow:0 calc(-1*env(s
 .gtr{transform-box:fill-box;transform-origin:100% 50%;animation:gtr .5s ease-in-out infinite alternate}@keyframes gtr{from{transform:scale(1,1)}to{transform:scale(.78,.86)}}
 .gsec{border:2px solid #ffc800;border-radius:20px;padding:14px 10px 12px;background:linear-gradient(180deg,color-mix(in srgb,#ffc800 16%,var(--card)),var(--card) 60%)}.gsec h3{font-size:14px;font-weight:900;margin:14px 2px 6px}.gsec .bar{margin:2px 0 6px}.gsec .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffc800,#ffe27a)}
 .gsec .gcnt{font-size:14px;font-weight:900;margin:0 0 4px;color:var(--ink)}.gsec .sk svg{max-width:100%}.gsec summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-top:8px;padding:0 14px;border-radius:14px;background:#ffc800;color:#3c2a00;box-shadow:0 4px 0 #c98a00;font-weight:900;cursor:pointer;list-style:none}.gsec summary::-webkit-details-marker{display:none}.gsec summary::before{content:none!important}.gsec summary svg{width:18px;height:18px;flex:none;transition:transform .2s}.gsec details[open] summary svg{transform:rotate(180deg)}.gsec details[open]{padding-bottom:2px}
-.sk .lk{width:13px;height:13px}.sk.glk span{color:var(--mute)}.sk svg.dpv{overflow:visible}
+.sk .lk{width:13px;height:13px}.sk.golk span{color:var(--mute)}.sk svg.dpv{overflow:visible}
 .mz .ln{fill:none;stroke:var(--fig);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 .mz .arm,.mz .fig,.mz .eyes,.mz .board,.mz .pop,.mz .burst,.mz .fx,.mz .fy,.mz .fr{transform-box:view-box}
 .mz .fx,.mz .fy,.mz .fr{transform-origin:0 0}
@@ -3995,7 +3995,7 @@ function renderShop(){
   const cell=(cat,it)=>{const [id,n,price]=it,key=cat+':'+id,own=!price||S.owned[key],on=S.skin[cat]===id,lk=it[4]&&!own&&!goldOpen();
     const sk=Object.assign({},S.skin,{[cat]:id});if(cat==='pat')sk.col='def';const vv=skVars(sk);if(cat==='pat'||!vv['--skfig'])vv['--skfig']='light-dark(#1d1d1d,#f1f7fb)';const v=styleStr(vv);
     const pv=cat==='pfp'?pfpSvg(id,meCol(),(S.acc&&S.acc.name)||'Ich'):cat==='dart'?`<svg class="dpv" viewBox="-24 -14 70 28" style="${v}">${dart('')}</svg>`:`<svg class="mz" viewBox="0 0 200 250" style="${v}">${fig()}</svg>`;
-    return`<button class="sk${on?' on':''}${own?'':' lock'}${lk?' glk':''}" data-sk="${key}">${pv}<b>${n}</b>${on?'<span class="eq">Ausgerüstet</span>':own?'<span class="ow">Ausrüsten</span>':`<span>${lk?LOCKSVG:''}${price} ${GEMSVG}</span>`}</button>`};
+    return`<button class="sk${on?' on':''}${own?'':' lock'}${lk?' golk':''}" data-sk="${key}">${pv}<b>${n}</b>${on?'<span class="eq">Ausgerüstet</span>':own?'<span class="ow">Ausrüsten</span>':`<span>${lk?LOCKSVG:''}${price} ${GEMSVG}</span>`}</button>`};
   const nrm=c=>SHOP[c].filter(i=>!i[4]).map(i=>cell(c,i)).join(''),gn=goldGot(),ga=goldBase().length,gsec=(c,h)=>`<h3>${h}</h3><div class="skgrid">${SHOP[c].filter(i=>i[4]&&!i[5]).map(i=>cell(c,i)).join('')}</div>`;
   el.innerHTML=`<div class="shead2"><h1>Shop</h1><div class="gbal">${GEMSVG}${S.gems}</div></div>
   <section class="shsec"><h2>Power-ups</h2>
@@ -4243,7 +4243,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v217';
+const BUILD='dartsman-v218';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
