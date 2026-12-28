@@ -13,3 +13,14 @@ Der Ordner `iphone/` packt `public/` mit [Capacitor](https://capacitorjs.com) al
 - GitHub Action „TestFlight“ lädt sie zu Apple hoch (braucht das Apple-Entwicklerkonto, siehe Kommentar in der Datei)
 
 Auf einem Mac: `cd iphone && npm ci && npx cap sync ios && npx cap open ios` (Node 24, Xcode 26 oder neuer).
+
+## Android-App
+
+Der Ordner `android/` packt `public/` genauso als Android-App für Google Play ein.
+
+- `android/android`: Gradle-Projekt, Paketname `de.dartsman.app`. `DartsmanPlugin.java` übernimmt Teilen, Bilder speichern und Display anlassen
+- `android/server`: SQL und Edge Function `dartsman-google` für Pro über Google Play. Braucht das Geheimnis `GOOGLE_PLAY_KEY` (JSON eines Google-Dienstkontos)
+- Abo in der Play Console: `dartsman_pro` mit den Basis-Abos `month` und `year`
+- GitHub Action „Android-App bauen und testen“ baut die App, startet sie im Emulator und legt die AAB für den Play Store ab. Die AAB ist nicht unterschrieben, der Schlüssel liegt nicht im Repository
+
+Mit Android Studio: `cd android && npm ci && npx cap sync android && npx cap open android` (Node 24, JDK 21).

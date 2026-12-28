@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Das Symbol der Erinnerungen wird nur über seinen Namen in capacitor.config.json gefunden -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_dartsman" />

@@ -1372,8 +1372,8 @@ function trEn(s){
   return s.replace(EN_RE,(x,pre,m,o,all)=>{let v=EN_M.get(m)??m;if(!/[A-Za-z0-9ÄÖÜäöüß]/.test(all.slice(0,o+pre.length))&&/[A-ZÄÖÜ]/.test(m[0]))v=v[0].toUpperCase()+v.slice(1);return pre+v});
 }
 /* alles außer Deutsch baut auf den englischen Texten auf */
-/* iPhone-App (Ordner iphone/, Capacitor): dieselbe Seite, dazu Apples Bezahlung, Erinnerungen und Vibration vom Gerät */
-const NAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),NP=NAT?Capacitor.Plugins:{};
+/* iPhone-App (Ordner iphone/) und Android-App (Ordner android/), beide mit Capacitor: dieselbe Seite, dazu die Bezahlung des Stores, Erinnerungen und Vibration vom Gerät */
+const NAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),NP=NAT?Capacitor.Plugins:{},AND=NAT&&Capacitor.getPlatform()==='android';
 const WEBURL='https://dartsman.nilithy011.workers.dev/';
 const isEn=()=>(S.set.lang||'de')!=='de';
 const T=s=>isEn()?tr(s):s;
@@ -1809,8 +1809,8 @@ $('#rates').addEventListener('keydown',e=>{const t=e.target.closest('[data-rate]
 /* ===== Dartsman Pro (Preise und Freischaltung stehen in config.js) =====
    Ob jemand Pro hat, entscheidet der Server (dm_pro_status). S.pro ist nur eine Kopie für die Anzeige:
    Reparatur, Statistik-Verlauf und der dritte Schild-Platz werden auf dem Server geprüft. */
-const PRO=Object.assign({month:5,year:19.99,open:false,ios:false,stripe:''},window.DARTSMAN_PRO||{});
-if(NAT){PRO.open=PRO.open||PRO.ios;PRO.stripe=''}   /* in der iPhone-App nur Apples In-App-Kauf */
+const PRO=Object.assign({month:5,year:19.99,open:false,ios:false,android:false,stripe:''},window.DARTSMAN_PRO||{});
+if(NAT){PRO.open=PRO.open||(AND?PRO.android:PRO.ios);PRO.stripe=''}   /* in den Store-Apps nur der Kauf über Apple oder Google */
 /* Wer Pro geschenkt bekommen hat (Admin-Panel), sieht es auch, solange es noch nicht für alle offen ist */
 const isPro=()=>!!(S.acc&&cloudOn()&&S.pro&&S.pro.on&&new Date(S.pro.until)>new Date());
 const proVis=()=>cloudOn()&&(PRO.open||isDev()||isPro());
@@ -1834,34 +1834,42 @@ async function proCall(fn,args){const tk=S.acc.token,r=await rpc(fn,Object.assig
 /* Bezahlen läuft über die Edge Function dartsman-pro, die mit Stripe spricht */
 async function payCall(act,o,fn='dartsman-pro'){const r=await fetch(CL.url.replace(/\/+$/,'')+'/functions/v1/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CL.key},body:JSON.stringify({act,...o})}).catch(()=>null),d=r&&await r.json().catch(()=>null);
   if(!r||!r.ok||!d||d.error)throw new Error(T(d&&d.error||L2('Das hat nicht geklappt. Versuch es gleich nochmal.','That did not work. Please try again in a moment.')));return d}
-let proSynced=false;
-/* ---------- Pro in der iPhone-App: Apples In-App-Kauf ----------
-   Apple unterschreibt jeden Kauf. Die Edge Function dartsman-apple prüft die Unterschrift und trägt das Abo ein,
-   die App selbst schaltet nichts frei. Die Produkte heißen in App Store Connect genauso wie hier. */
-const APID={month:'dartsman_pro_month',year:'dartsman_pro_year'};
+let proSynced=false,gpChk=false;
+/* ---------- Pro in den Store-Apps: In-App-Kauf von Apple oder Google ----------
+   iPhone: Apple unterschreibt jeden Kauf, die Edge Function dartsman-apple prüft die Unterschrift.
+   Android: Die Edge Function dartsman-google fragt mit der Kaufnummer bei Google nach und bestätigt den Kauf dort.
+   Die App selbst schaltet nichts frei. Die Produkte heißen in App Store Connect und in der Play Console genauso wie hier:
+   bei Apple zwei Abos, bei Google ein Abo (GPID) mit den Basis-Abos „month“ und „year“. */
+const APID={month:'dartsman_pro_month',year:'dartsman_pro_year'},GPID='dartsman_pro',STORE=AND?'google':'apple';
 let apProd=null,apBusy=null,apTried=false;
-const apCall=(act,o)=>payCall(act,Object.assign({token:S.acc.token},o),'dartsman-apple');
-function apLoad(){return apBusy||(apBusy=(async()=>{try{const r=await NP.NativePurchases.getProducts({productIdentifiers:Object.values(APID),productType:'subs'}),m={};
-    for(const k in APID){const x=(r.products||[]).find(y=>y.identifier===APID[k]);if(x)m[k]=x}apProd=m.month||m.year?m:null}
-  catch(e){apProd=null;console.warn('App Store:',e.message)}
+const apCall=(act,o)=>payCall(act,Object.assign({token:S.acc.token},o),'dartsman-'+STORE);
+function apLoad(){return apBusy||(apBusy=(async()=>{try{const r=await NP.NativePurchases.getProducts({productIdentifiers:AND?[GPID]:Object.values(APID),productType:'subs'}),m={};
+    for(const k in APID){const x=(r.products||[]).find(y=>AND?y.identifier===k&&!y.offerId:y.identifier===APID[k]);if(x)m[k]=x}apProd=m.month||m.year?m:null}
+  catch(e){apProd=null;console.warn('Store:',e.message)}
   finally{apBusy=null;apTried=true;if(!$('#proOv').classList.contains('hide'))renderPro()}})())}
 /* Kauf zum Server schicken. true = eingetragen */
-async function apSend(x){if(!x||!x.jwsRepresentation)return false;await apCall('sync',{jws:x.jwsRepresentation,canceled:x.willCancel===true});return true}
-/* Laufende Käufe dieses iPhones nachtragen: nach „Käufe wiederherstellen“, nach einer Verlängerung und falls beim Kauf das Netz weg war */
-async function apSync(loud){const r=await NP.NativePurchases.getPurchases({onlyCurrentEntitlements:true}),l=(r.purchases||[]).filter(x=>Object.values(APID).includes(x.productIdentifier));let ok=false,err=null;
+async function apSend(x){if(AND){if(!x||!x.purchaseToken||x.purchaseState!=='1')return false;const r=await apCall('sync',{purchase:x.purchaseToken});return !!r.on}
+  if(!x||!x.jwsRepresentation)return false;await apCall('sync',{jws:x.jwsRepresentation,canceled:x.willCancel===true});return true}
+/* Laufende Käufe dieses Geräts nachtragen: nach „Käufe wiederherstellen“, nach einer Verlängerung und falls beim Kauf das Netz weg war */
+async function apSync(loud){const r=await NP.NativePurchases.getPurchases(AND?{productType:'subs'}:{onlyCurrentEntitlements:true}),l=(r.purchases||[]).filter(x=>AND?x.productIdentifier===GPID:Object.values(APID).includes(x.productIdentifier));let ok=false,err=null;
   for(const x of l)try{ok=await apSend(x)||ok}catch(e){err=e}
-  if(loud&&!ok)throw err||new Error(L2('Für deine Apple-ID läuft gerade kein Pro-Abo.','There is no active Pro plan for your Apple ID.'));return ok}
+  if(loud&&!ok)throw err||new Error(AND?L2('Für dein Google-Konto läuft gerade kein Pro-Abo.','There is no active Pro plan for your Google account.'):L2('Für deine Apple-ID läuft gerade kein Pro-Abo.','There is no active Pro plan for your Apple ID.'));return ok}
 async function apBuy(){const me=await apCall('me');if(me.on)throw new Error(L2('Du hast schon Pro.','You already have Pro.'));
-  let x;try{x=await NP.NativePurchases.purchaseProduct({productIdentifier:APID[proPlan],productType:'subs',quantity:1,appAccountToken:me.uid})}
-  catch(e){if(/cancel/i.test(e.message))return false;
-    if(/pending/i.test(e.message))throw new Error(L2('Der Kauf muss noch bestätigt werden. Danach schaltet sich Pro von selbst frei.','The purchase still needs approval. Pro unlocks by itself after that.'));
+  let x;try{x=await NP.NativePurchases.purchaseProduct(Object.assign({productType:'subs',quantity:1,appAccountToken:me.uid},AND?{productIdentifier:GPID,planIdentifier:proPlan,autoAcknowledgePurchases:false}:{productIdentifier:APID[proPlan]}))}
+  catch(e){if(/cancel/i.test(e.code+e.message))return false;
+    if(e.code==='ITEM_ALREADY_OWNED')return apSync(true);
+    if(/pending/i.test(e.code+e.message))throw new Error(L2('Der Kauf muss noch bestätigt werden. Danach schaltet sich Pro von selbst frei.','The purchase still needs approval. Pro unlocks by itself after that.'));
     throw new Error(L2('Das hat nicht geklappt. Versuch es gleich nochmal.','That did not work. Please try again in a moment.'))}
   try{await apSend(x)}catch(e){throw new Error(L2('Dein Kauf ist angekommen, aber der Server antwortet nicht. Öffne diese Seite gleich nochmal, dann wird Pro freigeschaltet.','Your purchase went through, but the server is not responding. Open this page again in a moment and Pro will unlock.'))}
   return true}
+/* Android: bestätigt wird erst auf dem Server, wenn Pro eingetragen ist */
+if(AND&&NP.NativePurchases)NP.NativePurchases.configure({autoFinishTransactions:false}).catch(()=>{});
 if(NAT&&NP.NativePurchases)NP.NativePurchases.addListener('transactionUpdated',x=>{if(S.acc)apSend(x).then(()=>proLoad(),()=>{})});
 async function proLoad(){if(!cloudOn()||!S.acc)return;
   try{let r=await proCall('dm_pro_status',{});
     if(r.src==='stripe'&&!r.on&&!r.canceled&&!proSynced){proSynced=true;await payCall('sync',{token:S.acc.token}).then(async()=>{r=await proCall('dm_pro_status',{})},()=>{})}
+    /* Google-Abo: Verlängerung, Kündigung oder Erstattung nachfragen, einmal pro Öffnen */
+    if(r.src==='google'&&!gpChk){gpChk=true;await payCall('check',{token:S.acc.token},'dartsman-google').then(async()=>{r=await proCall('dm_pro_status',{})},()=>{})}
     if(NAT&&!r.on&&await apSync().catch(()=>false))r=await proCall('dm_pro_status',{});
     S.pro=r;proErr='';saveRaw()}
   catch(e){if(/function|schema cache|does not exist/i.test(e.message)){proErr=L2('Bitte erst die Datei dartsman-pro.sql in Supabase ausführen.','Please run dartsman-pro.sql in Supabase first.');S.pro=null;saveRaw()}else proErr=e.message}
@@ -1874,7 +1882,7 @@ function proCards(){const h=$('#hPro'),s=$('#setPro'),v=proVis();$('#rateBdg').i
 function openPro(){proMsg='';proIx=0;proHold=Date.now()+PROMS;const o=$('#proOv');o.classList.remove('hide');renderPro();o.scrollTop=0;proLoad();if(NAT&&!apProd)apLoad()}
 /* Pro-Seite: passt auf einen Bildschirm, die Funktionen laufen nacheinander durch (Wischen und Punkte gehen auch) */
 const PROMS=8000;let proIx=0,proHold=0,proAn=null;
-function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},dev=isDev()&&!NAT,apl=p.src==='apple',gift=giftOpen();
+function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},dev=isDev()&&!NAT,apl=p.src==='apple'||p.src==='google',gift=giftOpen();
   const F=[
    [[PICO.stats,L2('Ausführliche Statistiken','In-depth statistics'),L2('Trefferquoten, Average, Trefferbild. Lohnt sich vor allem mit X01.','Hit rates, average and hit map. Most useful if you play X01.')],
     [PICO.bot,L2('Bot auf deinem Niveau','Bot at your level'),on?L2(`Wird mit dir besser. Spielt gerade Ø\u00a0${myAvg().av}.`,`Gets better with you. Currently plays Ø\u00a0${myAvg().av}.`):L2('Spielt immer so gut wie du und wird mit dir besser.','Always plays as well as you and gets better with you.')],
@@ -1882,7 +1890,7 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},dev=isDev()&&!NA
    [[chestSvg('pro'),L2('Monatliche Truhe','Monthly chest'),on?(gift?L2('Liegt für dich bereit.','Ready for you.'):L2('Die nächste gibt es am ','Next one on ')+proDay(giftNext())+'.'):L2(`Jeden Monat ${PROCH.g[0]} Gems und ein Streak-Schild.`,`${PROCH.g[0]} gems and a streak shield every month.`)],
     [PICO.repair,L2('Kostenlose Streak-Reparatur','Free streak repair'),on?(p.rep?L2('Für diesen Monat noch verfügbar.','Still available this month.'):L2('Wieder da am ','Back on ')+proDay(parseDay(p.next))+'.'):L2('Einmal im Monat, ohne Gems.','Once a month, no gems needed.')],
     [PICO.shield,L2('Ein Streak-Schild mehr','One extra streak shield'),on?L2(`${S.shields} von 3 Plätzen belegt.`,`${S.shields} of 3 slots filled.`):L2('3 Plätze statt 2.','3 slots instead of 2.')]]];
-  /* iPhone: Preise kommen aus dem App Store, je nach Land in anderer Währung */
+  /* Store-Apps: Preise kommen aus dem Store, je nach Land in anderer Währung */
   const ap=NAT?apProd||{}:null,am=ap?ap.month&&ap.month.price:PRO.month,ay=ap?ap.year&&ap.year.price:PRO.year,sv=am&&ay?Math.floor((1-ay/(12*am))*100):0,
     pr=k=>ap?ap[k]?ap[k].priceString:'–':eur(PRO[k]),
     perM=ap?ay?(ay/12).toLocaleString(LOC(),{style:'currency',currency:ap.year.currencyCode||'EUR'}):'':eur(PRO.year/12);
@@ -1895,7 +1903,7 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},dev=isDev()&&!NA
    ${on?`${gift?`<button class="btn prowide" data-gift="1" style="background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${L2('GESCHENK ÖFFNEN','OPEN GIFT')}</button>`:''}
      <button class="btn blue prowide" data-pro="stats">${L2('STATISTIKEN','STATISTICS')}</button>
      ${p.src==='gift'?`<div class="card prosub"><div><b>${L2('Pro geschenkt','Gifted Pro')}</b><small>${L2('Läuft bis ','Active until ')}${proDay(p.until)}</small></div></div>`:`<div class="card prosub"><div><b>${p.plan==='year'?L2('Jahresabo','Yearly plan'):L2('Monatsabo','Monthly plan')}${apl?'':' · '+eur(PRO[p.plan])}</b><small>${p.canceled?L2('Gekündigt, läuft bis ','Cancelled, active until '):p.src==='test'?L2('Test läuft bis ','Test runs until '):L2('Verlängert sich am ','Renews on ')}${new Date(p.until).toLocaleDateString(LOC(),{day:'numeric',month:'numeric',year:'numeric'})}</small></div>
-     ${apl?NAT?`<button class="linkbtn" data-pact="apmanage">${L2('Abo verwalten','Manage plan')}</button>`:`<small>${L2('Kündigen kannst du auf dem iPhone in den Einstellungen unter Abonnements.','You can cancel on your iPhone in Settings under Subscriptions.')}</small>`:`<button class="linkbtn" data-pact="${p.canceled?'resume':'cancel'}">${p.canceled?L2('Kündigung zurücknehmen','Undo cancellation'):L2('Abo kündigen','Cancel plan')}</button>`}</div>`}`
+     ${apl?NAT&&p.src===STORE?`<button class="linkbtn" data-pact="apmanage">${L2('Abo verwalten','Manage plan')}</button>`:`<small>${p.src==='google'?L2('Kündigen kannst du bei Google Play unter „Abos“.','You can cancel in Google Play under Subscriptions.'):L2('Kündigen kannst du auf dem iPhone in den Einstellungen unter Abonnements.','You can cancel on your iPhone in Settings under Subscriptions.')}</small>`:`<button class="linkbtn" data-pact="${p.canceled?'resume':'cancel'}">${p.canceled?L2('Kündigung zurücknehmen','Undo cancellation'):L2('Abo kündigen','Cancel plan')}</button>`}</div>`}`
    :`<div class="proplans">${plan('year',L2('Jährlich','Yearly'),pr('year'),NAT?L2('pro Jahr','per year'):L2(`${perM} pro Monat`,`${perM} per month`),sv>0?L2(`${sv} % sparen`,`Save ${sv}%`):'')}${plan('month',L2('Monatlich','Monthly'),pr('month'),L2('pro Monat','per month'),'')}</div>
      ${NAT?apPay():`<div class="propay${xpWait()?' wait':''}"><div id="proXp"></div><button class="linkbtn proalt" data-pact="buy">${L2('Andere Zahlungsart','Other payment method')}</button><button class="btn prowide" data-pact="buy"${dev&&S.acc&&!proErr?'':' disabled'}>${dev?L2('ZUR TESTBEZAHLUNG','TO TEST PAYMENT'):L2('BALD VERFÜGBAR','COMING SOON')}</button></div>`}`}
    <p class="promsg" role="status">${esc(proMsg||proErr)}</p>
@@ -1905,13 +1913,13 @@ function renderPro(){const o=$('#proOv'),on=isPro(),p=S.pro||{},dev=isDev()&&!NA
   c.addEventListener('scroll',()=>{const w=c.clientWidth;if(!w||proAn&&proAn.c===c)return;const n=F.length,k=Math.round(c.scrollLeft/w);if(k%n!==proIx){proIx=k%n;proDots()}
     if(k===n&&Math.abs(c.scrollLeft-n*w)<2)c.scrollLeft=0},{passive:true});
   ['pointerdown','touchstart','focus','wheel'].forEach(v=>c.addEventListener(v,()=>{proHold=Date.now()+PROMS},{passive:true}))}
-/* Kaufbereich der iPhone-App. Apple verlangt hier Laufzeit, Preis, Verlängerung, Nutzungsbedingungen, Datenschutz und „Wiederherstellen“ */
+/* Kaufbereich der Store-Apps. Apple verlangt hier Laufzeit, Preis, Verlängerung, Nutzungsbedingungen, Datenschutz und „Wiederherstellen“ */
 function apPay(){const y=apProd&&apProd[proPlan];
   return `<div class="propay">${!S.acc?`<button class="btn prowide" data-pact="apacc">${L2('ACCOUNT ERSTELLEN','CREATE ACCOUNT')}</button><p class="note apnote">${L2('Pro gehört zu deinem Account, damit es auf allen deinen Geräten geht.','Pro belongs to your account so it works on all your devices.')}</p>`
    :y?`<button class="btn prowide" data-pact="apbuy">${L2('PRO HOLEN','GET PRO')}</button>`
-   :`<button class="btn prowide" data-pact="apretry"${apTried?'':' disabled'}>${apTried?L2('NOCHMAL VERSUCHEN','TRY AGAIN'):L2('EINEN MOMENT …','ONE MOMENT …')}</button>${apTried?`<p class="note apnote">${L2('Der App Store antwortet gerade nicht.','The App Store is not responding right now.')}</p>`:''}`}
-   ${y?`<p class="note apnote">${proPlan==='year'?L2(`Dartsman Pro, 1 Jahr für ${y.priceString}.`,`Dartsman Pro, 1 year for ${y.priceString}.`):L2(`Dartsman Pro, 1 Monat für ${y.priceString}.`,`Dartsman Pro, 1 month for ${y.priceString}.`)} ${L2('Verlängert sich automatisch, bis du kündigst. Das geht bis 24 Stunden vor Ablauf in den iPhone-Einstellungen.','Renews automatically until you cancel. You can do that in your iPhone settings up to 24 hours before it ends.')}</p>`:''}
-   <p class="aplinks">${S.acc?`<button class="linkbtn" data-pact="aprestore">${L2('Käufe wiederherstellen','Restore purchases')}</button>`:''}<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">${L2('Nutzungsbedingungen','Terms of use')}</a><a href="datenschutz.html">${L2('Datenschutz','Privacy')}</a></p></div>`}
+   :`<button class="btn prowide" data-pact="apretry"${apTried?'':' disabled'}>${apTried?L2('NOCHMAL VERSUCHEN','TRY AGAIN'):L2('EINEN MOMENT …','ONE MOMENT …')}</button>${apTried?`<p class="note apnote">${AND?L2('Google Play antwortet gerade nicht.','Google Play is not responding right now.'):L2('Der App Store antwortet gerade nicht.','The App Store is not responding right now.')}</p>`:''}`}
+   ${y?`<p class="note apnote">${proPlan==='year'?L2(`Dartsman Pro, 1 Jahr für ${y.priceString}.`,`Dartsman Pro, 1 year for ${y.priceString}.`):L2(`Dartsman Pro, 1 Monat für ${y.priceString}.`,`Dartsman Pro, 1 month for ${y.priceString}.`)} ${AND?L2('Verlängert sich automatisch, bis du kündigst. Das geht jederzeit in Google Play unter „Abos“.','Renews automatically until you cancel. You can do that anytime in Google Play under Subscriptions.'):L2('Verlängert sich automatisch, bis du kündigst. Das geht bis 24 Stunden vor Ablauf in den iPhone-Einstellungen.','Renews automatically until you cancel. You can do that in your iPhone settings up to 24 hours before it ends.')}</p>`:''}
+   <p class="aplinks">${S.acc?`<button class="linkbtn" data-pact="aprestore">${L2('Käufe wiederherstellen','Restore purchases')}</button>`:''}${AND?'':`<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">${L2('Nutzungsbedingungen','Terms of use')}</a>`}<a href="datenschutz.html">${L2('Datenschutz','Privacy')}</a></p></div>`}
 /* Apple Pay und Google Pay direkt auf der Pro-Seite: Der Knopf kommt von Stripe und zeigt sich nur, wenn das Gerät es kann.
    Sonst bleibt der grüne Knopf zur Bezahlseite. Braucht den veröffentlichbaren Schlüssel in config.js. */
 let xpLib=null;const xpC={};
@@ -1960,9 +1968,12 @@ $('#proOv').addEventListener('click',async e=>{const t=e.target.closest('button'
   try{
     if(a==='buy'){t.textContent=L2('EINEN MOMENT …','ONE MOMENT …');await cloudSync();const r=await payCall('checkout',{token:S.acc.token,plan:proPlan,lang:isEn()?'en':'de',origin:location.origin});location.href=r.url;return}
     if(a==='apretry'){apTried=false;await apLoad();return}
-    if(a==='apmanage'){await NP.NativePurchases.manageSubscriptions();await apSync().catch(()=>{});await proLoad();return}
+    if(a==='apmanage'){await NP.NativePurchases.manageSubscriptions();
+      /* Android: Google Play liegt jetzt über der App, nachgefragt wird erst beim Zurückkommen */
+      if(AND){document.addEventListener('visibilitychange',function f(){if(document.hidden)return;document.removeEventListener('visibilitychange',f);gpChk=false;proLoad()});return}
+      await apSync().catch(()=>{});await proLoad();return}
     if(a==='aprestore'||a==='apbuy'){t.textContent=L2('EINEN MOMENT …','ONE MOMENT …');
-      if(a==='apbuy'){await cloudSync();if(!await apBuy())return}else{await NP.NativePurchases.restorePurchases().catch(()=>{throw new Error(L2('Das hat nicht geklappt. Versuch es gleich nochmal.','That did not work. Please try again in a moment.'))});await apSync(true)}
+      if(a==='apbuy'){await cloudSync();if(!await apBuy())return}else{if(!AND)await NP.NativePurchases.restorePurchases().catch(()=>{throw new Error(L2('Das hat nicht geklappt. Versuch es gleich nochmal.','That did not work. Please try again in a moment.'))});await apSync(true)}
       stData=null;await proLoad();if(isPro())$('#proOv').scrollTop=0;return}
     let r;if(S.pro&&S.pro.src==='stripe'&&a!=='free'){await payCall(a,{token:S.acc.token});r=await proCall('dm_pro_status',{})}
     else r=await proCall('dm_pro_test',{p_act:a==='free'?'buy':a,p_plan:proPlan});
@@ -2076,10 +2087,14 @@ async function recShow(m){recM=m;recBlob=null;recMsg='';const tok=++recTok;
   const b=await recDraw(c);if(tok!==recTok)return;if(b){if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(b);recBlob=b}else recErr=L2('Das Bild konnte nicht erstellt werden.','The image could not be created.');renderRec()}
 const recFile=()=>new File([recBlob],`dartsman-${recM}.png`,{type:'image/png'});
 /* iPhone und iPad: ein Download landet dort immer in „Dateien“. In die Fotos geht es nur über das Teilen-Menü („Bild sichern“), und das nur ohne Text oder Link dabei */
-async function recShare(sv){try{await navigator.share({files:[recFile()]})}catch(er){if(er.name==='AbortError'||er.name==='InvalidStateError')return;
+/* Android-App: Das Bild geht als Daten an die App, die es in die Galerie legt oder das Teilen-Menü öffnet */
+const recData=()=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(recBlob)});
+async function recNat(sv){try{const o={data:await recData(),name:`dartsman-${recM}.png`};if(sv){await NP.Dartsman.saveImage(o);recMsg=L2('Das Bild ist in deiner Galerie.','The image is in your gallery.')}else{recMsg='';await NP.Dartsman.share(o)}}
+  catch(e){recMsg=sv?L2('Speichern hat nicht geklappt. Nimm stattdessen „Teilen“.','Saving did not work. Use “Share” instead.'):L2('Teilen hat nicht geklappt. Speicher das Bild und verschick es dann.','Sharing did not work. Save the image and send it instead.')}renderRec()}
+async function recShare(sv){if(AND)return recNat(sv);try{await navigator.share({files:[recFile()]})}catch(er){if(er.name==='AbortError'||er.name==='InvalidStateError')return;
   recMsg=sv?recHold():L2('Teilen hat nicht geklappt. Speicher das Bild und verschick es dann.','Sharing did not work. Save the image and send it instead.');renderRec()}}
 const recHold=()=>L2('Halte das Bild oben gedrückt und tippe auf „In Fotos sichern“.','Touch and hold the image above, then tap “Save to Photos”.');
-function renderRec(){const o=$('#recOv'),c=recD&&!recErr?recCalc(recM):null,cur=giftMonth(),can=recBlob&&navigator.canShare&&navigator.canShare({files:[recFile()]});
+function renderRec(){const o=$('#recOv'),c=recD&&!recErr?recCalc(recM):null,cur=giftMonth(),can=recBlob&&(AND||navigator.canShare&&navigator.canShare({files:[recFile()]}));
   o.innerHTML=`<div class="profwrap" data-notr><div class="rhead"><button class="back" data-rc="close" aria-label="${L2('Zurück','Back')}">←</button><h1>${L2('Monatsrückblick','Monthly recap')}</h1>${PROB}</div>
    <div class="recnav"><button data-rc="-1" aria-label="${L2('Monat davor','Previous month')}"${recM<=recShift(cur,-12)?' disabled':''}>‹</button><b>${recName(recM,1)}${recM===cur?L2(' (bis jetzt)',' (so far)'):''}</b><button data-rc="1" aria-label="${L2('Monat danach','Next month')}"${recM>=cur?' disabled':''}>›</button></div>
    ${recErr?`<p class="mute">${esc(recErr)}</p><button class="btn ghost prowide" data-rc="retry">${L2('NOCHMAL VERSUCHEN','TRY AGAIN')}</button>`:c&&!c.has?`<div class="card" style="text-align:center"><svg class="mz idle" viewBox="0 0 200 250" style="width:96px" aria-hidden="true">${fig()}</svg><p class="mute" style="margin:6px 0 0">${L2('In diesem Monat ist noch nichts gespeichert. Trainier oder spiel eine Runde, dann füllt sich deine Karte.','Nothing saved for this month yet. Practice or play a round to fill your card.')}</p></div>`
@@ -2090,6 +2105,7 @@ $('#recOv').addEventListener('click',e=>{const t=e.target.closest('[data-rc]');i
   if(k==='close'){recTok++;$('#recOv').classList.add('hide')}
   else if(k==='retry')openRec(recM,true);
   else if(k==='1'||k==='-1'){if(recD)recShow(recShift(recM,+k))}
+  else if(k==='save'&&AND)recShare(true);
   else if(k==='save'&&isIOS()){const f=[recFile()];if(navigator.canShare&&navigator.canShare({files:f}))recShare(true);else{recMsg=recHold();renderRec()}}
   else if(k==='save'){const a=document.createElement('a');a.href=recUrl;a.download=`dartsman-${recM}.png`;document.body.appendChild(a);a.click();a.remove()}
   else if(k==='share')recShare()});
@@ -2265,9 +2281,11 @@ function beep(f=880,dur=.15,when=0,vol=1){if(!S.set.sound||!AC)return;try{
   [[1,1],[2,.12]].forEach(([m,v])=>{const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.value=f*m;og.gain.value=v;o.connect(og);og.connect(g);o.start(t);o.stop(t+len+.05)});
 }catch(e){}}
 const arp=(ns,gap=.1,at=0,dur=.14)=>ns.forEach((n,i)=>beep(NT[n],dur,at+i*gap));
-const vib=p=>{if(!S.set.vibe)return;if(NAT){natVib(p);return}if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const vib=p=>{if(!S.set.vibe)return;if(NAT&&!AND){natVib(p);return}if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 /* iPhone: Muster wie bei navigator.vibrate (an, aus, an …), jedes „an“ wird ein kurzer Tipper */
 function natVib(p){let t=0;(Array.isArray(p)?p:[p]).forEach((ms,i)=>{if(i%2===0){const style=ms>=100?'HEAVY':ms>=40?'MEDIUM':'LIGHT';setTimeout(()=>NP.Haptics&&NP.Haptics.impact({style}).catch(()=>{}),t)}t+=ms})}
+/* Android: Display anlassen übernimmt die App selbst */
+if(AND&&NP.Dartsman)try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{await NP.Dartsman.awake({on:true});return{release:()=>NP.Dartsman.awake({on:false})}}}})}catch(e){}
 async function getWake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(R&&!R.paused&&document.visibilityState==='visible')getWake()});
 
@@ -3028,7 +3046,7 @@ $('#fBody').addEventListener('click',async e=>{
   if(t.dataset.rqx){const id=t.dataset.rqx;try{await rpc('dm_request_cancel',{p_token:S.acc.token,p_id:id});if(fReq)fReq.out=fReq.out.filter(x=>x.id!==id);renderFriends()}catch(er){alertMsg(er.message)}return}
   if(t.dataset.rm){const p=fBoard.find(x=>x.id===t.dataset.rm);if(t.dataset.sure){try{await rpc('dm_remove_friend',{p_token:S.acc.token,p_id:t.dataset.rm});fBoard=fBoard.filter(x=>x.id!==t.dataset.rm);renderFriends()}catch(er){alertMsg(er.message)}}else{t.dataset.sure=1;t.textContent='?';t.title=(p?p.name:'')+' wirklich entfernen?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×'}},2500)}return}
   if(t.id==='pColBtn'){colSheet();return}
-  if(t.id==='fShare'){const txt=T('Lass uns in Dartsman um XP wetteifern! Mein Freundescode:')+' '+S.acc.code;try{if(navigator.share){await navigator.share({title:'Dartsman',text:txt,url:NAT?WEBURL:location.protocol.startsWith('http')?location.origin+location.pathname:undefined});return}}catch(er){if(er.name==='AbortError')return}try{await navigator.clipboard.writeText(S.acc.code);t.textContent='Kopiert ✓';setTimeout(()=>{if(t.isConnected)t.textContent='Teilen'},1800)}catch(er){}return}
+  if(t.id==='fShare'){const txt=T('Lass uns in Dartsman um XP wetteifern! Mein Freundescode:')+' '+S.acc.code;if(AND){NP.Dartsman.share({text:txt+'\n'+WEBURL}).catch(()=>{});return}try{if(navigator.share){await navigator.share({title:'Dartsman',text:txt,url:NAT?WEBURL:location.protocol.startsWith('http')?location.origin+location.pathname:undefined});return}}catch(er){if(er.name==='AbortError')return}try{await navigator.clipboard.writeText(S.acc.code);t.textContent='Kopiert ✓';setTimeout(()=>{if(t.isConnected)t.textContent='Teilen'},1800)}catch(er){}return}
   if(t.id==='fOut'){if(t.dataset.sure){try{pushOff(true)}catch(er){}S.acc=null;S.pro=null;stData=null;fixSkin();applySkin();syncMeName();fBoard=fWorld=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Wirklich abmelden?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Abmelden'}},2500)}return}
   if(t.id==='fDel'){if(t.dataset.sure){try{await rpc('dm_delete',{p_token:S.acc.token})}catch(er){delete t.dataset.sure;t.textContent='Account löschen';if(S.acc){alertMsg(er.message);const m=$('#fAddMsg');m&&m.scrollIntoView({block:'center'});return}}S.acc=null;S.pro=null;stData=null;fixSkin();applySkin();syncMeName();fBoard=fWorld=null;save();renderFriends()}else{t.dataset.sure=1;t.textContent='Sicher? Nochmal tippen';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Account löschen'}},3000)}return}
 });
@@ -3154,21 +3172,22 @@ const pushKey=()=>{const s=DARTSMAN_CLOUD.vapid.replace(/-/g,'+').replace(/_/g,'
 async function pushReg(){return await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('sw')),6000))])}
 async function pushSave(sub){const j=sub.toJSON();await rpc('dm_push_save',{p_token:S.acc.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Berlin',p_lang:isEn()?'en':'de'});S.push=j.endpoint;saveRaw()}
 let pushMsg='';
-/* iPhone-App: Die Abend-Erinnerung um 19 Uhr plant das Gerät selbst für die nächsten 7 Tage, ohne Server und ohne Account.
-   Bei jedem Speichern wird neu geplant, heute fällt weg, sobald trainiert ist. */
+/* Store-Apps: Die Abend-Erinnerung um 19 Uhr plant das Gerät selbst für die nächsten 7 Tage, ohne Server und ohne Account.
+   Bei jedem Speichern wird neu geplant, heute fällt weg, sobald trainiert ist.
+   Android: isExactNotification muss false sein, sonst öffnet jedes Planen die System-Einstellung für Wecker. */
 let remT=0,remOK=false;
 function remSoon(){clearTimeout(remT);remT=setTimeout(()=>remPlan().catch(()=>{}),1500)}
 async function remPlan(){const LN=NP.LocalNotifications;if(!LN)return;const ids=[1,2,3,4,5,6,7].map(id=>({id}));await LN.cancel({notifications:ids});
   if(!S.push||S.vac)return;const n=liveStreak(),done=(S.days||[]).includes(dayStr()),l=[];
   ids.forEach(({id},k)=>{const at=new Date();at.setDate(at.getDate()+k);at.setHours(19,0,0,0);if(at<=new Date()||!k&&done)return;
     const risk=n>0&&k===(done?1:0);
-    l.push({id,schedule:{at},title:risk?L2('🔥 Dein Streak','🔥 Your streak'):'🎯 Dartsman',
+    l.push({id,isExactNotification:false,schedule:{at,allowWhileIdle:true},title:risk?L2('🔥 Dein Streak','🔥 Your streak'):'🎯 Dartsman',
       body:risk?n===1?L2('Dein Streak endet heute, wenn du nicht trainierst. Nur 5 Minuten!','Your streak ends today if you don’t train. Just 5 minutes!'):L2(`Dein ${n}-Tage-Streak endet heute, wenn du nicht trainierst. Nur 5 Minuten!`,`Your ${n}-day streak ends today if you don’t train. Just 5 minutes!`)
         :L2('Dein Board wartet auf dich. 5 Minuten reichen!','Your board is waiting for you. 5 minutes is enough!')})});
   if(l.length)await LN.schedule({notifications:l})}
 async function remOn(){pushMsg='';let p;try{p=await NP.LocalNotifications.requestPermissions()}catch(e){p={}}remOK=p.display==='granted';
-  if(remOK){S.push='ios';saveRaw();await remPlan().catch(()=>{});pushMsg=T('Erinnerungen sind an! 🔔')}
-  else pushMsg=L2('Benachrichtigungen sind aus. Erlaube sie in den iPhone-Einstellungen unter Dartsman.','Notifications are off. Allow them in your iPhone settings under Dartsman.');
+  if(remOK){S.push=AND?'android':'ios';saveRaw();await remPlan().catch(()=>{});pushMsg=T('Erinnerungen sind an! 🔔')}
+  else pushMsg=AND?L2('Benachrichtigungen sind aus. Erlaube sie in den Handy-Einstellungen unter Apps → Dartsman.','Notifications are off. Allow them in your phone settings under Apps → Dartsman.'):L2('Benachrichtigungen sind aus. Erlaube sie in den iPhone-Einstellungen unter Dartsman.','Notifications are off. Allow them in your iPhone settings under Dartsman.');
   renderPush();renderPushAsk();return remOK}
 /* ---------- Browser oder Web-App? Im Browser bittet Dartsman darum, ihn als App hinzuzufügen ---------- */
 /* instLate: beim Öffnen gab es noch keinen Hinweis, der Browser meldet das Installieren aber oft erst kurz danach */
@@ -3519,10 +3538,10 @@ function adStreakDays(d,N){const today=dayStr(),days=new Set(d.days||[]);let fr=
 function adCurStreak(d){const keep=S;try{S=Object.assign(structuredClone(DEF),structuredClone(d||{}));if(!S.days)S.days=[];recompute();return liveStreak()}finally{S=keep}}
 const ago=t=>{if(!t)return '–';const d=new Date(t);return d.toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})};
 /* Pro verschenken: ein Monat pro Tipp, gilt sofort und unabhängig von „Änderungen speichern“ */
-function admProHtml(){const p=adPro,paid=p&&p.on&&(p.src==='stripe'||p.src==='apple'),dis=!p||adProBusy||paid?' disabled':'';
+function admProHtml(){const p=adPro,paid=p&&p.on&&['stripe','apple','google'].includes(p.src),dis=!p||adProBusy||paid?' disabled':'';
   return `<div class="pnov" id="admPro" style="margin:10px 0"><div><b>⭐ Dartsman Pro</b><br><small class="mute">${!p?(adProMsg?'':'Lade…'):p.on?`${paid?'Bezahltes Abo':p.src==='test'?'Test':'Geschenkt'}, läuft bis ${ago(p.until)}`:'Hat kein Pro'}</small></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-adpro="give"${dis} style="flex:1;min-height:44px;padding:0 8px;font-size:15px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">${p&&p.on?'+1 MONAT':'1 MONAT SCHENKEN'}</button>${p&&p.on?`<button class="btn" data-adpro="take"${dis} style="flex:1;min-height:44px;padding:0 8px;font-size:15px;background:#e5484d;box-shadow:0 4px 0 #a8282c">WEGNEHMEN</button>`:''}</div>
-   ${paid?'<small class="mute">Bezahlte Abos laufen über '+(p.src==='apple'?'Apple':'Stripe')+' und lassen sich hier nicht ändern.</small>':''}${adProMsg?`<p class="note" style="margin:0" role="status">${esc(adProMsg)}</p>`:''}</div>`}
+   ${paid?'<small class="mute">Bezahlte Abos laufen über '+({apple:'Apple',google:'Google Play'}[p.src]||'Stripe')+' und lassen sich hier nicht ändern.</small>':''}${adProMsg?`<p class="note" style="margin:0" role="status">${esc(adProMsg)}</p>`:''}</div>`}
 async function admProDo(act){if(!adT||adProBusy)return;const n=adT.name;adProBusy=true;adProMsg='';if(act!=='get')renderAdm();
   try{const r=await rpc('dm_admin_pro',{p_token:S.acc.token,p_name:n,p_act:act});if(adT&&adT.name===n){adPro=r;adProMsg=act==='give'?`✓ ${n} hat jetzt Pro.`:act==='take'?`✓ ${n} hat kein Pro mehr.`:''}
     if(act!=='get'&&n.toLowerCase()===S.acc.name.toLowerCase())proLoad()}
@@ -4147,11 +4166,26 @@ try{useShields()}catch(e){}
 renderHome();show('home');try{applyLang()}catch(e){}
 mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,NAT?300:5000);if(NAT)document.querySelectorAll('.legalbox a').forEach(a=>a.removeAttribute('target'));try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
+/* ---------- Android: Zurück-Taste ----------
+   Schließt zuerst, was offen liegt, geht dann eine Seite zurück und legt die App auf der Startseite in den Hintergrund. */
+function natBack(){const vis=q=>{const e=$(q);return !!e&&!e.classList.contains('hide')},tap=q=>{const b=$(q);if(b)b.click()};
+  if(vis('#chestOv'))return;
+  if(vis('#tutOv')||document.body.classList.contains('touring')){endTut();return}
+  if(vis('#resetModal')){closeRM();return}
+  if(vis('#frSheet')){$('#frSheet').classList.add('hide');return}
+  if(vis('#buyOv')){closeBuy();return}
+  for(const id of ['recOv','stOv','proOv','rateOv','profOv'])if(vis('#'+id)){tap('#'+id+' .back');return}
+  if(vis('#winOv')){tap('#winOv #qgGo,#winOv #qGo');return}   /* „Weiterspielen“, sonst bleibt der Endbildschirm */
+  for(const [m,b] of [['sess','quit'],['game','gQuit'],['buddy','bdQuit'],['done','doneBtn']])if(vis('#'+m)){tap('#'+b);return}
+  if(vis('#home')){NP.App.minimizeApp();return}
+  const b=['settings','admin','inbox','play'].find(m=>vis('#'+m));if(b&&$('#'+b+' .ptop .back'))tap('#'+b+' .ptop .back');else tap('[data-tab="home"]')}
+if(AND&&NP.App)NP.App.addListener('backButton',natBack);
+
 /* ---------- Auto-Update: jede Minute und bei jedem Öffnen nach neuer Version schauen ----------
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v212';
+const BUILD='dartsman-v213';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;

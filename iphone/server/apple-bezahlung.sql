@@ -75,7 +75,7 @@ do $$ begin
   end if;
 end $$;
 
--- Admin-Panel: bezahlte Abos (Stripe und Apple) lassen sich nicht verschenken oder wegnehmen
+-- Admin-Panel: bezahlte Abos (Stripe, Apple und Google) lassen sich nicht verschenken oder wegnehmen
 create or replace function public.dm_admin_pro(p_token uuid, p_name text, p_act text default 'get') returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare u public.dm_users := dm_me(p_token); v uuid; r public.dm_pro;
@@ -85,17 +85,17 @@ begin
   select id into v from dm_users where name_key = lower(btrim(p_name));
   if not found then raise exception 'Account nicht gefunden'; end if;
   select * into r from dm_pro where uid = v for update;
-  if p_act <> 'get' and r.src in ('stripe', 'apple') and r.until > now() then
-    raise exception 'Dieser Account hat ein bezahltes Abo. Das läuft über %.', case r.src when 'apple' then 'Apple' else 'Stripe' end;
+  if p_act <> 'get' and r.src in ('stripe', 'apple', 'google') and r.until > now() then
+    raise exception 'Dieser Account hat ein bezahltes Abo. Das läuft über %.', case r.src when 'apple' then 'Apple' when 'google' then 'Google Play' else 'Stripe' end;
   end if;
   if p_act = 'give' then
     insert into dm_pro as p (uid, plan, src, until) values (v, 'month', 'gift', now() + interval '1 month')
       on conflict (uid) do update set plan = 'month', src = 'gift', canceled = false,
         started = case when p.until > now() then p.started else now() end,
         until = greatest(p.until, now()) + interval '1 month'
-      where p.src not in ('stripe', 'apple') or p.until <= now();
+      where p.src not in ('stripe', 'apple', 'google') or p.until <= now();
   elsif p_act = 'take' then
-    update dm_pro set until = now(), canceled = true where uid = v and src not in ('stripe', 'apple') and until > now();
+    update dm_pro set until = now(), canceled = true where uid = v and src not in ('stripe', 'apple', 'google') and until > now();
   end if;
   select * into r from dm_pro where uid = v;
   return json_build_object('on', dm_pro_on(v), 'src', r.src, 'until', r.until);

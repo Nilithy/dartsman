@@ -1,0 +1,113 @@
+name: Android-App bauen und testen
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['android/**', 'public/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versionsnummer im Play Store
+        default: '1.0'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - name: Web-App einpacken
+        working-directory: android
+        run: npm ci && npx cap sync android
+      - name: App bauen
+        working-directory: android/android
+        env:
+          VERSION: ${{ inputs.version || '1.0' }}
+        run: ./gradlew --no-daemon assembleDebug bundleRelease lintRelease -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="$VERSION"
+      # Gleicher Code wie in der AAB (verkleinert), nur mit Test-Unterschrift und für den Test erreichbar
+      - name: Verkleinerte App für den Emulator bauen
+        working-directory: android/android
+        run: |
+          C=app/src/main/assets/capacitor.config.json
+          jq '.android.webContentsDebuggingEnabled = true' "$C" > "$RUNNER_TEMP/c.json" && cp "$RUNNER_TEMP/c.json" "$C"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/"
+          ./gradlew --no-daemon assembleRelease -PtestSign -PversionCode="$GITHUB_RUN_NUMBER" -PversionName=1.0
+          cmp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/app-release.aab"
+      # Die AAB ist noch nicht unterschrieben, der Schlüssel liegt nicht auf GitHub
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-app
+          path: |
+            android/android/app/build/outputs/apk/debug/app-debug.apk
+            android/android/app/build/outputs/apk/release/app-release.apk
+            android/android/app/build/outputs/bundle/release/app-release.aab
+            android/android/app/build/reports/lint-results-release.txt
+            android/android/app/build/intermediates/merged_manifest/release/**/AndroidManifest.xml
+  emulator:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 35, 36] # 28 hat ein zu altes WebView und muss den Hinweis zeigen, 36 nimmt die verkleinerte App
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v7
+        with: { name: android-app, path: app }
+      - name: Emulator starten
+        timeout-minutes: 12
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; ADB="$ANDROID_HOME/platform-tools/adb"; IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | "$SDK/sdkmanager" --install emulator platform-tools "$IMG" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n test -k "$IMG" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          for i in $(seq 100); do
+            [ "$(timeout 10 "$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && echo "Bereit" && exit 0
+            sleep 4
+          done
+          tail -50 emulator.log; "$ADB" devices; exit 1
+      - name: App testen
+        timeout-minutes: 10
+        env:
+          ALT: ${{ matrix.api == 28 && '1' || '' }}
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.1
+          node android/test/emulator.mjs "$(find app -name app-${{ matrix.api == 36 && 'release' || 'debug' }}.apk)" bilder
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: emulator-${{ matrix.api }}
+          path: |
+            bilder
+            emulator.log
+  # Letzter Stand zum Herunterladen als Entwurf unter „Releases“, nur für Leute mit Schreibrecht sichtbar
+  ablegen:
+    needs: [bauen, emulator]
+    if: always() && needs.bauen.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { path: alles }
+      - run: |
+          (cd alles && zip -qr ../android-app.zip .)
+          for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[]|select(.draft and .tag_name=="android-entwurf").id'); do gh api -X DELETE "repos/$GH_REPO/releases/$id"; done
+          gh release create android-entwurf android-app.zip --draft --title "Android-App, Lauf $GITHUB_RUN_NUMBER" --notes "Stand $GITHUB_SHA. Noch nicht unterschrieben, nur zum Testen."
