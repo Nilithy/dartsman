@@ -40,6 +40,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offs
 .trov.on .trbox{transform:scale(1)}.tric{font-size:46px;animation:trsh .5s 2}.trbox p{font-size:18px;font-weight:800;margin:10px 0 18px;line-height:1.35}
 .trok{width:100%;min-height:50px;background:#e5484d;box-shadow:0 4px 0 #a8282c}.trbar{height:10px;border-radius:6px;background:#2c3e48;overflow:hidden}.trbar i{display:block;height:100%;width:0;background:#e5484d;animation:trfill 2s linear forwards}
 @keyframes trsh{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes trfill{to{width:100%}}
+/* Uhr und Akku-Anzeige liegen in der iPhone-App über der Seite: oben Platz lassen, dahinter nichts durchscrollen */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:15}
+body .top{top:env(safe-area-inset-top)}
+body .profov,body .winov{top:env(safe-area-inset-top);box-shadow:0 calc(-1*env(safe-area-inset-top)) 0 var(--bg)}
 </style>
 </head>
 <body>
