@@ -3797,9 +3797,9 @@ addEventListener('scroll',()=>$('#admUp').classList.toggle('hide',scrollY<400),{
 /* ---------- Social-Media-Codes ---------- */
 /* Admin: anlegen, teilen, auswerten (dm_admin_codes) */
 const CDP=[['TikTok','🎵','TIKTOK'],['Instagram','📸','INSTA'],['YouTube','▶️','YOUTUBE'],['WhatsApp','💬','WHATSAPP'],['Creator','⭐','']];
-let codeL=null,codeErr='',codeMsg='',cdBusy=false,cdF={label:'TikTok',code:'',gems:50,chest:'',max:'',days:''};
+let codeL=null,codeErr='',codeMsg='',cdBusy=false,cdF={label:'TikTok',code:'',gems:50,chest:'',shields:'0',max:'',days:''};
 const cdUrl=c=>WEBURL+'?code='+c;
-const cdPrize=r=>[r.gems?`+${r.gems} 💎`:'',r.chest!=null&&CHESTS[r.chest]?T(CHESTS[r.chest].n):''].filter(Boolean).join(' + ');
+const cdPrize=r=>[r.gems?`+${r.gems} 💎`:'',r.chest!=null&&CHESTS[r.chest]?T(CHESTS[r.chest].n):'',r.shields?r.shields+'× '+T('Streak-Schild'):''].filter(Boolean).join(' + ');
 const cdPost=c=>S.set.lang&&S.set.lang!=='de'?`🎯 Train darts with me in Dartsman! Use the code ${c.code} to get a gift (${cdPrize(c)}): ${cdUrl(c.code)}`:`🎯 Trainier Darts mit mir in Dartsman! Mit dem Code ${c.code} bekommst du ein Geschenk (${cdPrize(c)}): ${cdUrl(c.code)}`;
 async function cdCall(act,p){try{codeL=await rpc('dm_admin_codes',{p_token:S.acc.token,p_act:act,p:p||{}})||[];codeErr='';return true}
   catch(e){const m=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die social-media-codes.sql in Supabase ausführen.':e.message;if(act==='list'){codeL=codeL||[];codeErr=m}else codeMsg=m;return false}}
@@ -3812,6 +3812,7 @@ function renderCodes(){const b=$('#codeAdm');if(!b)return;const l=codeL||[],f=cd
    <input class="pnin cdin" data-cdf="code" maxlength="16" placeholder="Code, z. B. TIKTOK50" value="${esc(f.code)}" autocomplete="off" autocapitalize="characters" aria-label="Code">
    <div class="cdg"><label>Gems<input class="pnin cdin" data-cdf="gems" type="number" min="0" max="1000" inputmode="numeric" value="${esc(f.gems)}"></label>
     <label>Truhe<select class="pnin cdin" data-cdf="chest"><option value="">Keine</option>${CHESTS.map((c,i)=>`<option value="${i}"${String(i)===f.chest?' selected':''}>${esc(T(c.n))}</option>`).join('')}</select></label>
+    <label>Streak-Schilde<select class="pnin cdin" data-cdf="shields">${[0,1,2,3].map(n=>`<option value="${n}"${String(n)===f.shields?' selected':''}>${n||'Keine'}</option>`).join('')}</select></label>
     <label>Wie oft einlösbar?<input class="pnin cdin" data-cdf="max" type="number" min="1" inputmode="numeric" placeholder="Unbegrenzt" value="${esc(f.max)}"></label>
     <label>Wie viele Tage gültig?<input class="pnin cdin" data-cdf="days" type="number" min="1" inputmode="numeric" placeholder="Für immer" value="${esc(f.days)}"></label></div>
    <button class="btn" data-cd="add"${cdBusy?' disabled':''} style="min-height:46px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">CODE ERSTELLEN</button>
@@ -3827,7 +3828,7 @@ $('#codeAdm').addEventListener('click',async e=>{const t=e.target.closest('butto
   if(a==='link'||a==='post'){const v=a==='link'?cdUrl(c.code):cdPost(c),o=t.textContent;try{await navigator.clipboard.writeText(v);t.textContent='Kopiert ✓';setTimeout(()=>{if(t.isConnected)t.textContent=o},1800)}catch(er){codeMsg=v;renderCodes()}return}
   if(a==='del'&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Löschen'}},2500);return}
   cdBusy=true;codeMsg='';let ok;
-  if(a==='add'){const k=cdF.code.trim().toUpperCase();t.disabled=true;ok=await cdCall('add',{code:k,label:cdF.label,gems:Math.round(+cdF.gems||0),chest:cdF.chest===''?null:+cdF.chest,max:Math.round(+cdF.max||0),days:Math.round(+cdF.days||0)});if(ok){codeMsg=`✓ ${k} ist aktiv. Kopier jetzt den Link oder den Post-Text.`;cdF.code=cdF.max=cdF.days=''}}
+  if(a==='add'){const k=cdF.code.trim().toUpperCase();t.disabled=true;ok=await cdCall('add',{code:k,label:cdF.label,gems:Math.round(+cdF.gems||0),chest:cdF.chest===''?null:+cdF.chest,shields:+cdF.shields,max:Math.round(+cdF.max||0),days:Math.round(+cdF.days||0)});if(ok){codeMsg=`✓ ${k} ist aktiv. Kopier jetzt den Link oder den Post-Text.`;cdF.code=cdF.max=cdF.days=''}}
   else ok=await cdCall(a,{code:c.code});
   cdBusy=false;renderCodes()});
 /* Für alle: Code eintippen oder über den Link ?code=… kommen. Ohne Account wird er gemerkt und nach dem Anmelden eingelöst */
@@ -3839,8 +3840,10 @@ function pendCode(v){try{if(v===null)localStorage.removeItem('dmCode');else if(v
 async function codeRedeem(c){if(codeBusy)return null;codeBusy=true;
   try{await cloudSync();const r=await rpc('dm_code_redeem',{p_token:S.acc.token,p_code:c});if(r.err)return r;
     S.codes=S.codes||{};if(r.again&&S.codes[r.code])return{err:'used'};
-    S.codes[r.code]=Date.now();S.gems+=r.gems||0;if(r.chest!=null&&CHESTS[r.chest])S.chests.push(r.chest);save();cloudSoon();setGems();
-    bQ.push({lab:L2('Code eingelöst!','Code redeemed!'),icon:CDI,t:cdPrize(r),s:r.code});bNext();
+    S.codes[r.code]=Date.now();S.gems+=r.gems||0;if(r.chest!=null&&CHESTS[r.chest])S.chests.push(r.chest);
+    /* Schilde, für die kein Platz mehr ist, werden zu Gems (Preis im Shop) */
+    const sh=Math.min(r.shields||0,Math.max(0,shieldMax()-(S.shields||0))),xg=((r.shields||0)-sh)*25;S.shields=(S.shields||0)+sh;S.gems+=xg;save();cloudSoon();setGems();r.got=cdPrize({gems:(r.gems||0)+xg,chest:r.chest,shields:sh});
+    bQ.push({lab:L2('Code eingelöst!','Code redeemed!'),icon:CDI,t:r.got,s:r.code});bNext();
     if(S.chests.length)setTimeout(()=>whenIdle(openPending),2500);return r}
   finally{codeBusy=false}}
 /* gemerkten Code einlösen, sobald ein Account da ist und kein Fenster (z. B. der Wiederherstellungscode) offen ist */
@@ -3856,7 +3859,7 @@ function renderCodeBox(){const b=$('#codeBox'),lg=(S.set.lang||'de')+!!lx();if(!
    <form class="cdrow" id="codeForm"><input class="pnin" id="codeIn" maxlength="24" placeholder="${L2('Dein Code','Your code')}" aria-label="${L2('Dein Code','Your code')}" autocomplete="off" autocapitalize="characters"><button class="btn" style="min-height:46px;padding:0 16px">${L2('EINLÖSEN','REDEEM')}</button></form><p class="note" id="codeMsg" style="margin:8px 0 0" role="status"></p>`}
 $('#codeBox').addEventListener('submit',async e=>{e.preventDefault();const c=cdNorm($('#codeIn').value),m=$('#codeMsg'),bt=e.target.querySelector('button');if(!c)return;bt.disabled=true;m.textContent='';
   try{
-    if(S.acc){const r=await codeRedeem(c);if(r)m.textContent=r.err?cdErr(r.err):'✓ '+cdPrize(r);if(r&&!r.err)$('#codeIn').value=''}
+    if(S.acc){const r=await codeRedeem(c);if(r)m.textContent=r.err?cdErr(r.err):'✓ '+r.got;if(r&&!r.err)$('#codeIn').value=''}
     else{const r=await rpc('dm_code_open',{p_code:c});if(r.err)m.textContent=cdErr(r.err);else{pendCode({c:r.code,at:Date.now(),r});$('#codeIn').value='';m.textContent=cdPrize(r)+' · '+L2('Erstell dir einen Account, dann bekommst du es.','Create an account to get it.');renderCodeCard()}}
   }catch(er){m.textContent=T(er.message)}
   bt.disabled=false});
@@ -4379,7 +4382,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v221';
+const BUILD='dartsman-v222';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
