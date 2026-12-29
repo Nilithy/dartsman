@@ -1,0 +1,67 @@
+/* Anime-Materialien: harte Schattenkante, farbiger Schatten, Randlicht und schwarze Umrisslinie.
+   Alle Farben laufen ohne Umrechnung durch, damit die Farben der App genau stimmen. */
+import * as T from 'three';
+T.ColorManagement.enabled=false;
+export const C=h=>new T.Color(h);
+export const env={uL:{value:new T.Vector3(.4,.8,.6).normalize()},uTint:{value:C('#fff')},uShade:{value:C('#7a6cc8')},uRim:{value:C('#6fd6ff')},uRimP:{value:.55},uRD:{value:new T.Vector3(-.6,.5,-.6).normalize()},uT:{value:0},uPx:{value:.003},uOut:{value:C('#0a0718')}};
+/* alle Materialien, damit die Manga-Felder sie auf eine Schablone begrenzen können */
+export const mats=[];
+export const reg=m=>{m.stencilWrite=true;m.stencilFunc=T.AlwaysStencilFunc;m.stencilRef=0;mats.push(m);return m};
+export const panel=i=>{for(const m of mats){m.stencilFunc=i?T.EqualStencilFunc:T.AlwaysStencilFunc;m.stencilRef=i}};
+const inst=`#ifdef USE_INSTANCING
+ mat4 M=modelMatrix*instanceMatrix;
+#else
+ mat4 M=modelMatrix;
+#endif`;
+export function toon(o={}){const m=new T.ShaderMaterial({uniforms:{...env,uC:{value:C(o.c||'#fff')},uMap:{value:o.map||null},uSpec:{value:o.spec||0},uGlow:{value:o.glow||0},uRimK:{value:o.rim==null?1:o.rim},uFlat:{value:o.flat||0}},
+  defines:{...(o.map?{MAP:1}:{}),...(o.vc?{VC:1}:{}),...(o.cut?{CUT:1}:{})},side:o.side==null?T.FrontSide:o.side,transparent:!!o.cut,
+  vertexShader:`varying vec3 vN,vV;varying vec2 vU;varying vec3 vC;
+#ifdef VC
+attribute vec3 col;
+#endif
+void main(){
+${inst}
+ vec4 w=M*vec4(position,1.);vN=normalize(mat3(M)*normal);vV=cameraPosition-w.xyz;vU=uv;vC=vec3(1.);
+#ifdef VC
+ vC=col;
+#endif
+ gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform vec3 uL,uTint,uShade,uRim,uRD,uC;uniform float uRimP,uSpec,uGlow,uRimK,uFlat;uniform sampler2D uMap;varying vec3 vN,vV;varying vec2 vU;varying vec3 vC;
+void main(){vec3 n=normalize(vN),v=normalize(vV);if(!gl_FrontFacing)n=-n;vec4 b=vec4(uC*vC,1.);
+#ifdef MAP
+ vec4 t=texture2D(uMap,vU);
+#ifdef CUT
+ if(t.a<.02)discard;
+#endif
+ b*=t;
+#endif
+ float d=mix(dot(n,uL),1.,uFlat),k=smoothstep(.02,.07,d)*.72+smoothstep(.5,.55,d)*.28;
+ vec3 c=b.rgb*mix(uShade,vec3(1.),k)*uTint;
+ float s=pow(max(dot(reflect(-uL,n),v),0.),28.);c+=uSpec*smoothstep(.45,.5,s)*vec3(.9);
+ float f=1.-max(dot(n,v),0.),r=smoothstep(.62,.68,f+.28*dot(n,uRD))*uRimP*uRimK;c=mix(c,uRim,r*(1.-uFlat));
+ c=mix(c,b.rgb,uGlow);gl_FragColor=vec4(c,b.a);}`});
+  return reg(m)}
+export function ink(w=1){return reg(new T.ShaderMaterial({uniforms:{...env,uW:{value:w}},side:T.BackSide,
+  vertexShader:`uniform float uPx,uW;void main(){
+${inst}
+ vec4 c=projectionMatrix*viewMatrix*(M*vec4(position,1.));vec2 n=(projectionMatrix*viewMatrix*vec4(normalize(mat3(M)*normal),0.)).xy;
+ float a=projectionMatrix[1][1]/projectionMatrix[0][0];n.x*=a;n/=max(length(n),1e-4);n.x/=a;c.xy+=n*uPx*uW*min(c.w,34.);c.z+=.0004*c.w;gl_Position=c;}`,
+  fragmentShader:`uniform vec3 uOut;void main(){gl_FragColor=vec4(uOut,1.);}`}))}
+/* Leuchten: addiert Farbe auf das Bild */
+export function glow(o={}){return reg(new T.ShaderMaterial({uniforms:{uC:{value:C(o.c||'#fff')},uA:{value:o.a==null?1:o.a},uT:env.uT,uK:{value:0},...(o.u||{})},transparent:true,depthWrite:false,depthTest:o.depth!==false,side:T.DoubleSide,blending:o.normal?T.NormalBlending:T.AdditiveBlending,
+  vertexShader:o.vs||`varying vec2 vU;void main(){
+${inst}
+ vU=uv;gl_Position=projectionMatrix*viewMatrix*M*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 uC;uniform float uA,uT,uK;${o.decl||''}varying vec2 vU;
+ float h1(float n){return fract(sin(n*127.1+3.7)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec2 u=vU;${o.fs||'float a=1.;'} gl_FragColor=vec4(uC*(${o.normal?'1.':'a*uA'}),${o.normal?'a*uA':'1.'});}`}))}
+export const canvasTex=(c)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=4;return t};
+export function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+/* Füllung aus der App (Farbe oder url(#…) auf ein SVG-Muster) als Textur */
+export function fillTex(fill,vb,size,shape){
+  const m=/url\(#([\w-]+)\)/.exec(fill||''),def=m&&document.getElementById(m[1]);
+  const c=mkCanvas(size,Math.round(size*vb[3]/vb[2])),x=c.getContext('2d'),t=canvasTex(c);t.wrapS=t.wrapT=T.RepeatWrapping;x.fillStyle=m?'#ffc800':fill||'#1d1d1d';x.fillRect(0,0,c.width,c.height);
+  t.ready=!def?Promise.resolve():new Promise(ok=>{const im=new Image(),d=setTimeout(ok,1500);im.onload=()=>{clearTimeout(d);x.drawImage(im,0,0,c.width,c.height);t.needsUpdate=true;ok()};im.onerror=()=>{clearTimeout(d);ok()};
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="${vb.join(' ')}"><defs>${new XMLSerializer().serializeToString(def)}</defs><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${fill}"/></svg>`)});
+  return t}
