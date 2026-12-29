@@ -313,7 +313,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
       <div class="hlabel" id="hLabel"><span style="display:inline-block"></span></div>
     </div>
   </section>
-  <div id="hRepair"></div><div id="hGift"></div><div id="hChest"></div><div id="hInst"></div><div id="hPush"></div>
+  <div id="hRepair"></div><div id="hGift"></div><div id="hChest"></div><div id="hCode"></div><div id="hInst"></div><div id="hPush"></div>
 
   <section class="card">
     <div class="week" id="week"></div>
@@ -351,10 +351,12 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 
 <main id="admin" class="wrap hide">
   <div class="ptop"><button class="back" id="admBack" aria-label="Zurück">←</button><h1>Admin-Panel</h1></div>
-  <section class="sec card devcard"><b style="font-size:18px">👤 Account bearbeiten</b>
+  <nav class="admnav" id="admNav" aria-label="Schnellzugriff"></nav>
+  <section class="sec card devcard" id="admEdit"><b style="font-size:18px">👤 Account bearbeiten</b>
     <div style="display:flex;gap:8px"><input id="admName" class="pnin" style="flex:1;width:auto" maxlength="16" placeholder="Name des Accounts" autocomplete="off"><button class="btn" id="admLoad" style="min-height:44px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">LADEN</button></div>
     <div id="admAcc"></div>
   </section>
+  <section class="sec card devcard" id="codeAdm" data-notr></section>
   <section class="sec card devcard" id="mailBox"></section>
   <section class="sec card devcard" id="flagBox"></section>
   <section class="sec card devcard" id="trollAdm"><b style="font-size:18px">🚨 Cheat-Warnung</b>
@@ -378,6 +380,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
     <div class="devfr"><button data-anim="hold">🎁 Truhen-Angebot</button><button data-anim="open">📦 Truhe öffnen</button><button data-anim="fire">🔥 Streak-Feuer</button><button data-anim="win">🏆 Sieg</button><button data-anim="tut">📖 Tutorial</button></div>
   </section>
   <div id="devBox"></div>
+  <button class="admup hide" id="admUp" aria-label="Nach oben">↑</button>
 </main>
 <main id="settings" class="wrap hide">
   <div class="ptop"><button class="back" id="setBack" aria-label="Zurück">←</button><h1>Einstellungen</h1></div>
@@ -398,6 +401,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
       </div>
   </section>
   <section class="sec card" id="pushBox"></section>
+  <section class="sec card" id="codeBox" data-notr></section>
   <section class="sec card fbcard" id="fbBox">
     <div><b style="font-size:18px">💬 Ideen & Bugs</b><br><small class="mute">Was fehlt dir in der App, oder was funktioniert nicht? Schreib es hier rein, es kommt direkt beim Entwickler an.</small></div>
     <div class="seg" id="fbKind" style="margin:0"><button data-fbk="idee" class="on">💡 Idee</button><button data-fbk="bug">🐞 Bug melden</button></div>
@@ -504,6 +508,9 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .fbcard{display:grid;gap:10px}.fbcard .seg button.on{background:var(--card);color:var(--ink)}
 #fbText{width:100%;box-sizing:border-box;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:700;resize:vertical;min-height:96px}
 .mail{display:grid;gap:8px}.mitem{padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;gap:6px}.mitem.done{opacity:.5}.mitem .mh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);font-weight:800}.mitem p{margin:0;white-space:pre-wrap;word-break:break-word;font-weight:700}.mitem .mb{display:flex;gap:6px;justify-content:flex-end}.mitem .mb button{padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:13px}.mcount{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#e5383b;color:#fff;font-size:12px;font-weight:900;vertical-align:2px}
+.admnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.admnav button{position:relative;min-height:60px;padding:6px 4px;border-radius:14px;border:2px solid #8b5cf6;background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:13px;line-height:1.2;box-shadow:0 3px 0 #6236d1}.admnav button:active{transform:translateY(3px);box-shadow:none}.admnav i{display:block;font-style:normal;font-size:20px}.admnav .mcount{position:absolute;top:4px;right:4px;margin:0}
+#admin .devcard{scroll-margin-top:calc(76px + env(safe-area-inset-top))}.admup{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:14;width:48px;height:48px;border-radius:50%;border:0;background:#8b5cf6;color:#fff;font-size:24px;font-weight:900;box-shadow:0 4px 0 #6236d1}body.kb .admup{display:none}
+.pnin.cdin{width:100%;box-sizing:border-box}.cdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cdg label{display:grid;gap:4px;font-weight:900;font-size:14px;align-content:end}.cdst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}.cdst b{display:block;font-size:20px;color:var(--ink)}.cdst small{display:block;color:var(--mute);font-weight:800;font-size:11px;line-height:1.2}.mitem .mb.cdb{flex-wrap:wrap;justify-content:flex-start}.cdrow{display:flex;gap:8px;margin-top:10px}.cdrow .pnin{flex:1;min-width:0;text-transform:uppercase}
 .mfilter{display:flex;gap:6px}.mfilter button{padding:6px 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:13px}.mfilter button.on{border-color:#8b5cf6;background:light-dark(#f1ebff,#2a2145)}
 .icef{width:72%;height:72%;display:block;margin:auto}
 .fire.frz{background:radial-gradient(circle at 50% 45%,light-dark(#e3f4ff,#0f2c3d),var(--bg) 70%)}
@@ -2257,7 +2264,7 @@ function stHover(e){const o=$('#stOv');if(e.type==='pointerout'&&e.pointerType!=
   tp.innerHTML=h;tp.classList.remove('hide');const tw=tp.offsetWidth/2+4;tp.style.left=Math.min(q.width-tw,Math.max(tw,px))+'px';tp.style.top=Math.max(tp.offsetHeight*1.1-6,py)+'px'}
 ['pointermove','pointerdown','pointerout'].forEach(v=>$('#stOv').addEventListener(v,stHover));
 
-function renderHome(){try{renderInst()}catch(e){}try{renderPushAsk()}catch(e){}try{proCards()}catch(e){}try{renderQuests()}catch(e){}
+function renderHome(){try{renderInst()}catch(e){}try{renderCodeCard();renderCodeBox()}catch(e){}try{renderPushAsk()}catch(e){}try{proCards()}catch(e){}try{renderQuests()}catch(e){}
   if(typeof checkMeta==='function'&&S.badges)checkMeta();
   const st=liveStreak();
   $('#tStreak').textContent=st;$('#hFlame').classList.toggle('lit',st>0);$('#hFlame').classList.toggle('ice',vacOn()&&st>0);$('#tXp').textContent=S.xp;
@@ -3044,7 +3051,7 @@ function mergeRemote(R){
 /* b0 = Beginn der Runde, won = Sieg zählt in S.wins: damit nimmt dm_admin_warn auch Badges und Siege der Runde weg */
 /* Verwarnung vom Admin (dm_admin_warn): entfernte Spiele (rm) kommen auch von anderen Geräten nicht zurück */
 function mergeWarn(O,L,R){const rw=R.warn;if(rw&&rw.won&&rw.t>((L.warn||{}).t||0))O.wins=Math.max(0,Math.max(L.wins||0,(R.wins||0)+rw.won)-rw.won);
-  O.warn=[L.warn,R.warn].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.warnDone=Math.max(L.warnDone||0,R.warnDone||0);
+  O.warn=[L.warn,R.warn].filter(Boolean).sort((a,b)=>a.t-b.t).pop()||null;O.warnDone=Math.max(L.warnDone||0,R.warnDone||0);O.codes=Object.assign({},R.codes,L.codes);
   O.rm=[...new Set([...(L.rm||[]),...(R.rm||[])])];if(O.rm.length){const ok=x=>!O.rm.includes(x.at);O.sessions=(O.sessions||[]).filter(ok);O.games=(O.games||[]).filter(ok)}
   setTimeout(checkWarn,700)}
 function cloudData(){const o={};for(const k in S)if(!LOCAL_KEYS.includes(k))o[k]=S[k];o.mt=S.mt||0;return o}
@@ -3393,7 +3400,7 @@ $('#frSheet').addEventListener('click',async e=>{const o=$('#frSheet');if(e.targ
   if(t.id==='shRm'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent=T('Wirklich entfernen?');return}try{await rpc('dm_remove_friend',{p_token:S.acc.token,p_id:id});fBoard=(fBoard||[]).filter(x=>x.id!==id);o.classList.add('hide');renderFriends()}catch(er){msg()&&(msg().textContent=T(er.message))}return}
 });
 function accIn(r){setTimeout(()=>{try{syncMeName();save()}catch(e){}},0);const nn=r.name.toLowerCase();if(S.xpAcc&&S.xpAcc!==nn){const keep={set:S.set,music:S.music,onb:S.onb,wipe:1,players:S.players,pset:S.pset,games:[],badges:{},bsel:[],owned:{},skin:{col:'def',pat:'def',dart:'def'},shields:0,gems:0,chests:[],xpd:{},wins:0,frozen:[]};S=Object.assign(structuredClone(DEF),keep);S.mt=0;recompute();applySkin();setGems()}
-    S.acc={token:r.token,name:r.name,code:r.code,hasrec:r.rec?true:r.hasrec!==false};S.pro=null;stData=null;if(S.xpAcc!==nn){S.xpBase=0;S.gemsBase=0;S.xpAcc=nn}saveRaw();fBoard=fWorld=null;renderFriends();beep(NT.C6,.2,0,.5);loadBoard();proLoad()}
+    S.acc={token:r.token,name:r.name,code:r.code,hasrec:r.rec?true:r.hasrec!==false};S.pro=null;stData=null;if(S.xpAcc!==nn){S.xpBase=0;S.gemsBase=0;S.xpAcc=nn}saveRaw();fBoard=fWorld=null;renderFriends();beep(NT.C6,.2,0,.5);loadBoard();proLoad();setTimeout(codePend,1500)}
 function alertMsg(m){const el=$('#fAddMsg')||$('#fErr');if(el){el.classList.remove('fok');el.textContent=m}}
 $('#fBody').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -3627,8 +3634,8 @@ async function renderDev(){
   if(devFr===null){devFr=[];try{const r=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()});devFr=(r||[]).filter(x=>!x.me)}catch(e){devMsgV='Freunde konnten nicht geladen werden.'}renderDev()}
 }
 let devXpV=15,devChV=1,devStV=true,devMeV=false,devMsgV='';
-function renderAdmLink(){const l=$('#admLink');if(!l)return;if(!(isDev()&&cloudOn())){l.innerHTML='';return}const n=(mailL||[]).filter(x=>!x.done).length,fn=(flagL||[]).length;l.innerHTML=`<button class="setlink" id="openAdm" style="margin:12px 0 0;border-color:#8b5cf6">🛠️ Admin-Panel${n?`<span class="mcount">📬 ${n}</span>`:''}${fn?`<span class="mcount">🔎 ${fn}</span>`:''}<span style="margin-left:auto;color:var(--mute)">›</span></button>`;if(mailL===null&&!renderAdmLink.busy){renderAdmLink.busy=1;Promise.all([loadMail(),loadFlags()]).finally(()=>renderAdmLink.busy=0)}}
-$('#admLink').addEventListener('click',e=>{if(e.target.closest('#openAdm')){show('admin');devFr=null;renderDev();renderAdm();renderAnimAdm();renderProAdm();if(isDev())goldMusPre();renderMail();loadMail();renderFlags();loadFlags()}});
+function renderAdmLink(){renderAdmNav();const l=$('#admLink');if(!l)return;if(!(isDev()&&cloudOn())){l.innerHTML='';return}const n=(mailL||[]).filter(x=>!x.done).length,fn=(flagL||[]).length;l.innerHTML=`<button class="setlink" id="openAdm" style="margin:12px 0 0;border-color:#8b5cf6">🛠️ Admin-Panel${n?`<span class="mcount">📬 ${n}</span>`:''}${fn?`<span class="mcount">🔎 ${fn}</span>`:''}<span style="margin-left:auto;color:var(--mute)">›</span></button>`;if(mailL===null&&!renderAdmLink.busy){renderAdmLink.busy=1;Promise.all([loadMail(),loadFlags()]).finally(()=>renderAdmLink.busy=0)}}
+$('#admLink').addEventListener('click',e=>{if(e.target.closest('#openAdm')){show('admin');devFr=null;renderDev();renderAdm();renderAnimAdm();renderProAdm();if(isDev())goldMusPre();renderMail();loadMail();renderFlags();loadFlags();renderCodes();loadCodes();renderAdmNav()}});
 $('#admBack').onclick=()=>{show('settings');renderHome();renderAdmLink()};
 /* Account bearbeiten */
 let adT=null,adE=null,adMsg='',adPro=null,adProMsg='',adProBusy=false;
@@ -3710,7 +3717,7 @@ $('#devBox').addEventListener('click',async e=>{const t=e.target.closest('button
 {const isTxt=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|color|file)$/i.test(el.type))||el.isContentEditable);
  const vv=window.visualViewport;let base=window.innerHeight;
  const upd=()=>{const h=vv?vv.height:window.innerHeight;if(!isTxt(document.activeElement)&&h>base*.9)base=Math.max(base,h);const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,kb=touch&&(isTxt(document.activeElement)||(vv&&h<base*.75));document.body.classList.toggle('kb',!!kb)};
- document.addEventListener('focusin',upd);document.addEventListener('focusout',()=>setTimeout(()=>{upd();if(!document.body.classList.contains('kb'))window.scrollTo(window.scrollX,window.scrollY)},120));
+ document.addEventListener('focusin',upd);document.addEventListener('focusout',e=>{const x=isTxt(e.target);setTimeout(()=>{upd();if(x&&!document.body.classList.contains('kb'))window.scrollTo(window.scrollX,window.scrollY)},120)});
  vv&&vv.addEventListener('resize',upd);window.addEventListener('orientationchange',()=>{base=0;setTimeout(()=>{base=window.innerHeight;upd()},400)})}
 /* ---------- Feedback-Box ---------- */
 const FB_BAD=['tung','sahur','skibidi','rizz','rizzler','gyatt','gyat','ohio','sigma','mewing','fanum','tralalero','tralala','bombardiro','bombardino','crocodilo','patapim','lirili','larila','cappuccina','capuchina','chimpanzini','bananini','tripi','tropi','amogus','sus','ligma','deez','bruh','lol','lel','xd','xdd','haha','hahaha','hehe','lmao','lmfao','rofl','kek','67','sixseven','fick','ficken','fickt','gefickt','fotze','hurensohn','hure','huren','wichser','arschloch','arsch','schlampe','missgeburt','spast','spasti','behindert','opfer','nazi','hitler','heil','penis','pimmel','porno','porn','sex','sexy','kacke','scheiße','scheisse','scheiß','scheiss','fuck','fucking','fucker','motherfucker','shit','bitch','asshole','dick','cock','pussy','cunt','nigger','nigga','retard','whore','slut','idiot','dumm','dummkopf','loser','stupid','noob','kys'];
@@ -3768,7 +3775,7 @@ function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
    ${flagMsg?`<p class="note" style="margin:0" data-notr>${esc(flagMsg)}</p>`:''}
    ${banL.length?`<div><b>Aus der Weltrangliste gesperrt</b><div class="reqout">${banL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unban" data-id="${esc(x.id)}" aria-label="Sperre aufheben" title="Sperre aufheben">×</button></span>`).join('')}</div></div>`:''}`}
 $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.fl==='see'){$('#admName').value=t.dataset.n;admLoad();scrollTo({top:0,behavior:'smooth'});return}
+  if(t.dataset.fl==='see'){$('#admName').value=t.dataset.n;admLoad();admJump('admEdit');return}
   if(t.dataset.fl==='warn'||t.dataset.fl==='unban'){const un=t.dataset.fl==='unban';
     if(!t.dataset.sure){const o=t.textContent;t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent=o}},3000);return}
     t.disabled=true;
@@ -3777,6 +3784,90 @@ $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('butto
     catch(er){flagMsg=er.message}
     await loadFlags();return}
   if(t.dataset.fl==='ok'){t.disabled=true;try{await rpc('dm_admin_flag_done',{p_token:S.acc.token,p_id:+t.dataset.id});flagL=(flagL||[]).filter(f=>String(f.id)!==t.dataset.id)}catch(er){flagErr=er.message}renderFlags();renderAdmLink()}});
+/* Schnellzugriff oben im Admin-Panel */
+const ADMNAV=[['admEdit','👤','Account'],['codeAdm','🎟️','Codes'],['mailBox','📬','Briefkasten'],['flagBox','🔎','Auffälliges'],['trollAdm','🚨','Cheat-Warnung'],['pushAdm','📲','Push'],['proAdm','⭐','Pro'],['animAdm','🎬','Animationen'],['devBox','🧪','Test-Match']];
+function renderAdmNav(){const b=$('#admNav');if(!b)return;const n={mailBox:(mailL||[]).filter(x=>!x.done).length,flagBox:(flagL||[]).length};
+  b.innerHTML=ADMNAV.map(([id,ic,t])=>`<button data-jump="${id}"><i aria-hidden="true">${ic}</i>${t}${n[id]?`<span class="mcount">${n[id]}</span>`:''}</button>`).join('')}
+function admJump(id){const el=id==='devBox'?$('#devBox .devcard'):$('#'+id),a=document.activeElement,inp=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName);if(!el)return;if(inp)a.blur();
+  /* nach einem Textfeld kurz warten: beim Schließen der Tastatur wird die Scroll-Position festgehalten */
+  setTimeout(()=>{const behavior=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';id==='admin'?scrollTo({top:0,behavior}):el.scrollIntoView({behavior,block:'start'})},inp?200:0)}
+$('#admNav').addEventListener('click',e=>{const t=e.target.closest('[data-jump]');if(t)admJump(t.dataset.jump)});
+$('#admUp').onclick=()=>admJump('admin');
+addEventListener('scroll',()=>$('#admUp').classList.toggle('hide',scrollY<400),{passive:true});
+/* ---------- Social-Media-Codes ---------- */
+/* Admin: anlegen, teilen, auswerten (dm_admin_codes) */
+const CDP=[['TikTok','🎵','TIKTOK'],['Instagram','📸','INSTA'],['YouTube','▶️','YOUTUBE'],['WhatsApp','💬','WHATSAPP'],['Creator','⭐','']];
+let codeL=null,codeErr='',codeMsg='',cdBusy=false,cdF={label:'TikTok',code:'',gems:50,chest:'',max:'',days:''};
+const cdUrl=c=>WEBURL+'?code='+c;
+const cdPrize=r=>[r.gems?`+${r.gems} 💎`:'',r.chest!=null&&CHESTS[r.chest]?T(CHESTS[r.chest].n):''].filter(Boolean).join(' + ');
+const cdPost=c=>S.set.lang&&S.set.lang!=='de'?`🎯 Train darts with me in Dartsman! Use the code ${c.code} to get a gift (${cdPrize(c)}): ${cdUrl(c.code)}`:`🎯 Trainier Darts mit mir in Dartsman! Mit dem Code ${c.code} bekommst du ein Geschenk (${cdPrize(c)}): ${cdUrl(c.code)}`;
+async function cdCall(act,p){try{codeL=await rpc('dm_admin_codes',{p_token:S.acc.token,p_act:act,p:p||{}})||[];codeErr='';return true}
+  catch(e){const m=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die social-media-codes.sql in Supabase ausführen.':e.message;if(act==='list'){codeL=codeL||[];codeErr=m}else codeMsg=m;return false}}
+async function loadCodes(){if(!isDev())return;await cdCall('list');renderCodes()}
+function renderCodes(){const b=$('#codeAdm');if(!b)return;const l=codeL||[],f=cdF;
+  b.innerHTML=`<b style="font-size:18px">🎟️ Social-Media-Codes</b>
+   <small class="mute">Teile Code oder Link in deinen Posts. Wer den Code einlöst, bekommt die Belohnung, und du siehst, welcher Post neue Leute bringt. Jeder Account kann jeden Code einmal einlösen.</small>
+   <div class="devfr">${CDP.map(([n,ic])=>`<button data-cdp="${n}" class="${f.label===n||n==='Creator'&&!CDP.some(x=>x[0]===f.label)?'on':''}">${ic} ${n}</button>`).join('')}</div>
+   ${f.label==='Creator'||!CDP.some(x=>x[0]===f.label)?`<input class="pnin cdin" data-cdf="label" maxlength="30" placeholder="Name des Creators" value="${esc(f.label==='Creator'?'':f.label)}" autocomplete="off">`:''}
+   <input class="pnin cdin" data-cdf="code" maxlength="16" placeholder="Code, z. B. TIKTOK50" value="${esc(f.code)}" autocomplete="off" autocapitalize="characters" aria-label="Code">
+   <div class="cdg"><label>Gems<input class="pnin cdin" data-cdf="gems" type="number" min="0" max="1000" inputmode="numeric" value="${esc(f.gems)}"></label>
+    <label>Truhe<select class="pnin cdin" data-cdf="chest"><option value="">Keine</option>${CHESTS.map((c,i)=>`<option value="${i}"${String(i)===f.chest?' selected':''}>${esc(T(c.n))}</option>`).join('')}</select></label>
+    <label>Wie oft einlösbar?<input class="pnin cdin" data-cdf="max" type="number" min="1" inputmode="numeric" placeholder="Unbegrenzt" value="${esc(f.max)}"></label>
+    <label>Wie viele Tage gültig?<input class="pnin cdin" data-cdf="days" type="number" min="1" inputmode="numeric" placeholder="Für immer" value="${esc(f.days)}"></label></div>
+   <button class="btn" data-cd="add"${cdBusy?' disabled':''} style="min-height:46px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">CODE ERSTELLEN</button>
+   ${codeMsg?`<p class="note" style="margin:0" role="status">${esc(codeMsg)}</p>`:''}
+   <div class="mail">${codeL===null?'<small class="mute">Lade …</small>':codeErr?`<small class="mute">${esc(codeErr)}</small>`:l.length?l.map(c=>`<div class="mitem${c.live?'':' done'}"><div class="mh"><b style="color:var(--ink);font-size:17px">${esc(c.code)}</b><span>${esc(c.label)}</span></div>
+     <small class="mute">${cdPrize(c)} · ${!c.active?'pausiert':c.live?'aktiv':'abgelaufen'}${c.max?` · höchstens ${c.max}×`:''}${c.until?` · bis ${ago(c.until)}`:''}</small>
+     <div class="cdst"><div><b>${c.opens}</b><small>Link geöffnet</small></div><div><b>${c.used}</b><small>eingelöst</small></div><div><b>${c.fresh}</b><small>neue Leute</small></div><div><b>${c.act}</b><small>davon diese Woche aktiv</small></div></div>
+     <div class="mb cdb"><button data-cd="link" data-c="${c.code}">🔗 Link kopieren</button><button data-cd="post" data-c="${c.code}">📋 Post-Text kopieren</button><button data-cd="${c.active?'off':'on'}" data-c="${c.code}">${c.active?'Pausieren':'Aktivieren'}</button><button data-cd="del" data-c="${c.code}">Löschen</button></div></div>`).join(''):'<small class="mute">Noch keine Codes.</small>'}</div>`}
+$('#codeAdm').addEventListener('input',e=>{const k=e.target.dataset.cdf;if(k)cdF[k]=e.target.value});
+$('#codeAdm').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cdp){const sug=CDP.map(x=>x[2]&&x[2]+cdF.gems),p=CDP.find(x=>x[0]===t.dataset.cdp);if(!cdF.code||sug.includes(cdF.code))cdF.code=p[2]?p[2]+cdF.gems:'';cdF.label=p[0];renderCodes();return}
+  const a=t.dataset.cd;if(!a||cdBusy)return;const c=(codeL||[]).find(x=>x.code===t.dataset.c);
+  if(a==='link'||a==='post'){const v=a==='link'?cdUrl(c.code):cdPost(c),o=t.textContent;try{await navigator.clipboard.writeText(v);t.textContent='Kopiert ✓';setTimeout(()=>{if(t.isConnected)t.textContent=o},1800)}catch(er){codeMsg=v;renderCodes()}return}
+  if(a==='del'&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Löschen'}},2500);return}
+  cdBusy=true;codeMsg='';let ok;
+  if(a==='add'){const k=cdF.code.trim().toUpperCase();t.disabled=true;ok=await cdCall('add',{code:k,label:cdF.label,gems:Math.round(+cdF.gems||0),chest:cdF.chest===''?null:+cdF.chest,max:Math.round(+cdF.max||0),days:Math.round(+cdF.days||0)});if(ok){codeMsg=`✓ ${k} ist aktiv. Kopier jetzt den Link oder den Post-Text.`;cdF.code=cdF.max=cdF.days=''}}
+  else ok=await cdCall(a,{code:c.code});
+  cdBusy=false;renderCodes()});
+/* Für alle: Code eintippen oder über den Link ?code=… kommen. Ohne Account wird er gemerkt und nach dem Anmelden eingelöst */
+const CDE={unknown:()=>L2('Diesen Code gibt es nicht.','This code does not exist.'),used:()=>L2('Du hast diesen Code schon eingelöst.','You have already redeemed this code.'),over:()=>L2('Dieser Code ist abgelaufen.','This code has expired.'),many:()=>L2('Zu viele Versuche. Probier es in einer Stunde nochmal.','Too many attempts. Try again in an hour.')};
+const cdErr=k=>(CDE[k]||CDE.unknown)(),cdNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);
+const CDI='<span class="bdg big" style="display:grid;place-items:center;font-size:30px">🎟️</span>';
+let codeBusy=false;
+function pendCode(v){try{if(v===null)localStorage.removeItem('dmCode');else if(v)localStorage.setItem('dmCode',JSON.stringify(v));const p=JSON.parse(localStorage.getItem('dmCode')||'null');return p&&p.c&&Date.now()-p.at<7*864e5?p:null}catch(e){return null}}
+async function codeRedeem(c){if(codeBusy)return null;codeBusy=true;
+  try{await cloudSync();const r=await rpc('dm_code_redeem',{p_token:S.acc.token,p_code:c});if(r.err)return r;
+    S.codes=S.codes||{};if(r.again&&S.codes[r.code])return{err:'used'};
+    S.codes[r.code]=Date.now();S.gems+=r.gems||0;if(r.chest!=null&&CHESTS[r.chest])S.chests.push(r.chest);save();cloudSoon();setGems();
+    bQ.push({lab:L2('Code eingelöst!','Code redeemed!'),icon:CDI,t:cdPrize(r),s:r.code});bNext();
+    if(S.chests.length)setTimeout(()=>whenIdle(openPending),2500);return r}
+  finally{codeBusy=false}}
+/* gemerkten Code einlösen, sobald ein Account da ist und kein Fenster (z. B. der Wiederherstellungscode) offen ist */
+async function codePend(){const p=pendCode();if(!p||!S.acc||!cloudOn())return;
+  if(R||G||instOpen()||shown('frSheet')||document.body.classList.contains('touring')){setTimeout(codePend,1500);return}
+  try{const r=await codeRedeem(p.c);if(!r)return;pendCode(null);if(r.err){bQ.push({lab:'Code',icon:CDI,t:p.c,s:cdErr(r.err)});bNext()}}catch(e){}
+  renderCodeCard()}
+function renderCodeCard(){const el=$('#hCode');if(!el)return;const p=cloudOn()&&pendCode();
+  el.innerHTML=p&&p.r?`<div class="ccard" data-notr><span style="font-size:36px" aria-hidden="true">🎟️</span><div><b>${L2('Ein Geschenk wartet auf dich','A gift is waiting for you')}</b><small>${esc(cdPrize(p.r))}${S.acc?'':' · '+L2('Erstell dir einen Account, dann bekommst du es.','Create an account to get it.')}</small></div><button class="btn" id="hCodeGo">${L2('HOLEN','GET IT')}</button></div>`:''}
+$('#hCode').addEventListener('click',e=>{if(!e.target.closest('#hCodeGo'))return;if(S.acc)codePend();else{fTab='new';$('#tabbar [data-tab="friends"]').click()}});
+function renderCodeBox(){const b=$('#codeBox'),lg=(S.set.lang||'de')+!!lx();if(!b||b.dataset.l===lg)return;b.dataset.l=lg;b.classList.toggle('hide',!cloudOn());
+  b.innerHTML=`<b style="font-size:18px">🎟️ ${L2('Code einlösen','Redeem a code')}</b><br><small class="mute">${L2('Hast du einen Code aus TikTok, Instagram oder von woanders? Gib ihn hier ein.','Got a code from TikTok, Instagram or somewhere else? Enter it here.')}</small>
+   <form class="cdrow" id="codeForm"><input class="pnin" id="codeIn" maxlength="24" placeholder="${L2('Dein Code','Your code')}" aria-label="${L2('Dein Code','Your code')}" autocomplete="off" autocapitalize="characters"><button class="btn" style="min-height:46px;padding:0 16px">${L2('EINLÖSEN','REDEEM')}</button></form><p class="note" id="codeMsg" style="margin:8px 0 0" role="status"></p>`}
+$('#codeBox').addEventListener('submit',async e=>{e.preventDefault();const c=cdNorm($('#codeIn').value),m=$('#codeMsg'),bt=e.target.querySelector('button');if(!c)return;bt.disabled=true;m.textContent='';
+  try{
+    if(S.acc){const r=await codeRedeem(c);if(r)m.textContent=r.err?cdErr(r.err):'✓ '+cdPrize(r);if(r&&!r.err)$('#codeIn').value=''}
+    else{const r=await rpc('dm_code_open',{p_code:c});if(r.err)m.textContent=cdErr(r.err);else{pendCode({c:r.code,at:Date.now(),r});$('#codeIn').value='';m.textContent=cdPrize(r)+' · '+L2('Erstell dir einen Account, dann bekommst du es.','Create an account to get it.');renderCodeCard()}}
+  }catch(er){m.textContent=T(er.message)}
+  bt.disabled=false});
+async function codeBoot(){const q=new URLSearchParams(location.search),c=cdNorm(q.get('code'));
+  if(q.has('code')){q.delete('code');const x=q.toString();history.replaceState(null,'',location.pathname+(x?'?'+x:'')+location.hash)}
+  if(!cloudOn())return;
+  if(c){let seen=[];try{seen=JSON.parse(localStorage.getItem('dmCodeSeen')||'[]')}catch(e){}
+    try{const r=await rpc('dm_code_open',{p_code:c,p_count:!seen.includes(c)});try{localStorage.setItem('dmCodeSeen',JSON.stringify([...new Set([...seen,c])].slice(-50)))}catch(e){}
+      if(r.err)whenIdle(()=>{bQ.push({lab:'Code',icon:CDI,t:c,s:cdErr(r.err)});bNext()});else pendCode({c:r.code,at:Date.now(),r})}catch(e){}
+    renderCodeCard()}
+  setTimeout(codePend,1500)}
 /* ---------- bottom tab bar ---------- */
 $('#tabbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const id=t.dataset.tab;
   if(id==='home'){show('home');renderHome()}else if(id==='play'){show('play');renderPlay()}else if(id==='shop'){show('shop');renderShop();if(!S.goldSeen&&goldOpen())goldMusPre();setTimeout(goldCheck,500)}else if(id==='qtab'){show('qtab');renderQuests()}else{show('friends');renderFriends();if(S.acc&&cloudOn())loadBoard()}});
@@ -4266,7 +4357,7 @@ document.addEventListener('visibilitychange',()=>{if(!musOn)return;if(document.h
 try{recompute()}catch(e){}
 try{useShields()}catch(e){}
 renderHome();show('home');try{applyLang()}catch(e){}
-mtOK=true;if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,NAT?300:5000);if(NAT)document.querySelectorAll('.legalbox a').forEach(a=>a.removeAttribute('target'));try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
+mtOK=true;codeBoot();if(S.acc&&cloudOn()){cloudSync();proLoad();proBack()}setTimeout(pushRefresh,NAT?300:5000);if(NAT)document.querySelectorAll('.legalbox a').forEach(a=>a.removeAttribute('target'));try{renderPush();renderPushAsk()}catch(e){}const reqPoll=async()=>{if(!S.acc||!cloudOn()||document.hidden)return;try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot()};setTimeout(reqPoll,2500);setTimeout(feedCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reqPoll,800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{useShields();if(!$('#home').classList.contains('hide'))renderHome()}catch(e){}if(S.acc&&cloudOn())cloudSync()}});
 
 /* ---------- Android: Zurück-Taste ----------
    Schließt zuerst, was offen liegt, geht dann eine Seite zurück und legt die App auf der Startseite in den Hintergrund. */
@@ -4288,7 +4379,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v220';
+const BUILD='dartsman-v221';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;

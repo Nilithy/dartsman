@@ -1089,5 +1089,17 @@ window.DM_LANG={lang:"nl",d:{"There is no active Pro plan for your Google accoun
 "You need to train again from today. After that you can’t turn on vacation mode for 14 days.":"Vanaf vandaag moet je weer trainen. Daarna kun je de vakantiemodus 14 dagen niet aanzetten.",
 "Your streak is frozen from tomorrow, today still counts. Once you end your vacation, vacation mode is unavailable for 14 days.":"Je streak is vanaf morgen bevroren, vandaag telt nog. Als je je vakantie stopt, is de vakantiemodus 14 dagen niet beschikbaar.",
 "Yes, end it":"Ja, stoppen",
-"Yes, turn it on":"Ja, aanzetten"
+"Yes, turn it on":"Ja, aanzetten",
+"Redeem a code":"Code inwisselen",
+"Got a code from TikTok, Instagram or somewhere else? Enter it here.":"Heb je een code van TikTok, Instagram of ergens anders? Vul hem hier in.",
+"REDEEM":"INWISSELEN",
+"Your code":"Jouw code",
+"Code redeemed!":"Code ingewisseld!",
+"This code does not exist.":"Deze code bestaat niet.",
+"You have already redeemed this code.":"Je hebt deze code al ingewisseld.",
+"This code has expired.":"Deze code is verlopen.",
+"Too many attempts. Try again in an hour.":"Te veel pogingen. Probeer het over een uur opnieuw.",
+"A gift is waiting for you":"Er wacht een cadeau op je",
+"Create an account to get it.":"Maak een account om het te krijgen.",
+"GET IT":"OPHALEN"
 }};
