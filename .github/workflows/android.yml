@@ -110,5 +110,7 @@ jobs:
         with: { path: alles }
       - run: |
           (cd alles && zip -qr ../android-app.zip .)
-          for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[]|select(.draft and .tag_name=="android-entwurf").id'); do gh api -X DELETE "repos/$GH_REPO/releases/$id"; done
-          gh release create android-entwurf android-app.zip --draft --title "Android-App, Lauf $GITHUB_RUN_NUMBER" --notes "Stand $GITHUB_SHA. Noch nicht unterschrieben, nur zum Testen."
+          # Ein Entwurf je Branch, damit sich gleichzeitige Läufe nicht überschreiben. Weg kommen der alte Entwurf dieses Branches und Entwürfe, die älter als 14 Tage sind
+          export TAG="android-entwurf-${GITHUB_REF_NAME##*[-/]}" ALT="$(date -u -d '14 days ago' +%FT%TZ)"
+          for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[]|select(.draft and (.tag_name==env.TAG or ((.tag_name|startswith("android-entwurf")) and .created_at<env.ALT))).id'); do gh api -X DELETE "repos/$GH_REPO/releases/$id"; done
+          gh release create "$TAG" android-app.zip --draft --title "Android-App, Lauf $GITHUB_RUN_NUMBER ($GITHUB_REF_NAME)" --notes "Stand $GITHUB_SHA. Noch nicht unterschrieben, nur zum Testen."
