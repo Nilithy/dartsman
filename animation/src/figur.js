@@ -1,6 +1,6 @@
 /* Der Dartsman: flach gezeichnet wie in der App (2D), aber mit Haltungen im Raum, damit er in die 3D-Kulisse passt. Alle Maße stehen in den Einheiten der App-Figur (viewBox 200×250), S rechnet in Welt-Einheiten um. */
 import * as T from 'three';
-import {toon,ink,glow,C,canvasTex,mkCanvas,fillTex,svgTex,kontur,flach,kopf} from './stoff.js';
+import {toon,ink,glow,C,canvasTex,mkCanvas,fillTex,svgTex,kontur,flach,kopf,vorn} from './stoff.js';
 export const S=.06;const V=(x,y,z)=>new T.Vector3(x,y,z);
 /* Schlauch entlang einer Kurve aus drei Punkten mit runden Enden */
 export class Limb{constructor(mat,inkM,r=6.5){this.n=14;this.m=12;this.r=r*S;const N=(this.n+1)*(this.m+1),g=this.g=new T.BufferGeometry();this.p=new Float32Array(N*3);this.q=new Float32Array(N*3);const uv=new Float32Array(N*2),ix=[];
@@ -20,9 +20,9 @@ export class Band{constructor(mat,n=18){this.n=n;const g=this.g=new T.BufferGeom
   set(f){for(let i=0;i<=this.n;i++){const[c,w]=f(i/this.n);this.p.set([c.x-w.x,c.y-w.y,c.z-w.z,c.x+w.x,c.y+w.y,c.z+w.z],i*6)}this.g.attributes.position.needsUpdate=true;this.g.computeVertexNormals()}}
 /* Pfeil: Spitze im Ursprung, Schaft zeigt nach +z */
 const lathe=(pts,seg=14)=>{const g=new T.LatheGeometry(pts.map(([r,z])=>new T.Vector2(r,z)),seg);g.rotateX(Math.PI/2);return g};
-export function dartKit(fl,br){const flT=fillTex(fl,[0,0,12,12],64);
+export function dartKit(fl,br,v){const flT=fillTex(fl,[0,0,12,12],64);
   const c=mkCanvas(128,128),x=c.getContext('2d'),t=canvasTex(c);t.ready=flT.ready.then(()=>{x.clearRect(0,0,128,128);x.beginPath();x.moveTo(0,118);x.lineTo(34,16);x.lineTo(112,16);x.quadraticCurveTo(122,16,120,28);x.lineTo(104,118);x.closePath();x.save();x.clip();x.drawImage(flT.image,0,0,128,128);x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(50,0);x.lineTo(74,0);x.lineTo(40,128);x.lineTo(16,128);x.fill();x.restore();x.lineWidth=9;x.lineJoin='round';x.strokeStyle='#0a0718';x.stroke();t.needsUpdate=true});
-  const brc=/^#/.test(br)?br:'#ffc800',M={tip:toon({c:'#dfe8ef',spec:1}),bar:toon({c:brc,spec:1}),sh:toon({c:'#2b2f38',spec:.6}),fl:toon({map:t,cut:1,side:T.DoubleSide,rim:0}),ink:ink(1)};
+  const brc=/^#/.test(br)?br:'#ffc800',M={tip:toon({c:'#dfe8ef',spec:1}),bar:toon({c:brc,spec:1}),sh:toon({c:'#2b2f38',spec:.6}),fl:toon({map:t,cut:1,side:T.DoubleSide,rim:0}),ink:ink(1)};if(v)for(const k in M)vorn(M[k],v);
   const G={tip:lathe([[0,0],[.022,.05],[.036,.5],[.04,.62]],8),bar:lathe([[0,.6],[.07,.6],[.105,.72],[.1,.8],[.12,.82],[.1,.84],[.12,.9],[.1,.92],[.12,.98],[.1,1],[.12,1.06],[.1,1.08],[.12,1.14],[.1,1.16],[.115,1.3],[.08,1.44],[0,1.44]]),sh:lathe([[.05,1.42],[.045,1.75],[.06,1.8],[.05,2.55],[0,2.6]],8)};
   const fg=new T.PlaneGeometry(.62,.95);fg.rotateX(-Math.PI/2);fg.translate(.31,0,2.16);
   return{ready:t.ready,make(){const o=new T.Group();for(const k of['tip','bar','sh']){o.add(new T.Mesh(G[k],M[k]));o.add(new T.Mesh(G[k],M.ink))}for(let i=0;i<4;i++){const f=new T.Mesh(fg,M.fl);f.rotation.z=i*Math.PI/2+Math.PI/4;o.add(f)}return o}}}
@@ -49,7 +49,7 @@ export const mixPose=(a,b,k)=>{const o={};for(const n in P0)o[n]=lerp3(a[n]||P0[
 export const P0={hip:[0,150,0],sh:[0,122,0],hd:[0,61,0],hr:[0,0,0],hR:[56,84,0],eR:[27,112,0],hL:[-56,84,0],eL:[-27,112,0],fR:[44,226,0],kR:[23,186,3],fL:[-42,222,0],kL:[-21,186,3],dt:[0,-40,0]};
 export class Dartsman{constructor(sk,col){const gli=this.gli=sk.fx.includes('fxg'),adm=this.adm=sk.fx.includes('fxa');this.root=new T.Group();this.b=new T.Group();this.root.add(this.b);
     const ft=sk.fig?fillTex(sk.fig,[0,0,200,250],256):null;this.wait=[ft&&ft.ready];const FL={flat:1,rim:0},bm=toon(ft?{map:ft,...FL}:{c:'#1d1d1d',...FL}),ko=kontur(2.6);
-    this.l={};for(const k of['aR','aL','gR','gL','sp']){this.l[k]=new Limb(bm,ko,6.5);this.b.add(this.l[k].o)}
+    this.l={};for(const k of['aR','aL','gR','gL','sp']){if(k[0]==='a'){const v=this['v'+k[1]]={value:0};this.l[k]=new Limb(vorn(toon(ft?{map:ft,...FL}:{c:'#1d1d1d',...FL}),v,1),vorn(kontur(2.6),v,1,1),6.5)}else this.l[k]=new Limb(bm,ko,6.5);this.b.add(this.l[k].o)}
     /* Kopf und alles daran: flache Bilder, die immer zur Kamera zeigen */
     this.dir=new T.Group();this.b.add(this.dir);this.head=new T.Group();this.b.add(this.head);this.fc=mkCanvas(FW,FW);this.fx=this.fc.getContext('2d');this.ft=canvasTex(this.fc);this.iris=col;
     const k=this.km=kopf(this.ft,ft,'#1d1d1d'),dg=new T.CircleGeometry(38.5,64),d=new T.Mesh(dg,k);this.head.add(d);{const g=new T.TorusGeometry(37.5,1,6,64);this.head.add(new T.Mesh(g,ko))}
@@ -59,7 +59,7 @@ export class Dartsman{constructor(sk,col){const gli=this.gli=sk.fx.includes('fxg
     this.face('closed');
     /* Schal in der Spielerfarbe */
     const sc=toon({c:col,side:T.DoubleSide,...FL});this.scarf=new T.Group();this.b.add(this.scarf);const tg=new T.TorusGeometry(13*S,5.5*S,10,26);tg.rotateX(Math.PI/2);this.scarf.add(new T.Mesh(tg,sc),new T.Mesh(tg,ko));this.t1=new Band(sc);this.t2=new Band(sc);this.root.add(this.t1.o,this.t2.o);
-    if(adm||gli){this.badge=new T.Group();this.b.add(this.badge);const c=gli?['#04140a','#2bff6a','#4dff7c',3]:['#ffc800','#7a4e00','#3c2a00',8];bild(svgTex(`<rect x="68" y="107" width="64" height="24" rx="${c[3]}" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><path d="M75 125L79.500 113L84 125M76.700 121H82.300M88 113V125H89.500Q95.500 125 95.500 119T89.500 113ZM99.500 125V113L104.500 120L109.500 113V125M114 113V125M118.500 125V113L125 125V113" fill="none" stroke="${c[2]}" stroke-width="2.700" stroke-linecap="round" stroke-linejoin="round"/>`,[62,101,76,36],512),[62,101,76,36],0,this.badge);this.badge.children[0].children[0].geometry.translate(0,58,0)}
+    if(adm||gli){this.badge=new T.Group();this.b.add(this.badge);const c=gli?['#04140a','#2bff6a','#4dff7c',3]:['#ffc800','#7a4e00','#3c2a00',8];bild(svgTex(`<rect x="68" y="107" width="64" height="24" rx="${c[3]}" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><path d="M75 125L79.500 113L84 125M76.700 121H82.300M88 113V125H89.500Q95.500 125 95.500 119T89.500 113ZM99.500 125V113L104.500 120L109.500 113V125M114 113V125M118.500 125V113L125 125V113" fill="none" stroke="${c[2]}" stroke-width="2.700" stroke-linecap="round" stroke-linejoin="round"/>`,[62,101,76,36],512),[62,101,76,36],0,this.badge);this.badge.children[0].children[0].geometry.translate(0,58,0);this.vB={value:0};this.badge.children[0].children.forEach((m,i)=>vorn(m.material,this.vB,0,0))}
     if(adm){this.cape=new Band(toon({c:'#e02a42',side:T.DoubleSide,...FL}),14);this.root.add(this.cape.o)}
     this.hand=new T.Group();this.b.add(this.hand)}
   /* vor jedem Zeichnen: Kopf und Schild zur Kamera drehen, Blickrichtung in Bildkoordinaten */
@@ -69,11 +69,12 @@ export class Dartsman{constructor(sk,col){const gli=this.gli=sk.fx.includes('fxg
     const rx=V(1,0,0).applyQuaternion(cam.quaternion);rx.addScaledVector(to,-rx.dot(to)).normalize();const ry=V().crossVectors(to,rx),dx=f.dot(rx),dy=f.dot(ry),dz=f.dot(to);
     let a=Math.atan2(-up.x,up.y);if(Math.hypot(up.x,up.y)<.25)a=0;const c=Math.cos(-a),s=Math.sin(-a);this.km.uniforms.uD.value.set(dx*c-dy*s,dx*s+dy*c,dz);
     const stell=(o,roll,z)=>{o.parent.getWorldQuaternion(q).invert();o.quaternion.copy(q).multiply(cam.quaternion).multiply(w.setFromAxisAngle(V(0,0,1),roll));o.scale.setScalar(S)};stell(this.head,a);
+    if(this.vB)this.vB.value=dz>.55?4.6:0;this.vR.value=4*Math.min(1,Math.max(0,(dz+.45)/.2));this.vL.value=dz>.55?4:0;
     if(this.hut){const X=this.km.uniforms.uD.value;this.hut.position.set(X.x*4,Math.max(-3,Math.min(3,-X.y*5)),0)}
     if(this.badge){stell(this.badge,a);this.badge.visible=dz>-.1}}
   face(ex,k=1){const id=ex+Math.round(k*6);if(this.fid===id)return;this.fid=id;face(this.fx,ex,k,{iris:this.iris,gli:this.gli,adm:this.adm});this.ft.needsUpdate=true}
   /* Haltung p setzen; pos = Standpunkt der Füße, yaw = Blickrichtung (0 = +z) */
-  pose(p,o={}){const f=(v)=>V(v[0]*S,(236-v[1])*S,v[2]*S),g=n=>f(p[n]||P0[n]);const t=o.t||0;
+  pose(p,o={}){const t=o.t||0,at=o.atem==null?1:o.atem,A1=Math.sin(t*4.19),A2=Math.sin(t*4.19-.9),A3=Math.sin(t*4.19-1.7),AT={hd:[A2*.8,A2*1.7,0],sh:[0,A1*1.3,0],hip:[0,A1*.7,0],hR:[A3*1.2,A3*2.4,0],eR:[A2*1.4,A2*1.6,0],hL:[-A3*1.4,A3*2.8,0],eL:[-A2*1.4,A2*1.8,0]};const f=(v)=>V(v[0]*S,(236-v[1])*S,v[2]*S),g=n=>{const q=p[n]||P0[n],d=AT[n];return f(d?[q[0]+d[0]*at,q[1]+d[1]*at,q[2]]:q)};
     this.root.position.set(...(o.pos||[0,0,0]));this.root.rotation.set(o.pitch||0,o.yaw||0,o.roll||0,'YXZ');this.root.scale.set(1/(o.sq||1)**.5,o.sq||1,1/(o.sq||1)**.5);
     const hip=g('hip'),sh=g('sh'),hd=g('hd'),nk=V().lerpVectors(sh,hd,.42);this.l.sp.set(hip,V().addVectors(hip,sh).multiplyScalar(.5),V().lerpVectors(sh,hd,.3));this.l.aR.set(sh,g('eR'),g('hR'));this.l.aL.set(sh,g('eL'),g('hL'));this.l.gR.set(hip,g('kR'),g('fR'));this.l.gL.set(hip,g('kL'),g('fL'));
     const r=p.hr||P0.hr;this.head.position.copy(hd);this.dir.rotation.set(r[0],r[1],r[2],'YXZ');this.scarf.position.copy(nk);this.scarf.rotation.set(r[0]*.4,r[1]*.4,r[2]*.5);

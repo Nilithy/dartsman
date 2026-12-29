@@ -78,5 +78,9 @@ export function flach(map,k=0){return reg(new T.ShaderMaterial({uniforms:{...env
 /* Kopf: Scheibe mit Ring. Beim Drehen wandert das Gesicht zur Seite und wird schmaler, von hinten ist es weg */
 export function kopf(face,fig,col){return reg(new T.ShaderMaterial({uniforms:{...env,uF:{value:face},uM:{value:fig},uC:{value:C(col)},uD:{value:new T.Vector3(0,0,1)},uMK:{value:fig?1:0}},side:T.DoubleSide,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform sampler2D uF,uM;uniform vec3 uTint,uC,uD;uniform float uMK;varying vec2 p;void main(){vec3 c=uC;if(uMK>.5)c=texture2D(uM,vec2(.5+p.x/200.,1.-(61.-p.y)/250.)).rgb;
-   vec2 e=length(uD.xy)>.001?normalize(uD.xy):vec2(1.,0.),o=uD.xy*30.,q=p-o;float k=max(sqrt(max(1.-dot(uD.xy,uD.xy),0.)),.04);float l=dot(q,e);q+=e*(l/k-l);
-   float w=fwidth(length(q))+.001,r=length(q);if(uD.z>-.12){float a=smoothstep(27.5+w,27.5-w,r)*smoothstep(-.12,.02,uD.z);vec3 f=texture2D(uF,.5+q/56.).rgb;c=mix(c,f,a);}gl_FragColor=vec4(c*uTint,1.);}`}))}
+   float L=length(uD.xy);vec2 e=L>.001?uD.xy/L:vec2(1.,0.);L*=mix(1.-.2*L*L,1.,smoothstep(-.05,-.4,uD.z));vec2 o=e*L*30.,q=p-o;float k=max(sqrt(max(1.-L*L,0.)),.04);float l=dot(q,e);q+=e*(l/k-l);
+   float w=fwidth(length(q))+.001,r=length(q);if(uD.z>-.4){float a=smoothstep(27.5+w,27.5-w,r)*smoothstep(-.4,-.25,uD.z);vec3 f=texture2D(uF,.5+q/56.).rgb;c=mix(c,f,a);}gl_FragColor=vec4(c*uTint,1.);}`}))}
+
+/* Zeichnet ein Material weiter vorn, ohne es zu verschieben: der Wurfarm liegt damit vor dem Kopf wie in einer 2D-Zeichnung.
+   v = Uniform mit der Tiefe; arm: nur ab dem Oberarm; rand: die weiße Kontur, die an der Schulter hinter dem Körper bleibt */
+export function vorn(m,v,arm=0,rand=0){m.uniforms.uVor=v;const i=m.vertexShader.lastIndexOf('}');m.vertexShader='uniform float uVor;\n'+m.vertexShader.slice(0,i)+`{float k_=${arm?'smoothstep(.12,.45,uv.y)':'1.'};float b_=${rand?'uVor>.01?mix(-7.,uVor-.5,k_):-7.':'uVor*k_'};float w_=gl_Position.w,z_=min(-w_+b_,-w_*.3);gl_Position.z=(projectionMatrix[2][2]*z_+projectionMatrix[3][2])/(-z_)*w_;}}`;return m}
