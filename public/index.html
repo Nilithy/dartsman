@@ -352,20 +352,20 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 <main id="admin" class="wrap hide">
   <div class="ptop"><button class="back" id="admBack" aria-label="Zurück">←</button><h1>Admin-Panel</h1></div>
   <nav class="admnav" id="admNav" aria-label="Schnellzugriff"></nav>
-  <section class="sec card devcard" id="admEdit"><b style="font-size:18px">👤 Account bearbeiten</b>
+  <section class="sec card devcard" id="admEdit"><b style="font-size:18px"><span data-aic="user"></span> Account bearbeiten</b>
     <div style="display:flex;gap:8px"><input id="admName" class="pnin" style="flex:1;width:auto" maxlength="16" placeholder="Name des Accounts" autocomplete="off"><button class="btn" id="admLoad" style="min-height:44px;background:#8b5cf6;box-shadow:0 4px 0 #6236d1">LADEN</button></div>
     <div id="admAcc"></div>
   </section>
   <section class="sec card devcard" id="codeAdm" data-notr></section>
   <section class="sec card devcard" id="mailBox"></section>
   <section class="sec card devcard" id="flagBox"></section>
-  <section class="sec card devcard" id="trollAdm"><b style="font-size:18px">🚨 Cheat-Warnung</b>
+  <section class="sec card devcard" id="trollAdm"><b style="font-size:18px"><span data-aic="alarm"></span> Cheat-Warnung</b>
     <small class="mute">Beim nächsten Öffnen kommt 3× die Warnung, danach wird alles zurückgesetzt. An dich selbst (Nilithy) kommen nur die Popups, es wird nichts gelöscht. Wer Benachrichtigungen an hat, bekommt zusätzlich einen Push.</small>
     <input id="trName" class="pnin" style="width:100%;box-sizing:border-box" maxlength="16" placeholder="Name des Accounts" autocomplete="off">
     <button class="btn" id="trSend" style="min-height:46px;background:#e5484d;box-shadow:0 4px 0 #a8282c">WARNUNG SENDEN</button>
     <p class="note" id="trMsg" style="margin:0"></p>
   </section>
-  <section class="sec card devcard" id="pushAdm"><b style="font-size:18px">📲 Push testen</b>
+  <section class="sec card devcard" id="pushAdm"><b style="font-size:18px"><span data-aic="push"></span> Push testen</b>
     <small class="mute">Schickt sofort eine Benachrichtigung mit deinem Text. Die Person muss Erinnerungen in den Einstellungen aktiviert haben.</small>
     <input id="paName" class="pnin" style="width:100%;box-sizing:border-box" maxlength="16" placeholder="Name (leer = an dich selbst)" autocomplete="off">
     <input id="paTitle" class="pnin" style="width:100%;box-sizing:border-box" maxlength="60" placeholder="Titel (z. B. 🎯 Dartsman)" autocomplete="off">
@@ -374,7 +374,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
     <p class="note" id="paMsg" style="margin:0"></p>
   </section>
   <section class="sec card devcard" id="proAdm" data-notr></section>
-  <section class="sec card devcard" id="animAdm"><b style="font-size:18px">🎬 Animationen ansehen</b>
+  <section class="sec card devcard" id="animAdm"><b style="font-size:18px"><span data-aic="film"></span> Animationen ansehen</b>
     <small class="mute">Nur eine Vorschau, du bekommst dabei nichts gutgeschrieben.</small>
     <div class="devfr" id="anChest"></div>
     <div class="devfr"><button data-anim="hold">🎁 Truhen-Angebot</button><button data-anim="open">📦 Truhe öffnen</button><button data-anim="fire">🔥 Streak-Feuer</button><button data-anim="win">🏆 Sieg</button><button data-anim="tut">📖 Tutorial</button></div>
@@ -510,7 +510,7 @@ details summary::before{content:"⚙ ";color:var(--mute)}
 .mail{display:grid;gap:8px}.mitem{padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;gap:6px}.mitem.done{opacity:.5}.mitem .mh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);font-weight:800}.mitem p{margin:0;white-space:pre-wrap;word-break:break-word;font-weight:700}.mitem .mb{display:flex;gap:6px;justify-content:flex-end}.mitem .mb button{padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:13px}.mcount{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#e5383b;color:#fff;font-size:12px;font-weight:900;vertical-align:2px}
 .admnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.admnav button{position:relative;min-height:60px;padding:6px 4px;border-radius:14px;border:2px solid #8b5cf6;background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:13px;line-height:1.2;box-shadow:0 3px 0 #6236d1}.admnav button:active{transform:translateY(3px);box-shadow:none}.admnav i{display:block;font-style:normal;font-size:20px}.admnav .mcount{position:absolute;top:4px;right:4px;margin:0}
 #admin .devcard{scroll-margin-top:calc(76px + env(safe-area-inset-top))}.admup{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:14;width:48px;height:48px;border-radius:50%;border:0;background:#8b5cf6;color:#fff;font-size:24px;font-weight:900;box-shadow:0 4px 0 #6236d1}body.kb .admup{display:none}
-.pnin.cdin{width:100%;box-sizing:border-box}.cdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cdg label{display:grid;gap:4px;font-weight:900;font-size:14px;align-content:end}.cdst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}.cdst b{display:block;font-size:20px;color:var(--ink)}.cdst small{display:block;color:var(--mute);font-weight:800;font-size:11px;line-height:1.2}.mitem .mb.cdb{flex-wrap:wrap;justify-content:flex-start}.tick{width:28px;height:28px;vertical-align:-7px}.admnav .tick{width:26px;height:26px;margin:-3px 0}.ccard .tick{width:56px;height:56px;flex:none}.cdrow{display:flex;gap:8px;margin-top:10px}.cdrow .pnin{flex:1;min-width:0;text-transform:uppercase}
+.pnin.cdin{width:100%;box-sizing:border-box}.cdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cdg label{display:grid;gap:4px;font-weight:900;font-size:14px;align-content:end}.cdst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}.cdst b{display:block;font-size:20px;color:var(--ink)}.cdst small{display:block;color:var(--mute);font-weight:800;font-size:11px;line-height:1.2}.mitem .mb.cdb{flex-wrap:wrap;justify-content:flex-start}.tick{width:28px;height:28px;vertical-align:-7px}.admnav .tick{width:26px;height:26px;margin:-3px 0}.ccard .tick{width:56px;height:56px;flex:none}.pico.aic{display:inline-block;width:24px;height:24px;vertical-align:-6px}.admnav .pico.aic{width:26px;height:26px;margin:-1px 0;vertical-align:-3px}.mitem .mb .pico.aic{width:18px;height:18px;vertical-align:-4px}.cdrow{display:flex;gap:8px;margin-top:10px}.cdrow .pnin{flex:1;min-width:0;text-transform:uppercase}
 .mfilter{display:flex;gap:6px}.mfilter button{padding:6px 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:13px}.mfilter button.on{border-color:#8b5cf6;background:light-dark(#f1ebff,#2a2145)}
 .icef{width:72%;height:72%;display:block;margin:auto}
 .fire.frz{background:radial-gradient(circle at 50% 45%,light-dark(#e3f4ff,#0f2c3d),var(--bg) 70%)}
@@ -3623,7 +3623,7 @@ let devFr=null,devSel=new Set();
 async function renderDev(){
   const box=$('#devBox');if(!box)return;if(!isDev()||!cloudOn()){box.innerHTML='';return}
   const fr=Array.isArray(devFr)?devFr:[];
-  box.innerHTML=`<section class="sec card devcard"><b style="font-size:18px">🧪 Test-Match</b><br><small class="mute">Nur für deinen Account. Schickt ein fertiges Match an die gewählten Freunde, sie bekommen XP und Truhe beim nächsten Einloggen.</small>
+  box.innerHTML=`<section class="sec card devcard"><b style="font-size:18px">${AICO.flask} Test-Match</b><br><small class="mute">Nur für deinen Account. Schickt ein fertiges Match an die gewählten Freunde, sie bekommen XP und Truhe beim nächsten Einloggen.</small>
    <div class="devfr">${devFr===null?'<small class="mute">Lade Freunde…</small>':fr.length?fr.map(f=>`<button class="${devSel.has(f.id)?'on':''}" data-devf="${f.id}"><i class="pdot" style="background:${esc(f.col||'#1cb0f6')}"></i>${esc(f.name)}</button>`).join(''):'<small class="mute">Noch keine Freunde hinzugefügt.</small>'}</div>
    <div class="row"><span>XP pro Spieler</span><input id="devXp" type="number" min="0" max="240" value="${devXpV}" inputmode="numeric"></div>
    <div class="row"><span>Truhe</span><select id="devCh"><option value="-1">Keine</option>${CHESTS.map((c,i)=>`<option value="${i}"${i===devChV?' selected':''}>${c.n}</option>`).join('')}</select></div>
@@ -3747,7 +3747,7 @@ let mailL=null,mailF='open',mailErr='';
 async function loadMail(){if(!isDev())return;try{mailL=await rpc('dm_feedback_list',{p_token:S.acc.token});mailErr=''}catch(e){mailL=[];mailErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die feedback.sql in Supabase ausführen.':e.message}renderMail();renderAdmLink()}
 function renderMail(){const b=$('#mailBox');if(!b)return;
   const all=mailL||[],open=all.filter(x=>!x.done),list=mailF==='open'?open:mailF==='bug'?all.filter(x=>x.kind==='bug'&&!x.done):all;
-  b.innerHTML=`<b style="font-size:18px">📬 Briefkasten ${open.length?`<span class="mcount">${open.length} neu</span>`:''}</b>
+  b.innerHTML=`<b style="font-size:18px">${AICO.mail} Briefkasten ${open.length?`<span class="mcount">${open.length} neu</span>`:''}</b>
    <div class="mfilter"><button data-mf="open" class="${mailF==='open'?'on':''}">Offen (${open.length})</button><button data-mf="bug" class="${mailF==='bug'?'on':''}">🐞 Bugs</button><button data-mf="all" class="${mailF==='all'?'on':''}">Alle (${all.length})</button><button data-mf="reload" style="margin-left:auto">↻</button></div>
    <div class="mail">${mailL===null?'<small class="mute">Lade …</small>':mailErr?`<small class="mute">${esc(mailErr)}</small>`:list.length?list.map(x=>`<div class="mitem${x.done?' done':''}"><div class="mh"><span>${x.kind==='bug'?'🐞 Bug':x.kind==='report'?'🚩 Meldung':'💡 Idee'} · <b style="color:var(--ink)" data-notr>${esc(x.name||'Gast')}</b></span><span>${ago(x.created)}</span></div><p data-notr>${esc(x.body)}</p><div class="mb"><button data-mdone="${x.id}">${x.done?'↺ Wieder offen':'✓ Erledigt'}</button><button data-mdel="${x.id}">Löschen</button></div></div>`).join(''):'<small class="mute">Keine Einsendungen hier.</small>'}</div>`}
 $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
@@ -3769,7 +3769,7 @@ const flagBd=l=>{const n=(l||[]).filter(id=>BID[id]).map(id=>'„'+BID[id].n+'�
 const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f.days+(f.days===1?' Trainingstag':' Trainingstage'):'',flagBd(f.badges)].filter(Boolean).join(', ');
   return (f.ban?'Schon gesperrt. ':f.strikes?'Schon einmal verwarnt. ':'')+(w?'Warnen nimmt weg: '+w:'Hier gibt es nichts wegzunehmen, es kommt nur das Popup.')};
 function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
-  b.innerHTML=`<b style="font-size:18px">🔎 Auffälliges ${l.length?`<span class="mcount">${l.length}</span>`:''}</b>
+  b.innerHTML=`<b style="font-size:18px">${AICO.lens} Auffälliges ${l.length?`<span class="mcount">${l.length}</span>`:''}</b>
    <small class="mute">Das ist nur ein Hinweis, manche sind einfach gut. Von allein passiert nichts. „Warnen“ nimmt nur den Fortschritt daraus weg und zeigt der Person ein Popup. Beim zweiten Mal fliegt sie aus der Weltrangliste.</small>
    <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><small class="mute">${flagTake(f)}</small><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-id="${f.id}">${f.strikes&&!f.ban?'⛔ Sperren':'🚨 Warnen'}</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>
    ${flagMsg?`<p class="note" style="margin:0" data-notr>${esc(flagMsg)}</p>`:''}
@@ -3785,8 +3785,22 @@ $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('butto
     await loadFlags();return}
   if(t.dataset.fl==='ok'){t.disabled=true;try{await rpc('dm_admin_flag_done',{p_token:S.acc.token,p_id:+t.dataset.id});flagL=(flagL||[]).filter(f=>String(f.id)!==t.dataset.id)}catch(er){flagErr=er.message}renderFlags();renderAdmLink()}});
 /* Schnellzugriff oben im Admin-Panel */
-const ADMNAV=[['admEdit','👤','Account'],['codeAdm',()=>TICKSVG,'Codes'],['mailBox','📬','Briefkasten'],['flagBox','🔎','Auffälliges'],['trollAdm','🚨','Cheat-Warnung'],['pushAdm','📲','Push'],['proAdm','⭐','Pro'],['animAdm','🎬','Animationen'],['devBox','🧪','Test-Match']];
-function renderAdmNav(){const b=$('#admNav');if(!b)return;const n={mailBox:(mailL||[]).filter(x=>!x.done).length,flagBox:(flagL||[]).length};
+const AICO={user:PICS(`<circle cx="24" cy="14" r="10" fill="#1cb0f6"/><path d="M24 4a10 10 0 0 1 0 20z" fill="#1899d6"/><path d="M5 44c0-11 8-17 19-17s19 6 19 17z" fill="#1cb0f6"/><path d="M24 27c11 0 19 6 19 17H24z" fill="#1899d6"/><circle cx="20.500" cy="13" r="1.700" fill="#fff"/><circle cx="27.500" cy="13" r="1.700" fill="#fff"/><path d="M20 17.500q4 3.500 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,' aic'),
+ mail:PICS(`<rect x="21" y="30" width="6" height="15" rx="2" fill="#8a5a2b"/><path d="M14 10h20a10 10 0 0 1 10 10v12H14z" fill="#1899d6"/><path d="M14 10a10 10 0 0 1 10 10v12H4V20a10 10 0 0 1 10-10z" fill="#1cb0f6"/><rect x="8" y="19" width="12" height="4" rx="2" fill="#0f5f8a"/><path d="M34 21V6" stroke="#b3262a" stroke-width="3" stroke-linecap="round"/><path d="M34 4h9l-2.500 3.500L43 11h-9z" fill="#e5383b" stroke="#e5383b" stroke-width="1.500" stroke-linejoin="round"/>`,' aic'),
+ lens:PICS(`<path d="M31 31l11 11" stroke="#e0a800" stroke-width="8" stroke-linecap="round"/><circle cx="20" cy="20" r="16" fill="#8b5cf6"/><path d="M20 4a16 16 0 0 1 0 32z" fill="#7a4be6"/><circle cx="20" cy="20" r="11" fill="#d9f1ff"/><path d="M13 19a7 7 0 0 1 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M20 15v6" stroke="#e5383b" stroke-width="3.500" stroke-linecap="round"/><circle cx="20" cy="26.500" r="2" fill="#e5383b"/>`,' aic'),
+ alarm:PICS(`<path d="M24 2v5M7 8l4 4M41 8l-4 4" stroke="#ffc800" stroke-width="3.500" stroke-linecap="round"/><path d="M10 36V25a14 14 0 0 1 28 0v11z" fill="#e5383b"/><path d="M24 11a14 14 0 0 1 14 14v11H24z" fill="#b3262a"/><path d="M16 26a8 8 0 0 1 6-7.500" fill="none" stroke="#ff9a9c" stroke-width="3" stroke-linecap="round"/><rect x="5" y="35" width="38" height="10" rx="4" fill="#6f7f8c"/><path d="M24 35h15a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H24z" fill="#4a5761"/>`,' aic'),
+ push:PICS(`<rect x="7" y="3" width="26" height="42" rx="6" fill="#4a5761"/><rect x="10.500" y="8" width="19" height="29" rx="2.500" fill="#d9f1ff"/><circle cx="20" cy="41" r="1.800" fill="#d9e1e7"/><path d="M33 12c6 0 9 4 9 10v5l3 4H21l3-4v-5c0-6 3-10 9-10z" fill="#ffc800"/><path d="M33 12c6 0 9 4 9 10v5l3 4H33z" fill="#e0a800"/><path d="M29.500 33h7a3.500 3.500 0 0 1-7 0z" fill="#ff9600"/>`,' aic'),
+ film:PICS(`<rect x="4" y="19" width="40" height="25" rx="5" fill="#8b5cf6"/><path d="M24 19h15a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H24z" fill="#7a4be6"/><g transform="rotate(-10 6 18)"><rect x="4" y="9" width="40" height="9" rx="3" fill="#4a5761"/><path d="M11 9h6l-4 9H7zM23 9h6l-4 9h-6zM35 9h6l-4 9h-6z" fill="#fff"/></g><path d="M20 25.500l11 6-11 6z" fill="#ffc800" stroke="#ffc800" stroke-width="2.500" stroke-linejoin="round"/>`,' aic'),
+ flask:PICS(`<path d="M19 6v13L7 38a4.500 4.500 0 0 0 4 7h26a4.500 4.500 0 0 0 4-7L29 19V6z" fill="#cfeaf8"/><path d="M14 28h20l7 10a4.500 4.500 0 0 1-4 7H11a4.500 4.500 0 0 1-4-7z" fill="#2fb344"/><path d="M24 28h10l7 10a4.500 4.500 0 0 1-4 7H24z" fill="#1f8a32"/><rect x="15" y="3" width="18" height="6" rx="3" fill="#8797a4"/><circle cx="19" cy="37" r="3" fill="#a9ecb4"/><circle cx="28" cy="33" r="2" fill="#a9ecb4"/>`,' aic'),
+ note:PICS(`<path d="M18 35V9l22-5v25" fill="none" stroke="#1cb0f6" stroke-width="5" stroke-linejoin="round"/><path d="M18 15l22-5" stroke="#1899d6" stroke-width="5"/><ellipse cx="12.500" cy="36" rx="8.500" ry="7" fill="#ff4fa3"/><ellipse cx="34.500" cy="30" rx="8.500" ry="7" fill="#ff4fa3"/>`,' aic'),
+ cam:PICS(`<path d="M16 6h16l3 6h-22z" fill="#8a3fc4"/><rect x="3" y="11" width="42" height="32" rx="8" fill="#ff4fa3"/><path d="M24 11h13a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H24z" fill="#ff7a3d"/><circle cx="24" cy="27" r="11" fill="#fff"/><circle cx="24" cy="27" r="7" fill="#8b5cf6"/><path d="M20.500 26a4 4 0 0 1 3-3" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><circle cx="38.500" cy="18" r="2.200" fill="#ffe27a"/>`,' aic'),
+ play:PICS(`<rect x="3" y="8" width="42" height="32" rx="10" fill="#e5383b"/><path d="M24 8h11a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10H24z" fill="#b3262a"/><path d="M19.500 17l12 7-12 7z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,' aic'),
+ chat:PICS(`<path d="M24 5c11.500 0 20 7.500 20 17.500S35.500 40 24 40c-2.500 0-5-.4-7.200-1.100L7 43l2.300-8.300C6 31.500 4 27.300 4 22.500 4 12.500 12.500 5 24 5z" fill="#2fb344"/><path d="M24 5c11.500 0 20 7.500 20 17.500S35.500 40 24 40z" fill="#1f8a32"/><circle cx="15" cy="23" r="3" fill="#fff"/><circle cx="24" cy="23" r="3" fill="#fff"/><circle cx="33" cy="23" r="3" fill="#fff"/>`,' aic'),
+ link:PICS(`<g fill="none" stroke-width="6" stroke-linecap="round" transform="rotate(-45 24 24)"><path d="M21 32h-8a8 8 0 0 1 0-16h8" stroke="#1cb0f6"/><path d="M27 16h8a8 8 0 0 1 0 16h-8" stroke="#1899d6"/><path d="M17 24h14" stroke="#ffc800"/></g>`,' aic'),
+ clip:PICS(`<rect x="7" y="7" width="34" height="38" rx="6" fill="#b7773f"/><rect x="12" y="13" width="24" height="27" rx="2.500" fill="#fff"/><rect x="16" y="3" width="16" height="9" rx="4" fill="#8797a4"/><path d="M17 21h14M17 27h14M17 33h8" stroke="#1cb0f6" stroke-width="3" stroke-linecap="round"/>`,' aic'),
+ star:PICO.star.replace('"pico"','"pico aic"')};
+const ADMNAV=[['admEdit',AICO.user,'Account'],['codeAdm',()=>TICKSVG,'Codes'],['mailBox',AICO.mail,'Briefkasten'],['flagBox',AICO.lens,'Auffälliges'],['trollAdm',AICO.alarm,'Cheat-Warnung'],['pushAdm',AICO.push,'Push'],['proAdm',AICO.star,'Pro'],['animAdm',AICO.film,'Animationen'],['devBox',AICO.flask,'Test-Match']];
+function renderAdmNav(){const b=$('#admNav');if(!b)return;document.querySelectorAll('[data-aic]:empty').forEach(e=>e.innerHTML=AICO[e.dataset.aic]);const n={mailBox:(mailL||[]).filter(x=>!x.done).length,flagBox:(flagL||[]).length};
   b.innerHTML=ADMNAV.map(([id,ic,t])=>`<button data-jump="${id}"><i aria-hidden="true">${typeof ic==='function'?ic():ic}</i>${t}${n[id]?`<span class="mcount">${n[id]}</span>`:''}</button>`).join('')}
 function admJump(id){const el=id==='devBox'?$('#devBox .devcard'):$('#'+id),a=document.activeElement,inp=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName);if(!el)return;if(inp)a.blur();
   /* nach einem Textfeld kurz warten: beim Schließen der Tastatur wird die Scroll-Position festgehalten */
@@ -3798,7 +3812,7 @@ addEventListener('scroll',()=>$('#admUp').classList.toggle('hide',scrollY<400),{
 /* Ticket für Codes: goldenes Ticket mit Dartscheibe, rechts der Abriss */
 const TICKSVG='<svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-14 24 24)"><path d="M6 13h36a3 3 0 0 1 3 3v5.2a4.6 4.6 0 0 0 0 8.6V35a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5.2a4.6 4.6 0 0 0 0-8.6V16a3 3 0 0 1 3-3z" fill="#e0a800"/><path d="M6 10h36a3 3 0 0 1 3 3v5.2a4.6 4.6 0 0 0 0 8.6V32a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5.2a4.6 4.6 0 0 0 0-8.6V13a3 3 0 0 1 3-3z" fill="#ffc800"/><path d="M6 10h36a3 3 0 0 1 3 3v1H3v-1a3 3 0 0 1 3-3z" fill="#ffe27a"/><path d="M33 13.5v19" stroke="#b98600" stroke-width="2.2" stroke-linecap="round" stroke-dasharray=".1 4.6"/><circle cx="19" cy="22.8" r="9" fill="#1f8a32"/><circle cx="19" cy="22.8" r="6.6" fill="#fff"/><circle cx="19" cy="22.8" r="4.4" fill="#e5383b"/><circle cx="19" cy="22.8" r="1.7" fill="#fff"/><path d="M38.5 18.2l1.3 2.8 3 .4-2.2 2.1.5 3-2.6-1.5-2.7 1.5.6-3-2.2-2.1 3-.4z" fill="#fff"/></g></svg>';
 /* Admin: anlegen, teilen, auswerten (dm_admin_codes) */
-const CDP=[['TikTok','🎵','TIKTOK'],['Instagram','📸','INSTA'],['YouTube','▶️','YOUTUBE'],['WhatsApp','💬','WHATSAPP'],['Creator','⭐','']];
+const CDP=[['TikTok',AICO.note,'TIKTOK'],['Instagram',AICO.cam,'INSTA'],['YouTube',AICO.play,'YOUTUBE'],['WhatsApp',AICO.chat,'WHATSAPP'],['Creator',AICO.star,'']];
 let codeL=null,codeErr='',codeMsg='',cdBusy=false,cdF={label:'TikTok',code:'',gems:50,chest:'',shields:'0',max:'',days:''};
 const cdUrl=c=>WEBURL+'?code='+c;
 const cdPrize=r=>[r.gems?`+${r.gems} Gems`:'',r.chest!=null&&CHESTS[r.chest]?T(CHESTS[r.chest].n):'',r.shields?r.shields+'× '+T('Streak-Schild'):''].filter(Boolean).join(' + ');
@@ -3822,12 +3836,12 @@ function renderCodes(){const b=$('#codeAdm');if(!b)return;const l=codeL||[],f=cd
    <div class="mail">${codeL===null?'<small class="mute">Lade …</small>':codeErr?`<small class="mute">${esc(codeErr)}</small>`:l.length?l.map(c=>`<div class="mitem${c.live?'':' done'}"><div class="mh"><b style="color:var(--ink);font-size:17px">${esc(c.code)}</b><span>${esc(c.label)}</span></div>
      <small class="mute">${cdPrize(c)} · ${!c.active?'pausiert':c.live?'aktiv':'abgelaufen'}${c.max?` · höchstens ${c.max}×`:''}${c.until?` · bis ${ago(c.until)}`:''}</small>
      <div class="cdst"><div><b>${c.opens}</b><small>Link geöffnet</small></div><div><b>${c.used}</b><small>eingelöst</small></div><div><b>${c.fresh}</b><small>neue Leute</small></div><div><b>${c.act}</b><small>davon diese Woche aktiv</small></div></div>
-     <div class="mb cdb"><button data-cd="link" data-c="${c.code}">🔗 Link kopieren</button><button data-cd="post" data-c="${c.code}">📋 Post-Text kopieren</button><button data-cd="${c.active?'off':'on'}" data-c="${c.code}">${c.active?'Pausieren':'Aktivieren'}</button><button data-cd="del" data-c="${c.code}">Löschen</button></div></div>`).join(''):'<small class="mute">Noch keine Codes.</small>'}</div>`}
+     <div class="mb cdb"><button data-cd="link" data-c="${c.code}">${AICO.link} Link kopieren</button><button data-cd="post" data-c="${c.code}">${AICO.clip} Post-Text kopieren</button><button data-cd="${c.active?'off':'on'}" data-c="${c.code}">${c.active?'Pausieren':'Aktivieren'}</button><button data-cd="del" data-c="${c.code}">Löschen</button></div></div>`).join(''):'<small class="mute">Noch keine Codes.</small>'}</div>`}
 $('#codeAdm').addEventListener('input',e=>{const k=e.target.dataset.cdf;if(k)cdF[k]=e.target.value});
 $('#codeAdm').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.cdp){const sug=CDP.map(x=>x[2]&&x[2]+cdF.gems),p=CDP.find(x=>x[0]===t.dataset.cdp);if(!cdF.code||sug.includes(cdF.code))cdF.code=p[2]?p[2]+cdF.gems:'';cdF.label=p[0];renderCodes();return}
   const a=t.dataset.cd;if(!a||cdBusy)return;const c=(codeL||[]).find(x=>x.code===t.dataset.c);
-  if(a==='link'||a==='post'){const v=a==='link'?cdUrl(c.code):cdPost(c),o=t.textContent;try{await navigator.clipboard.writeText(v);t.textContent='Kopiert ✓';setTimeout(()=>{if(t.isConnected)t.textContent=o},1800)}catch(er){codeMsg=v;renderCodes()}return}
+  if(a==='link'||a==='post'){const v=a==='link'?cdUrl(c.code):cdPost(c),o=t.innerHTML;try{await navigator.clipboard.writeText(v);t.textContent='Kopiert ✓';setTimeout(()=>{if(t.isConnected)t.innerHTML=o},1800)}catch(er){codeMsg=v;renderCodes()}return}
   if(a==='del'&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Löschen'}},2500);return}
   cdBusy=true;codeMsg='';let ok;
   if(a==='add'){const k=cdF.code.trim().toUpperCase();t.disabled=true;ok=await cdCall('add',{code:k,label:cdF.label,gems:Math.round(+cdF.gems||0),chest:cdF.chest===''?null:+cdF.chest,shields:+cdF.shields,max:Math.round(+cdF.max||0),days:Math.round(+cdF.days||0)});if(ok){codeMsg=`✓ ${k} ist aktiv. Kopier jetzt den Link oder den Post-Text.`;cdF.code=cdF.max=cdF.days=''}}
@@ -4384,7 +4398,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v223';
+const BUILD='dartsman-v224';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
