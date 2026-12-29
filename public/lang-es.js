@@ -1089,5 +1089,17 @@ window.DM_LANG={lang:"es",d:{"There is no active Pro plan for your Google accoun
 "You need to train again from today. After that you can’t turn on vacation mode for 14 days.":"Desde hoy tienes que volver a entrenar. Después no podrás activar el modo vacaciones durante 14 días.",
 "Your streak is frozen from tomorrow, today still counts. Once you end your vacation, vacation mode is unavailable for 14 days.":"Tu racha se congela desde mañana, hoy todavía cuenta. Cuando termines las vacaciones, el modo vacaciones no estará disponible durante 14 días.",
 "Yes, end it":"Sí, terminar",
-"Yes, turn it on":"Sí, activar"
+"Yes, turn it on":"Sí, activar",
+"Redeem a code":"Canjear un código",
+"Got a code from TikTok, Instagram or somewhere else? Enter it here.":"¿Tienes un código de TikTok, Instagram u otro sitio? Escríbelo aquí.",
+"REDEEM":"CANJEAR",
+"Your code":"Tu código",
+"Code redeemed!":"¡Código canjeado!",
+"This code does not exist.":"Este código no existe.",
+"You have already redeemed this code.":"Ya has canjeado este código.",
+"This code has expired.":"Este código ha caducado.",
+"Too many attempts. Try again in an hour.":"Demasiados intentos. Prueba de nuevo en una hora.",
+"A gift is waiting for you":"Te espera un regalo",
+"Create an account to get it.":"Crea una cuenta para recibirlo.",
+"GET IT":"OBTENER"
 }};
