@@ -20,15 +20,14 @@ const Q={
   tuck:{hd:[0,72,10],hr:[.3,0,0],hip:[0,150,0],hR:[30,96,-12],eR:[42,122,16],hL:[-36,120,34],eL:[-38,130,10],fR:[20,176,26],kR:[20,140,40],fL:[-20,184,8],kL:[-22,146,36]},
   airB:{hd:[-3,60,-6],hr:[-.12,-.1,.1],hip:[0,150,6],hR:[36,58,-34],eR:[46,104,-6],hL:[-34,92,52],eL:[-36,120,28],fR:[24,196,-36],kR:[20,176,10],fL:[-28,214,-26],kL:[-20,178,8]},
   airR:{hd:[4,66,14],hr:[.2,0,-.1],hip:[0,150,-4],hR:[10,92,84],eR:[24,102,50],hL:[-54,138,-40],eL:[-40,116,-18],fR:[26,222,-30],kR:[20,190,6],fL:[-34,190,-40],kL:[-20,176,14]},
-  X:P0,
   star:{hd:[0,58,2],hr:[-.12,0,0],hR:[62,62,6],eR:[36,96,4],hL:[-62,62,6],eL:[-36,96,4],fR:[58,214,0],kR:[32,176,8],fL:[-56,214,0],kL:[-32,176,8]},
-  fist:{hd:[-3,61,2],hr:[-.05,0,.1],hR:[34,14,16],eR:[52,84,4],hL:[-46,146,14],eL:[-58,112,2],fR:[36,226,6],kR:[22,186,10],fL:[-34,226,-4],kL:[-22,186,6],dt:[0,-90,0]},
   look:{hd:[4,66,6],hr:[.3,.35,.1],hR:[30,108,34],eR:[46,138,10],hL:[-46,164,4],eL:[-40,138,-8],fR:[32,226,12],kR:[22,186,10],fL:[-30,226,-12],kL:[-20,186,0],dt:[0,-66,0]},
-  luft:{hd:[0,55,-3],hr:[.02,0,0],sh:[0,116,-2],hR:[50,158,-6],eR:[46,130,-14],hL:[-52,158,-6],eL:[-46,130,-14],fR:[32,226,12],kR:[21,186,8],fL:[-32,226,-12],kL:[-21,186,0],dt:[0,20,0]},
-  pull:{hd:[-2,68,6],hr:[.14,0,.04],hip:[0,156,-2],hR:[44,84,30],eR:[56,120,6],hL:[-40,136,26],eL:[-56,118,4],fR:[36,226,6],kR:[26,190,16],fL:[-34,226,-4],kL:[-26,190,14],dt:[0,-90,0]},
-  dA:{hd:[-9,62,4],hr:[0,-.12,.2],hip:[7,154,0],hR:[58,44,8],eR:[46,94,4],hL:[-40,140,22],eL:[-52,112,0],fR:[34,226,4],kR:[30,188,14],fL:[-36,226,0],kL:[-20,184,8]},
-  dB:{hd:[9,62,4],hr:[0,.12,-.2],hip:[-7,154,0],hR:[40,140,22],eR:[52,112,0],hL:[-58,44,8],eL:[-46,94,4],fR:[36,226,0],kR:[20,184,8],fL:[-34,226,4],kL:[-30,188,14]},
-  peace:{hd:[4,62,6],hr:[.02,-.08,-.14],hR:[48,74,32],eR:[46,118,18],hL:[-44,146,14],eL:[-60,116,0],fR:[30,226,10],kR:[20,186,12],fL:[-36,226,-4],kL:[-22,186,6]}};
+  flug:{hd:[0,58,6],hr:[-.05,0,0],hR:[60,112,-8],eR:[34,120,-2],hL:[-60,112,-8],eL:[-34,120,-2],fR:[34,204,-10],kR:[26,172,14],fL:[-26,214,-20],kL:[-18,182,4],dt:[0,0,0]},
+  hocke:{hip:[0,182,-6],sh:[0,156,8],hd:[-2,98,16],hr:[.16,0,.04],hR:[40,212,30],eR:[46,184,18],hL:[-56,176,-22],eL:[-42,160,-8],fR:[34,226,16],kR:[40,190,28],fL:[-36,226,-14],kL:[-42,196,16],dt:[0,20,0]},
+  ruhe:{hd:[2,61,2],hr:[0,0,-.05],hip:[2,150,0],hR:[44,164,12],eR:[42,136,0],hL:[-14,148,12],eL:[-50,134,-2],fR:[30,226,10],kR:[19,188,8],fL:[-30,226,-4],kL:[-19,188,4],dt:[0,14,0]},
+  pfeil:{hd:[4,63,5],hr:[.14,.3,.06],hip:[2,150,0],hR:[44,108,30],eR:[52,138,8],hL:[-14,148,12],eL:[-50,134,-2],fR:[30,226,10],kR:[19,188,8],fL:[-30,226,-4],kL:[-19,188,4],dt:[0,-80,0]},
+  gruss:{hd:[5,62,6],hr:[.02,0,-.12],hip:[-1,150,0],hR:[64,102,36],eR:[46,130,16],hL:[-14,148,12],eL:[-50,134,-2],fR:[30,226,10],kR:[19,188,8],fL:[-30,226,-4],kL:[-19,188,4],dt:[18,-50,0]},
+  luft:{hd:[0,55,-3],hr:[.02,0,0],sh:[0,116,-2],hR:[50,158,-6],eR:[46,130,-14],hL:[-52,158,-6],eL:[-46,130,-14],fR:[32,226,12],kR:[21,186,8],fL:[-32,226,-12],kL:[-21,186,0],dt:[0,20,0]},};
 const seq=(t,...k)=>{let i=0;while(i<k.length-1&&t>=k[i+1][0])i++;if(i===k.length-1)return k[i][1];const a=k[i],b=k[i+1],u=cl(t,a[0],b[0]);return mixPose(a[1],b[1],(b[2]||eio)(u))};
 /* Wurf mit Loslassen bei r */
 const QV=mixPose(Q.aim,Q.back,-.35),QT=mixPose(Q.aim,Q.back,1.35),QF=mixPose(Q.rel,Q.fol,1.45);
@@ -185,11 +184,12 @@ export async function create(host,o){
     spark.set(i=>{const a=rn(i)*6.283,s=5+13*rn(i+90),q=eo(cl(k,0,1));return[p.x+Math.cos(a)*s*q,p.y+Math.sin(a)*s*q-k*k*2,1+7*rn(i+7)*q,.7*(1-cl(k,.4,1.1))*(.4+rn(i)),1]});const q=Math.exp(-k*4);shX=Math.sin(k*70)*.3*q;shY=Math.cos(k*61)*.3*q;U.uCA.value=.03*q;U.uFL.value=.7*(1-cl(k,.2,.7));U.uFK.value.set('#fff3c0');U.uFlash.value=Math.max(.5*Math.exp(-k*9),ei(cl(k,.72,1.12)));darts[8].visible=true}
   /* Finale über den Wolken */
   function fin(t){const w=t-25.5;A.o.visible=false;bd.visible=false;ped.visible=true;sk.set('#1262d6','#8fdcff','#e4f6ff');sk.u.uCl.value=1;sk.u.uCo.value=t*.0012+.12;sk.u.uSun.value.set(.42,.5,-1);env.uTint.value.set('#fffaf0');env.uShade.value.set('#7f8fe0');env.uRim.value.set('#fff2b8');env.uRimP.value=.95;env.uL.value.set(.55,.75,.5).normalize();env.uRD.value.set(.6,.6,-.6).normalize();U.uVi.value=.18;U.uDot.value=.12;U.uBl.value=.14;
-    const J=Math.max(0,Math.sin(cl(w,0,1.5)*3.14159))**.8*13,ld=w-1.5,sq=ld>0&&ld<.36?1-.2*Math.sin(ld/.36*3.1416):1,hop=w>6.0&&w<8.0?Math.abs(Math.sin((w-6)*4.19))*1.9:w>3.7&&w<4.5?Math.sin(cl(w,3.72,4.48)*3.1416)*2.2:0,y=J+hop,sp=(1-eo(cl(w,.05,1.35)))*-12.566+eio(cl(w,3.75,4.45))*6.2832;
-    const p=seq(w,[0,Q.tuck],[.35,Q.tuck],[.7,Q.star,eo],[1.4,Q.star],[1.62,Q.fist,eo],[2.1,Q.fist],[2.25,Q.pull,eio],[2.4,Q.fist,bk],[2.85,Q.fist],[3,Q.pull,eio],[3.15,Q.fist,bk],[3.6,Q.fist],[3.75,Q.tuck,eio],[4.2,Q.star,eo],[4.5,Q.dA,eio],[4.72,Q.dA],[4.875,Q.dB,bk],[5.1,Q.dB],[5.25,Q.dA,bk],[5.47,Q.dA],[5.625,Q.dB,bk],[5.85,Q.dB],[6.0,Q.X,eio],[6.25,Q.star],[7.9,Q.star],[8.2,Q.peace,eo]);
-    man.face(w<1.4?'shout':w<3.7?'sharp':w<7.9?'joy':'wink');man.pose(p,{pos:[0,y,0],yaw:sp+.12*Math.sin(t*1.1),t,wind:[-1,.35,-.45],gust:1.1,sq,roll:w>4.5&&w<8?.04*Math.sin((w-4.5)*8.38):0});
+    /* Sprung, Landung in der Hocke, Blick auf den Pfeil, kurzer Gruß zum Zuschauer, dann lässig stehen */
+    const J=Math.max(0,Math.sin(cl(w,0,1.5)*3.14159))**.8*13,ld=w-1.5,sq=ld>0&&ld<.36?1-.1*Math.sin(ld/.36*3.1416):1,sp=(1-eo(cl(w,.05,1.35)))*-12.566;
+    const p=seq(w,[0,Q.tuck],[.35,Q.tuck],[.7,Q.flug,eo],[1.3,Q.flug],[1.5,Q.hocke,ei],[1.95,Q.hocke],[2.75,Q.ruhe,eio],[3.0,Q.ruhe],[3.6,Q.pfeil,eio],[4.7,Q.pfeil],[5.15,Q.gruss,bk],[6.0,Q.gruss],[6.6,Q.ruhe,eio]);
+    man.face(w<1.4?'shout':w<2.9?'sharp':w<4.85?'calm':w<6.2?'wink':'joy');man.pose(p,{pos:[0,J,0],yaw:sp+.1*Math.sin(t*.8),t,wind:[-1,.35,-.45],gust:1.1,sq,atem:w<1.5?0:w<2?.4:.9});
     ped.position.set(0,-.25,0);ped.rotation.y=t*.05;
-    if(w>1.5){big.visible=w<3.7;if(big.visible)grip(big)}
+    if(w>1.45)grip(big)
     /* neun Pfeile als Kranz um ihn */
     const rk=eo(cl(w,1.6,2.6)),rr=10.2;D.forEach((_,i)=>{const a=i/9*6.2832+t*.35,d=darts[i];if(rk<=0){d.visible=false;return}const c=V(Math.cos(a)*rr*rk,8.6+Math.sin(a)*rr*rk,-4.5);put(d,c,V(Math.cos(a),Math.sin(a),.12),t*2,1.75*rk)});
     if(rk>0){bill(halo,V(0,8.6,-6),30*rk,.32);halo.material.uniforms.uC.value.set('#fff0b0')}
