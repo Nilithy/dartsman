@@ -4306,7 +4306,7 @@ b180:{end:4.3,still:3.4,
     for(let i=0;i<26;i++){const u=t-S0-.2-bgR(i)*.25,l=i%2,vx=(l?-1:1)*(60+190*bgR(i+40)),vy=-(330+330*bgR(i+80)),y=600+vy*u+260*u*u;set('k'+i,'opacity',u>0?1:0);if(u>0)set('k'+i,'transform',`translate(${((l?410:-10)+vx*u).toFixed(1)} ${y.toFixed(1)}) rotate(${(u*(200+300*bgR(i+9))).toFixed(0)}) scale(1 ${(.35+.65*Math.abs(Math.cos(u*7+i))).toFixed(2)})`)}
     for(let i=0;i<17;i++){const e=big?Math.abs(Math.sin((t-S0)*6+i*1.3))*13:Math.sin(t*2+i)*2;set('c'+i,'transform',`translate(${-200+i*50} ${(646+(i%2)*12-e).toFixed(1)})`);if($b['s'+i]){const o=bgC(t,S0+.15+bgR(i)*.3,S0+.45+bgR(i)*.3);set('s'+i,'transform',`translate(0 ${(70*(1-bgB(o))).toFixed(1)}) rotate(${(6*Math.sin(t*5+i)).toFixed(1)})`);set('s'+i,'opacity',o?1:0)}}
     set('flash','opacity',t<S0+.36?0:(.55*(1-bgC(t,S0+.36,S0+.66))).toFixed(2))},
-  snd(P){return[...this.hit.map((h,i)=>[h,()=>{P('dart');beep([NT.C5,NT.E5,NT.G5][i],.12);vib(35)}]),[this.hit[2]+.45,()=>{P('slam');P('crowd');arp(['C5','E5','G5','C6','E6'],.08,.06,.18);vib([120,60,200])}]]}},
+  snd(P){return[...this.hit.map((h,i)=>[h,()=>{P('dart');beep([NT.C5,NT.E5,NT.G5][i],.12);vib(35)}]),[this.hit[2]+.45,()=>{P('slam');P('party');arp(['C5','E5','G5','C6','E6'],.08,.06,.18);vib([120,60,200])}]]}},
 fish:{end:5.4,still:4.4,
   svg(p){const c=(a,b)=>`style="fill:light-dark(${a},${b})"`;
     const drop=[...Array(22)].map((_,i)=>`<circle data-b="p${i}" r="${(3+5*bgR(i)).toFixed(1)}" ${c('#e9f8ff','#bfe4ff')}/>`).join('');
@@ -4318,7 +4318,7 @@ fish:{end:5.4,still:4.4,
     <g data-b="fish"><g data-b="tail"><path d="M136 0L186 -40Q171 0 186 40Z" fill="#e5383b" stroke="#a11f26" stroke-width="4" stroke-linejoin="round"/><path d="M150 -4L174 -20M150 4L174 20" stroke="#ff8a8c" stroke-width="3" stroke-linecap="round"/></g>
      <path d="M44 -36Q70 -78 122 -58Q112 -42 116 -24Z" fill="#e5383b" stroke="#a11f26" stroke-width="4" stroke-linejoin="round"/><path d="M78 40Q88 66 112 66Q108 48 112 28Z" fill="#e5383b" stroke="#a11f26" stroke-width="4" stroke-linejoin="round"/>
      <path d="M0 -4C14 -42 56 -54 94 -44C124 -36 140 -16 150 0C140 16 124 36 94 44C56 54 14 42 0 6Q12 1 0 -4Z" fill="#2fb344" stroke="#1a6b2b" stroke-width="4" stroke-linejoin="round"/><path d="M3 9C18 40 56 51 93 42C120 34 137 17 146 4C110 24 50 30 3 9Z" fill="#f4e7c8"/>
-     <circle cx="88" cy="-3" r="31" fill="#1d1d1d"/><circle cx="88" cy="-3" r="27" fill="none" stroke="#e5383b" stroke-width="6" stroke-dasharray="8.480 8.480"/><circle cx="88" cy="-3" r="27" fill="none" stroke="#2fb344" stroke-width="6" stroke-dasharray="8.480 8.480" stroke-dashoffset="8.480"/><circle cx="88" cy="-3" r="23" fill="#f4e7c8"/><text transform="translate(88 -3) rotate(-90)" y="8" text-anchor="middle" font-size="23" font-weight="900" fill="#1d1d1d">170</text>
+     <circle cx="88" cy="-3" r="31" fill="#1d1d1d"/><circle cx="88" cy="-3" r="27" fill="none" stroke="#e5383b" stroke-width="6" stroke-dasharray="8.480 8.480"/><circle cx="88" cy="-3" r="27" fill="none" stroke="#2fb344" stroke-width="6" stroke-dasharray="8.480 8.480" stroke-dashoffset="8.480"/><circle cx="88" cy="-3" r="23" fill="#f4e7c8"/><circle cx="88" cy="-3" r="13" fill="#2fb344"/><circle cx="88" cy="-3" r="6.500" fill="#e5383b"/>
      <path d="M50 -30Q58 0 48 32" fill="none" stroke="#1a6b2b" stroke-width="3.500" stroke-linecap="round"/><circle cx="29" cy="-15" r="11" fill="#fff" stroke="#1a6b2b" stroke-width="3"/><circle cx="26" cy="-14" r="5" fill="#1d1d1d"/><circle cx="24" cy="-17" r="1.800" fill="#fff"/><circle cx="36" cy="7" r="5" fill="#ff8fa3" opacity=".7"/></g>
     <path data-b="w1" ${c('#1c9fdc','#123a78')} opacity=".8"/><path data-b="w2" ${c('#1287c4','#0c2a5c')} opacity=".85"/>
     <g data-b="crown" ${c('#e9f8ff','#bfe4ff')}><path d="M-62 6Q-56 -40 -74 -62Q-40 -44 -34 -8Q-30 -62 -36 -96Q-8 -56 -4 -10Q8 -66 34 -92Q26 -50 32 -8Q46 -42 76 -58Q56 -34 62 6Z"/></g>${drop}
@@ -4357,16 +4357,36 @@ fish:{end:5.4,still:4.4,
     const T0=U+.65,s=bgC(t,T0,T0+.35);set('big','opacity',s?1:0);set('big','transform',`translate(200 84) rotate(${f(-3*s)}) scale(${(s<1?.2+.8*bgB(s):1+.02*Math.sin((t-T0)*6)).toFixed(3)})`);
     [0,1,2].forEach(i=>{const o=bgC(t,T0+.35+i*.14,T0+.6+i*.14);set('o'+i,'opacity',o?1:0);set('o'+i,'transform',`translate(${116+i*84} 122) scale(${bgB(o).toFixed(3)})`)});
     const nm=bgC(t,T0+.8,T0+1.1);set('top','opacity',nm?1:0);set('top','transform',`translate(236 540) scale(${bgB(nm).toFixed(3)})`)},
-  snd(P){return[[.8,()=>{P('plop');vib(20)}],[1.08,()=>P('plop')],[1.35,()=>{P('plop');P('reel');beep(NT.E6,.12,0,.7);vib([50,40,50,40,50])}],[1.95,()=>P('reel')],[2.55,()=>{P('splash');vib([140])}],[3.2,()=>{arp(['C5','E5','G5','C6','E6'],.1,0,.18);P('crowd');vib([60,50,60,50,180])}]]}}};
+  snd(P){return[[.1,()=>P('water')],[.8,()=>{P('plop');vib(20)}],[1.08,()=>P('plop')],[1.35,()=>{P('bite');P('drag');vib([50,40,50,40,50])}],[1.75,()=>P('churn')],[2.5,()=>{P('whip');P('splash');vib([140])}],[2.75,()=>P('crank')],[3.2,()=>{arp(['C5','E5','G5','C6','E6'],.1,0,.18);P('claps');vib([60,50,60,50,180])}]]}}};
 function bigSnd(x,out,name){const T=x.currentTime+.01,
   noise=(t,len,type,f0,f1,q,vol,att)=>{const n=x.createBufferSource(),b=x.createBuffer(1,Math.ceil(x.sampleRate*len),x.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=x.createBiquadFilter(),g=x.createGain();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(f);f.connect(g);g.connect(out);n.start(t)},
   tone=(t,f,f1,len,vol,type='sine')=>{const o=x.createOscillator(),g=x.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.7);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02)};
+  /* Klick der Rolle */
+  const tick=(t,f,v)=>{tone(t,f,f*.8,.018,v,'triangle');tone(t,f*2.3,f*2,.01,v*.4,'square')},
+  creak=(t,len,f)=>{const o=x.createOscillator(),b=x.createBiquadFilter(),g=x.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.5,t+len);b.type='bandpass';b.frequency.value=720;b.Q.value=4;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.3,t+len*.4);g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(b);b.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02)},
+  /* Klatschen: viele einzelne Klatscher in einem Puffer */
+  claps=(t,len,n,vol)=>{const R=x.sampleRate,b=x.createBuffer(2,Math.ceil(R*(len+.1)),R);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const u=Math.random(),at=Math.floor(u*len*R),v=(.35+.65*Math.random())*Math.min(1,u*8+.3)*(1-Math.pow(u,4)),m=Math.floor(R*(.012+.014*Math.random()));for(let k=0;k<m*3&&at+k<d.length;k++)d[at+k]+=(Math.random()*2-1)*v*Math.exp(-k/m*2)}}
+    const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1500;f.Q.value=.7;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(out);s.start(t)},
+  /* Jubel: verstimmte Stimmen, die „Wooo“ rufen */
+  voices=(t,len,n=12)=>{const f1=x.createBiquadFilter(),f2=x.createBiquadFilter(),g2=x.createGain();f1.type=f2.type='bandpass';f1.Q.value=3;f2.Q.value=4;[[f1,430,760],[f2,950,1250]].forEach(([f,a,b])=>{f.frequency.setValueAtTime(a,t);f.frequency.linearRampToValueAtTime(b,t+len*.4);f.frequency.linearRampToValueAtTime(a,t+len)});g2.gain.value=.6;f1.connect(out);f2.connect(g2);g2.connect(out);
+    for(let i=0;i<n;i++){const o=x.createOscillator(),g=x.createGain(),a=t+Math.random()*len*.35,l=len*(.45+.2*Math.random()),f=(i%2?165:290)*(.85+.4*Math.random());o.type='sawtooth';o.frequency.setValueAtTime(f,a);o.frequency.linearRampToValueAtTime(f*1.45,a+l*.35);o.frequency.linearRampToValueAtTime(f*1.05,a+l);g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(.95/n,a+.12);g.gain.setValueAtTime(.95/n,a+l*.6);g.gain.linearRampToValueAtTime(.0001,a+l);o.connect(g);g.connect(f1);g.connect(f2);o.start(a);o.stop(a+l+.02)}},
+  whistle=(t,k=1)=>{const o=x.createOscillator(),g=x.createGain();o.type='sine';[[0,1500],[.1,2500],[.2,1900],[.42,3000],[.58,2100]].forEach(([d,f],i)=>o.frequency[i?'exponentialRampToValueAtTime':'setValueAtTime'](f*k,t+d));g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.04);g.gain.setValueAtTime(.09,t+.45);g.gain.linearRampToValueAtTime(.0001,t+.6);o.connect(g);g.connect(out);o.start(t);o.stop(t+.62)},
+  /* Tröte */
+  horn=(t,len=.16)=>{const f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.value=2400;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.13,t+.015);g.gain.setValueAtTime(.13,t+len*.75);g.gain.linearRampToValueAtTime(.0001,t+len);f.connect(g);g.connect(out);[466.2,587.3,698.5].forEach(h=>[1,1.006].forEach(d=>{const o=x.createOscillator();o.type='sawtooth';o.frequency.value=h*d;o.connect(f);o.start(t);o.stop(t+len+.02)}))};
   if(name==='dart'){noise(T,.07,'bandpass',1500,500,1,.5,.002);tone(T,210,90,.12,.45,'triangle')}
   else if(name==='slam'){tone(T,130,42,.6,.6);noise(T,.3,'lowpass',1400,160,.7,.5,.003)}
-  else if(name==='crowd'){noise(T,2.3,'bandpass',650,1000,.7,.2,.4);noise(T+.1,2,'bandpass',1500,1900,1.2,.09,.5)}
-  else if(name==='plop')tone(T,260,620,.12,.3);
-  else if(name==='reel')for(let i=0;i<14;i++)noise(T+i*.042,.022,'bandpass',2600,2200,3,.16,.002);
-  else if(name==='splash'){noise(T,.95,'bandpass',1000,380,.6,.5,.02);noise(T,.6,'highpass',3000,5000,.7,.12,.03);tone(T,150,60,.3,.3)}}
+  else if(name==='party'){horn(T+.05);horn(T+.32);horn(T+.5,.75);claps(T+.1,2.5,170,.5);voices(T+.1,2.3);whistle(T+.55);whistle(T+1.35,1.12);noise(T,2.4,'bandpass',800,1100,.6,.16,.3)}
+  else if(name==='claps'){claps(T,2,80,.4);voices(T+.05,1.5,6);whistle(T+.5)}
+  else if(name==='water')noise(T,1.4,'lowpass',500,350,.5,.08,.5);
+  else if(name==='plop'){tone(T,240,640,.13,.5);tone(T+.05,420,900,.07,.2)}
+  else if(name==='bite'){tone(T,330,90,.2,.55);noise(T,.25,'bandpass',900,400,.8,.35,.01)}
+  /* Bremse der Rolle: die Schnur wird ruckweise abgezogen, dazu knarzt die Rute */
+  else if(name==='drag'){let q=0;while(q<1.12){const v=.6+.4*Math.sin(q*17);tick(T+q,1900+500*v,.34*v+.08);q+=.021+.018*(1-v)}[.12,.5,.86].forEach((d,i)=>creak(T+d,.24,95+i*22))}
+  else if(name==='churn'){noise(T,.32,'bandpass',700,1200,.8,.22,.05);noise(T+.36,.34,'bandpass',900,600,.8,.26,.05)}
+  else if(name==='whip')noise(T,.3,'bandpass',500,2800,1.6,.4,.12);
+  /* Kurbel: gleichmäßiges Klackern, das langsamer wird */
+  else if(name==='crank'){let q=0,g=.034;while(q<.75){tick(T+q,2500,.24);q+=g;g*=1.06}}
+  else if(name==='splash'){noise(T+.06,1.1,'bandpass',1100,380,.5,.75,.02);noise(T+.06,.7,'highpass',3000,5000,.7,.2,.03);tone(T+.06,150,55,.35,.5);[.7,.86,.98,1.15].forEach((d,i)=>tone(T+d,700+i*130,1300+i*120,.06,.14))}}
 function bigShow(kind,p){const D=BIG[kind];if(!D||bigBusy)return Promise.resolve();bigBusy=true;
   return new Promise(res=>{const o=document.createElement('div'),still=noMove.matches;o.className='bigan '+kind;o.dataset.notr='';o.setAttribute('role','img');o.setAttribute('aria-label',kind==='fish'?'Big Fish! 170':'180!');
     let raf=0,to=0,over=false,bus=null;const end=()=>{if(over)return;over=true;cancelAnimationFrame(raf);clearTimeout(to);bigBusy=false;
@@ -4568,7 +4588,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v227';
+const BUILD='dartsman-v228';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
