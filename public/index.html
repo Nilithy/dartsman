@@ -4426,7 +4426,7 @@ function nineShow(p,darts,kind){if(bigBusy)return Promise.resolve();bigBusy=true
     sk.onclick=e=>{e.stopPropagation();if(sk.classList.contains('on'))end()};
     const v=skVars(skOfQ(p)),fx=FXV.filter(k=>v['--'+k]==='inline'),crn=fx.includes('crn');
     (async()=>{try{const snd=S.set.sound?nineSndLoad():null;await wait(nineLoad(),9000);if(over)return;
-      const c=await wait(NEUN.create(o,{name:p.bot||p.name==='Ich'?T(p.name):p.name,col:/^#[\da-f]{6}$/i.test(p.col||'')?p.col:'#2fb344',darts,skin:{fig:v['--skfig']||null,cap:crn?null:v['--skcap']||null,crown:crn,dfl:v['--dfl'],dbr:v['--dbr'],fx}}),9000);if(over){c.dispose();return}sc=c;
+      const c=await wait(NEUN.create(o,{name:p.pid==='me'&&S.acc&&S.acc.name?S.acc.name:p.bot||p.name==='Ich'?T(p.name):p.name,col:/^#[\da-f]{6}$/i.test(p.col||'')?p.col:'#2fb344',darts,skin:{fig:v['--skfig']||null,cap:crn?null:v['--skcap']||null,crown:crn,dfl:v['--dfl'],dbr:v['--dbr'],fx}}),9000);if(over){c.dispose();return}sc=c;
       const buf=snd&&await wait(snd,4000).catch(()=>null);if(over)return;addEventListener('resize',size);document.addEventListener('visibilitychange',hid);if(document.hidden){end();return}
       if(radio)MUS.pause();if(buf&&AC)try{src=AC.createBufferSource();g=AC.createGain();src.buffer=buf;g.gain.value=.85;src.connect(g);g.connect(AC.destination);if(still)src.start(AC.currentTime+.03,30);else src.start(AC.currentTime+.03)}catch(e){src=null}
       if(still){t=31;sc.draw(33);to=setTimeout(end,4400);return}
