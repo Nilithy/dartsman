@@ -378,7 +378,7 @@ details summary::before{content:"";display:inline-block;width:1.1em;height:1.1em
   <section class="sec card devcard" id="animAdm"><b style="font-size:18px"><span data-aic="film"></span> Animationen ansehen</b>
     <small class="mute">Nur eine Vorschau, du bekommst dabei nichts gutgeschrieben.</small>
     <div class="devfr" id="anChest"></div>
-    <div class="devfr"><button data-anim="hold"><span data-aic="gift"></span> Truhen-Angebot</button><button data-anim="open"><span data-aic="chest"></span> Truhe öffnen</button><button data-anim="fire"><span data-aic="flame"></span> Streak-Feuer</button><button data-anim="win"><span data-aic="cup"></span> Sieg</button><button data-anim="b180"><span data-aic="t180"></span> 180</button><button data-anim="fish"><span data-aic="bigfish"></span> Big Fish</button><button data-anim="tut"><span data-aic="book"></span> Tutorial</button></div>
+    <div class="devfr"><button data-anim="hold"><span data-aic="gift"></span> Truhen-Angebot</button><button data-anim="open"><span data-aic="chest"></span> Truhe öffnen</button><button data-anim="fire"><span data-aic="flame"></span> Streak-Feuer</button><button data-anim="win"><span data-aic="cup"></span> Sieg</button><button data-anim="b180"><span data-aic="t180"></span> 180</button><button data-anim="fish"><span data-aic="bigfish"></span> Big Fish</button><button data-anim="nine"><span data-aic="nine"></span> 9-Darter</button><button data-anim="tut"><span data-aic="book"></span> Tutorial</button></div>
   </section>
   <div id="devBox"></div>
   <button class="admup hide" id="admUp" aria-label="Nach oben">↑</button>
@@ -486,6 +486,8 @@ details summary::before{content:"";display:inline-block;width:1.1em;height:1.1em
 /* 180 und Big Fish: Szene über allem, 180 immer in der dunklen Halle */
 .bigan{position:fixed;inset:0;z-index:62;overflow:hidden;cursor:pointer;animation:fin .2s both;transition:opacity .3s;font-family:Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .bigan.out{opacity:0;pointer-events:none}.bigan>svg{display:block;width:100%;height:100%;overflow:visible}
+.bigan.nine{background:#000;cursor:default}.bigan.nine canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nskip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:2px solid #fff6;border-radius:99px;background:#0a0718cc;color:#fff;font:900 15px Nunito,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s}.nskip.on{opacity:1;pointer-events:auto}
 .bigan.b180{color-scheme:dark;background:radial-gradient(circle at 50% 34%,#45309a,#1a1240 60%,#0d0a22)}.bigan.fish{background:light-dark(#bfe9ff,#101c44)}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .fire{position:fixed;inset:0;z-index:40;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,light-dark(#fff3dd,#3b2108),var(--bg) 70%);animation:fin .3s both}
@@ -1228,6 +1230,7 @@ const AICO=Object.fromEntries(Object.entries({user:`<circle cx="24" cy="14" r="1
  flame:`<path d="M25 2c2 9 14 13 14 27a15 15 0 0 1-30 0c0-7 4.500-11 7-17 .5 4.500 2.500 7 5 7.500C21 13 22 8 25 2z" fill="#ff9600"/><path d="M25 2c2 9 14 13 14 27a15 15 0 0 1-15 15z" fill="#f07800"/><path d="M24 22c1 4 7 6 7 12.500a7 7 0 0 1-14 0c0-3.500 2.300-5.500 3.500-8 .4 2.300 1.300 3 2.300 3.300 0-3 .2-5 1.200-7.800z" fill="#ffc800"/>`,
  t180:`<path d="M24 1c3 6 10 9 13 16 5 3 8 9 8 14a21 16 0 0 1-42 0c0-6 4-9 6-15 3 2 4 4 5 6 5-6 9-12 10-21z" fill="#ff9600"/><path d="M24 14c2 5 9 8 11 16H12c1-6 9-9 12-16z" fill="#ffc800"/><rect x="2" y="24" width="44" height="20" rx="6" fill="#e5383b"/><path d="M8 30.500l3.500-2V40M29.500 40" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="31" r="2.600" fill="none" stroke="#fff" stroke-width="3"/><circle cx="22" cy="37.200" r="3.200" fill="none" stroke="#fff" stroke-width="3"/><rect x="31.500" y="28.500" width="8" height="11.500" rx="4" fill="none" stroke="#fff" stroke-width="3.300"/>`,
  bigfish:`<path d="M33 24L46 12q-4 12 0 24z" fill="#e5383b"/><path d="M14 13q8-11 19-6-3 4-2 9z" fill="#e5383b"/><path d="M2 24C7 13 15 10 22 10c8 0 13 7 16 14-3 7-8 14-16 14C15 38 7 35 2 24z" fill="#2fb344"/><path d="M3 26c5 9 12 12 19 12 7 0 12-5 15-12-9 5-25 5-34 0z" fill="#f4e7c8"/><circle cx="24" cy="23" r="7" fill="#1d1d1d"/><circle cx="24" cy="23" r="4.800" fill="#f4e7c8"/><circle cx="24" cy="23" r="2.300" fill="#e5383b"/><circle cx="11" cy="20" r="3" fill="#fff"/><circle cx="10.500" cy="20.300" r="1.500" fill="#1d1d1d"/>`,
+ nine:`<path d="M24 1l4.500 6.500 7.500-2.500.5 8 8 1.500-3.500 7 5.500 5.500-7 4 1 8-8-.5-3 7.500-5.500-5.500-5.500 5.500-3-7.500-8 .5 1-8-7-4L7 21.500 3.500 14.500l8-1.500.5-8 7.500 2.500z" fill="#ffc800"/><path d="M24 1l4.500 6.500 7.500-2.500.5 8 8 1.500-3.500 7 5.500 5.500-7 4 1 8-8-.5-3 7.500-5.500-5.500z" fill="#ff9600"/><path d="M31.500 19c0 8-3 13.500-11.500 16" fill="none" stroke="#1a1240" stroke-width="11" stroke-linecap="round"/><circle cx="24" cy="18.500" r="7.500" fill="#fff" stroke="#1a1240" stroke-width="11"/><path d="M31.500 19c0 8-3 13.500-11.500 16" fill="none" stroke="#e5383b" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="18.500" r="7.500" fill="#fff" stroke="#e5383b" stroke-width="6"/>`,
  cup:`<path d="M13 9H5c0 8 3 13 10 14M35 9h8c0 8-3 13-10 14" fill="none" stroke="#e0a800" stroke-width="4" stroke-linecap="round"/><path d="M12 4h24v14a12 12 0 0 1-24 0z" fill="#ffc800"/><path d="M24 4h12v14a12 12 0 0 1-12 12z" fill="#e0a800"/><path d="M21 29h6v7h-6z" fill="#e0a800"/><rect x="13" y="35" width="22" height="9" rx="3" fill="#8a5a2b"/><path d="M24 9l2 4 4.500.6-3.200 3.100.7 4.400-4-2.100-4 2.100.7-4.400-3.200-3.100L22 13z" fill="#fff"/>`,
  book:`<path d="M24 10C18 6 10 6 3 8v32c7-2 15-2 21 2z" fill="#1cb0f6"/><path d="M24 10c6-4 14-4 21-2v32c-7-2-15-2-21 2z" fill="#1899d6"/><path d="M24 11c-5-3-11-3.500-17-2.500v27C13 34.500 19 35 24 38z" fill="#fff"/><path d="M24 11c5-3 11-3.500 17-2.500v27C35 34.500 29 35 24 38z" fill="#d9e8f0"/><path d="M11 16c3-.3 6 0 9 1.200M11 23c3-.3 6 0 9 1.200M37 16c-3-.3-6 0-9 1.200M37 23c-3-.3-6 0-9 1.200" stroke="#9fb0b9" stroke-width="2.500" stroke-linecap="round" fill="none"/>`,
  bulb:`<path d="M24 3a15 15 0 0 1 9 27c-1.500 1.200-2 2.500-2 5H17c0-2.500-.5-3.800-2-5A15 15 0 0 1 24 3z" fill="#ffc800"/><path d="M24 3a15 15 0 0 1 9 27c-1.500 1.200-2 2.500-2 5h-7z" fill="#e0a800"/><path d="M15 17a9 9 0 0 1 6-7.500" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M17 38h14M19 43h10" stroke="#6f7f8c" stroke-width="4" stroke-linecap="round"/>`,
@@ -2860,12 +2863,12 @@ function bust(){
 function turnSoon(ms){const k=gTok;setTimeout(()=>{if(k===gTok)endTurn()},ms)}
 function endTurn(){
   if(!G||G.over)return;G.lock=false;
-  const p=P0(),bs=!G.bust&&bigKind(G.visit.reduce((a,d)=>a+dval(d),0))==='b180'?bigShow('b180',p):null;stVisit(p,!!G.bust);p.hist.push(G.visit.reduce((a,d)=>a+dval(d),0));p.last={d:G.visit.slice(),bust:!!G.bust};
+  const p=P0(),bs=!G.bust&&bigKind(G.visit.reduce((a,d)=>a+dval(d),0))==='b180'?bigShow('b180',p):null;stVisit(p,!!G.bust);p.hist.push(G.visit.reduce((a,d)=>a+dval(d),0));p.last={d:G.visit.slice(),bust:!!G.bust};if(G.type==='x01'&&G.round<3)(p.v9=G.round===1?[]:p.v9||[]).push(...G.visit);
   if(!G.bust)visitMore(p,null);if(!G.bust&&ptsG())visitBadges(G.visit.reduce((a,d)=>a+dval(d),0),p);G.bust=false;
   G.visit=[];{let n=G.cur,k=0;do{n=(n+1)%G.ps.length;if(n===(G.lead||0))G.round++;k++}while(G.type==='killer'&&G.ps[n].score<=0&&k<=G.ps.length);G.cur=n}
   if(G.type==='shanghai'&&G.round>G.srnd){const best=Math.max(...G.ps.map(q=>q.score));const w=G.ps.find(q=>q.score===best);G.round=G.srnd;win(w);return}
   const q=P0();G.vs={score:q.score,total:q.total};mult=1;
-  renderGame();if(bs){const k=gTok;bs.then(()=>{if(k===gTok)nextUp()})}else nextUp();
+  renderGame();ninePre();if(bs){const k=gTok;bs.then(()=>{if(k===gTok)nextUp()})}else nextUp();
 }
 function nextUp(){
   if(!G||G.over)return;const p=P0();if(!p.bot)return;
@@ -2932,8 +2935,8 @@ function visitBadges(v,p){p=p||{pid:'me'};if(p.pid==='me'&&G)visitTop(v);if(p.pi
 /* Schon gutgeschriebenes aus diesem Spiel: nach „Letzten Dart zurück“ zählt beim nächsten Sieg nur noch, was dazukommt */
 let paid=null;
 function win(p){
-  /* 180 oder Big Fish als letzte Aufnahme: erst die Szene, Musik, Flamme und Truhe danach */
-  const bk=bigKind(G.visit.reduce((a,d)=>a+dval(d),0)),bs=bk?bigShow(bk,p):null,later=(f,ms)=>bs?bs.then(()=>setTimeout(f,ms)):ms?setTimeout(f,ms):f();
+  /* 180 oder Big Fish als letzte Aufnahme: erst die Szene (nach neun Darts die große 9-Darter-Szene), Musik, Flamme und Truhe danach */
+  const bk=bigKind(G.visit.reduce((a,d)=>a+dval(d),0)),n9=nineOf(p),bs=n9?nineShow(p,n9,bk):bk?bigShow(bk,p):null,later=(f,ms)=>bs?bs.then(()=>setTimeout(f,ms)):ms?setTimeout(f,ms):f();
   stVisit(p,false,true);visitMore(P0(),p);jumpI=G.ps.indexOf(p);G.over=true;G.winner=p;p.last={d:G.visit.slice(),bust:false};renderGame();
   if(G.sess){if(p.pid==='me'){const vs=G.visit.reduce((a,d)=>a+dval(d),0);if(ptsG())visitBadges(vs);if(G.type==='x01'&&vs>=100)award('co100');award('win1');const bl=Math.max(0,...G.ps.filter(q=>q.bot).map(q=>q.bot));if(bl>=1)award('bot1');if(bl>=5)award('bot5');if(bl>=10)award('bot10');feedWin(vs,bl)}sessWin(p,later);return}
   if(isMulti()){const r=scoreLeg(p);if(!r.done){legWin(p,r.set,later);return}}
@@ -3630,6 +3633,7 @@ let anT=0;
 function renderAnimAdm(){const b=$('#anChest');if(!b)return;b.innerHTML=CHESTS.map((c,i)=>`<button data-ant="${i}" class="${i===anT?'on':''}">${esc(T(c.n))}</button>`).join('')}
 function animPreview(k){const w=$('#winOv');
   const close=()=>{w.classList.add('hide');w.innerHTML=''};
+  if(k==='nine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}const t=(n,m)=>({n,m});nineShow({pid:'me',name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()},[...Array(7).fill(t(20,3)),t(19,3),t(12,2)]);return}
   if(BIG[k]){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}bigShow(k,{pid:'me',name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()});return}
   if(k==='open'){openChest(anT,true);return}
   if(k==='fire'){const n=Math.max(1,liveStreak());streakFire(n,n+1,true);return}
@@ -4397,6 +4401,41 @@ function bigShow(kind,p){const D=BIG[kind];if(!D||bigBusy)return Promise.resolve
       const step=now=>{if(over)return;try{const t=Math.max(0,(now-t0)/1000);while(ev.length&&t>=ev[0][0])ev.shift()[1]();if(t>=D.end){end();return}D.draw(t,$b,set);raf=requestAnimationFrame(step)}catch(e){end()}};raf=requestAnimationFrame(step);
     }catch(e){end()}})}
 
+/* ---------- 9-Darter: Anime-Szene in 3D ----------
+   Bild und Ton liegen in neun.js und neun.mp3 (gebaut im Ordner animation/) und werden erst geladen, wenn ein 9-Darter möglich ist.
+   Gezeigt werden die wirklich geworfenen neun Darts mit dem Dartsman des Spielers */
+let nineP=null,nineSnd=null;
+/* die neun Darts, wenn p gerade ein 501 in drei Aufnahmen beendet hat, sonst null */
+const nineOf=p=>G.type==='x01'&&G.start===501&&G.round===3&&G.visit.length===3&&p.v9&&p.v9.length===6?[...p.v9,...G.visit]:null;
+const nineLoad=()=>nineP=nineP||new Promise((ok,no)=>{if(window.NEUN)return ok();const s=document.createElement('script');s.src='neun.js';s.onload=()=>window.NEUN?ok():no(new Error('neun'));s.onerror=()=>no(new Error('neun'));document.head.append(s)}).catch(e=>{nineP=null;throw e});
+const nineSndLoad=()=>nineSnd=nineSnd||(async()=>{const r=await fetch('neun.mp3');if(!r.ok)throw new Error('HTTP '+r.status);const b=await r.arrayBuffer();AC=AC||new (window.AudioContext||window.webkitAudioContext)();return new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))})().catch(()=>{nineSnd=null;return null});
+/* vorab laden, sobald ein 9-Darter in Reichweite ist */
+function ninePre(){if(!G||G.over||G.type!=='x01'||G.start!==501)return;const s=P0().score;if((G.round===2&&s<=350)||(G.round===3&&s<=170)){nineLoad().catch(()=>{});if(G.round===3&&S.set.sound)nineSndLoad()}}
+function nineShow(p,darts,kind){if(bigBusy)return Promise.resolve();bigBusy=true;
+  return new Promise(res=>{const o=document.createElement('div'),still=noMove.matches;o.className='bigan nine';o.dataset.notr='';o.setAttribute('role','img');o.setAttribute('aria-label','9-Darter!');
+    o.innerHTML=`<canvas class="g"></canvas><canvas class="t"></canvas><button class="nskip">${esc(T('Überspringen'))}</button>`;document.body.appendChild(o);
+    let sc=null,raf=0,to=0,pill=0,over=false,src=null,g=null,t=-1;const sk=o.querySelector('.nskip'),radio=musOn&&!MUS.paused,wait=(q,ms)=>Promise.race([q,new Promise((_,no)=>setTimeout(()=>no(new Error('zu langsam')),ms))]),
+      size=()=>{if(sc)try{sc.resize(o.clientWidth,o.clientHeight)}catch(e){}},hid=()=>{if(document.hidden)end()},
+      end=()=>{if(over)return;over=true;cancelAnimationFrame(raf);clearTimeout(to);clearTimeout(pill);removeEventListener('resize',size);document.removeEventListener('visibilitychange',hid);
+        if(src)try{const n=AC.currentTime;g.gain.setTargetAtTime(0,n,.12);src.stop(n+.7)}catch(e){}
+        if(radio&&musOn&&!document.hidden)MUS.play().catch(()=>{});
+        o.classList.add('out');setTimeout(()=>{o.remove();if(sc)try{sc.dispose()}catch(e){}},320);bigBusy=false;
+        /* ohne Netz oder 3D: wenigstens die kleine Szene zeigen */
+        if(t<0&&kind)bigShow(kind,p).then(res);else res()};
+    o.onclick=()=>{if(t>30){end();return}if(t<0)return;sk.classList.add('on');clearTimeout(pill);pill=setTimeout(()=>sk.classList.remove('on'),3000)};
+    sk.onclick=e=>{e.stopPropagation();if(sk.classList.contains('on'))end()};
+    const v=skVars(skOfQ(p)),fx=FXV.filter(k=>v['--'+k]==='inline'),crn=fx.includes('crn');
+    (async()=>{try{const snd=S.set.sound?nineSndLoad():null;await wait(nineLoad(),9000);if(over)return;
+      const c=await wait(NEUN.create(o,{name:p.bot||p.name==='Ich'?T(p.name):p.name,col:/^#[\da-f]{6}$/i.test(p.col||'')?p.col:'#2fb344',darts,skin:{fig:v['--skfig']||null,cap:crn?null:v['--skcap']||null,crown:crn,dfl:v['--dfl'],dbr:v['--dbr'],fx}}),9000);if(over){c.dispose();return}sc=c;
+      const buf=snd&&await wait(snd,4000).catch(()=>null);if(over)return;addEventListener('resize',size);document.addEventListener('visibilitychange',hid);if(document.hidden){end();return}
+      if(radio)MUS.pause();if(buf&&AC)try{src=AC.createBufferSource();g=AC.createGain();src.buffer=buf;g.gain.value=.85;src.connect(g);g.connect(AC.destination);if(still)src.start(AC.currentTime+.03,30);else src.start(AC.currentTime+.03)}catch(e){src=null}
+      if(still){t=31;sc.draw(33);to=setTimeout(end,4400);return}
+      const ev=[[1.5,20],[2.25,20],[3,20],[5.25,60],...NEUN.HIT.slice(0,8).map(x=>[x,35]),[24,[200,60,260]],[26.25,80],[27,60]].sort((a,b)=>a[0]-b[0]),t0=performance.now()+30;to=setTimeout(end,NEUN.END*1000+1500);
+      let last=0,n=0,sum=0,q=1;const step=now=>{if(over)return;try{t=Math.max(0,(now-t0)/1000);if(t>=NEUN.END||sc.lost()){end();return}while(ev.length&&t>=ev[0][0])vib(ev.shift()[1]);sc.draw(t);
+        /* ruckelt es, wird die Auflösung kleiner */
+        if(last&&now-last<400){sum+=now-last;if(++n>=30){if(sum/n>25&&q>.5){q=q>.8?.75:q>.6?.6:.45;sc.quality(q)}n=sum=0}}last=now;raf=requestAnimationFrame(step)}catch(e){end()}};raf=requestAnimationFrame(step);
+    }catch(e){end()}})()})}
+
 /* gemeinsamer Ausgang der Szene mit kurzem Hall und Begrenzer */
 function goldBus(x){const inp=x.createGain(),wet=x.createGain(),cv=x.createConvolver(),lim=x.createDynamicsCompressor(),n=Math.ceil(x.sampleRate*1.5),b=x.createBuffer(2,n,x.sampleRate);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
@@ -4582,7 +4621,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v229';
+const BUILD='dartsman-v230';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
