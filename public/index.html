@@ -378,7 +378,7 @@ details summary::before{content:"";display:inline-block;width:1.1em;height:1.1em
   <section class="sec card devcard" id="animAdm"><b style="font-size:18px"><span data-aic="film"></span> Animationen ansehen</b>
     <small class="mute">Nur eine Vorschau, du bekommst dabei nichts gutgeschrieben.</small>
     <div class="devfr" id="anChest"></div>
-    <div class="devfr"><button data-anim="hold"><span data-aic="gift"></span> Truhen-Angebot</button><button data-anim="open"><span data-aic="chest"></span> Truhe öffnen</button><button data-anim="fire"><span data-aic="flame"></span> Streak-Feuer</button><button data-anim="win"><span data-aic="cup"></span> Sieg</button><button data-anim="b180"><span data-aic="t180"></span> 180</button><button data-anim="fish"><span data-aic="bigfish"></span> Big Fish</button><button data-anim="nine"><span data-aic="nine"></span> 9-Darter</button><button data-anim="tut"><span data-aic="book"></span> Tutorial</button></div>
+    <div class="devfr"><button data-anim="hold"><span data-aic="gift"></span> Truhen-Angebot</button><button data-anim="open"><span data-aic="chest"></span> Truhe öffnen</button><button data-anim="fire"><span data-aic="flame"></span> Streak-Feuer</button><button data-anim="win"><span data-aic="cup"></span> Sieg</button><button data-anim="b180"><span data-aic="t180"></span> 180</button><button data-anim="fish"><span data-aic="bigfish"></span> Big Fish</button><button data-anim="news"><span data-aic="gift"></span> Changelog</button><button data-anim="nine"><span data-aic="nine"></span> 9-Darter</button><button data-anim="tut"><span data-aic="book"></span> Tutorial</button></div>
   </section>
   <div id="devBox"></div>
   <button class="admup hide" id="admUp" aria-label="Nach oben">↑</button>
@@ -855,6 +855,11 @@ html:has(body.touring),body.touring{overscroll-behavior:none;touch-action:none}b
 .modal p{margin:0 0 18px;color:var(--mute)}
 .warnico.vmi{background:var(--b)}.vmi svg{width:36px;height:36px}
 .modal .btns{display:grid;gap:12px}
+#newsOv .card{max-height:calc(100dvh - 40px);display:flex;flex-direction:column;padding:20px}
+#newsOv .nwb{overflow-y:auto;text-align:left;margin:4px 0 16px}#newsOv .nwb section+section{margin-top:18px}
+#newsOv svg.mz{width:84px;margin:0 auto;flex:none}#newsOv h3{font-size:18px;margin:0 0 6px}
+#newsOv ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}#newsOv li{position:relative;padding-left:22px;font-weight:700;line-height:1.35}#newsOv li:before{content:"";position:absolute;left:4px;top:.42em;width:9px;height:9px;border-radius:50%;background:var(--g,#2fb344)}
+#newsOv .nwo{margin:0 0 10px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,#ffc800 22%,var(--card));border:2px solid #ffc800;color:var(--ink);font-weight:800;font-size:15px;line-height:1.3}
 .warnico{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--r);color:#fff;font-size:38px;font-weight:900;display:grid;place-items:center}
 </style>
 <div class="modal hide" id="vacModal" role="dialog" aria-modal="true" aria-labelledby="vmT">
@@ -868,6 +873,7 @@ html:has(body.touring),body.touring{overscroll-behavior:none;touch-action:none}b
     </div>
   </div>
 </div>
+<div class="modal hide" id="newsOv" role="dialog" aria-modal="true" aria-labelledby="nwT" data-notr></div>
 <div class="modal hide" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="rmT">
   <div class="card">
     <div class="warnico">!</div>
@@ -3643,10 +3649,12 @@ function ninePick(){const w=$('#winOv'),sk=nineSk=nineSk||Object.assign({col:'de
   w.classList.remove('offer','hide');w.scrollTop=0;w.querySelectorAll('.nrow .on').forEach(b=>{const n=b.parentNode;n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2});
   w.querySelector('.npk').onclick=e=>{const b=e.target.closest('[data-nsk]');if(!b)return;const [c,id]=b.dataset.nsk.split(':');sk[c]=id;b.parentNode.querySelectorAll('.sk').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});w.querySelector('.npv').style.cssText=skStyle(sk)};
   $('#npNo').onclick=()=>{w.classList.add('hide');w.innerHTML='';nineSk=null};
-  $('#npGo').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}const t=(n,m)=>({n,m});nineShow({pid:'me',skT:{...sk},name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()},[...Array(7).fill(t(20,3)),t(19,3),t(12,2)])}}
+  $('#npGo').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}ninePlay(sk)}}
+const ninePlay=sk=>{const t=(n,m)=>({n,m});return nineShow({pid:'me',skT:{...sk},name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()},[...Array(7).fill(t(20,3)),t(19,3),t(12,2)])};
 function animPreview(k){const w=$('#winOv');
   const close=()=>{w.classList.add('hide');w.innerHTML=''};
   if(k==='nine'){ninePick();return}
+  if(k==='news'){newsShow(NEWS.slice(0,3));return}
   if(BIG[k]){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}bigShow(k,{pid:'me',name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()});return}
   if(k==='open'){openChest(anT,true);return}
   if(k==='fire'){const n=Math.max(1,liveStreak());streakFire(n,n+1,true);return}
@@ -4621,6 +4629,7 @@ function natBack(){const vis=q=>{const e=$(q);return !!e&&!e.classList.contains(
   if(vis('#tutOv')||document.body.classList.contains('touring')){endTut();return}
   if(vis('#resetModal')){closeRM();return}
   if(vis('#vacModal')){closeVM();return}
+  if(vis('#newsOv')){newsClose();return}
   if(vis('#frSheet')){$('#frSheet').classList.add('hide');return}
   if(vis('#buyOv')){closeBuy();return}
   for(const id of ['recOv','stOv','proOv','rateOv','profOv'])if(vis('#'+id)){tap('#'+id+' .back');return}
@@ -4634,7 +4643,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v233';
+const BUILD='dartsman-v234';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4688,6 +4697,30 @@ async function checkUpdate(){if(!updOK||updTo||updBusy||document.hidden)return;u
 async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())return;
   if(Date.now()-updSeen>6e5){updBusy=true;try{if(await updGet('index.html',/const BUILD='([^']+)'/)===updTo)updSeen=Date.now();else updTo=''}catch(e){updNext=Date.now()+30000}finally{updBusy=false}}
   if(updTo&&canReload())doReload()}
+/* ---------- Changelog: was ist neu? ----------
+   Kommt einmal beim nächsten Öffnen, sobald auf der Startseite nichts anderes offen ist. Neue Einträge oben anfügen, v = Version, ab der er gilt.
+   adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
+   Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
+const NEWS=[
+ {v:234,adm:1,why:['Test: Diesen Changelog bekommst nur du.','Test: Only you get this changelog.'],t:['Neue 9-Darter-Animation','New nine-darter animation'],go:'nine',l:[
+  ['Wirfst du ein 501 in neun Darts, bekommst du eine eigene Anime-Szene mit deinem Dartsman.','Finish a 501 in nine darts and you get your own anime scene with your Dartsman.'],
+  ['Arme, Beine und Körper gehen jetzt sauber ineinander über.','Arms, legs and body now blend together smoothly.'],
+  ['Mützen sitzen mittig und bewegen sich: Blitze, Sterne und Goldglanz.','Hats sit centered and move: lightning, stars and golden shine.']]},
+];
+const NEWSV=+BUILD.split('-v')[1],newsGet=k=>{try{const v=localStorage.getItem(k);return v===null?null:+v||0}catch(e){return NEWSV}},newsPut=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* dmNews = zuletzt gesehene Version, dmNewsA = dasselbe für Einträge nur für mich */
+const newsNew=()=>{const a=newsGet('dmNews'),b=newsGet('dmNewsA');return NEWS.filter(n=>n.v<=NEWSV&&(n.adm?isDev()&&n.v>(b===null?233:b):n.v>(a===null?233:a))).slice(0,5)};
+let newsMark=false;
+function newsShow(l){const o=$('#newsOv');if(!l.length)return;
+  o.innerHTML=`<div class="card"><svg class="mz idle" viewBox="0 0 200 250" aria-hidden="true">${fig()}</svg><h2 id="nwT">${L2('Das ist neu','What’s new')}</h2><div class="nwb">${l.map(n=>`<section>${n.adm?`<p class="nwo">${L2('Nur für dich sichtbar.','Only visible to you.')} ${n.why?n.why[isEn()?1:0]:''}</p>`:''}<h3>${L2(...n.t)}</h3><ul>${n.l.map(x=>`<li>${L2(...x)}</li>`).join('')}</ul></section>`).join('')}</div>
+   <div class="btns">${l.some(n=>n.go==='nine')?`<button class="btn blue" id="nwGo">${L2('ANIMATION ANSEHEN','WATCH THE ANIMATION')}</button>`:''}<button class="btn" id="nwOk">${L2('ALLES KLAR','GOT IT')}</button></div></div>`;
+  o.classList.remove('hide');$('#nwOk').onclick=newsClose;$('#nwOk').focus({preventScroll:true});o.onclick=e=>{if(e.target===o)newsClose()};
+  const g=$('#nwGo');if(g)g.onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}newsClose();ninePlay(Object.assign({col:'def',pat:'def',dart:'def'},S.skin||{}))}}
+function newsClose(){const o=$('#newsOv');o.classList.add('hide');o.innerHTML='';if(newsMark){newsMark=false;newsPut('dmNews',NEWSV);if(isDev())newsPut('dmNewsA',NEWSV)}}
+(function newsBoot(){if(!S.tut){if(newsGet('dmNews')===null)newsPut('dmNews',NEWSV);return}
+  const go=()=>{if(!newsNew().length)return;
+    if(document.hidden||updTo||R||G||chestBusy||firePending||bigBusy||bQ.length||!shown('home')||document.body.classList.contains('touring')||[...document.querySelectorAll('.modal,.winov,.chestov,.profov,.sheetov,.fire,.overlay,.tutov,.buyov,.trov,.bpop,.say,.bigan')].some(e=>e.getClientRects().length)){setTimeout(go,1000);return}
+    newsMark=true;newsShow(newsNew())};setTimeout(go,3000)})();
 resume();
 if(swOK){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
   let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)checkUpdate();had=true})}
