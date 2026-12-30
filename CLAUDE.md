@@ -7,3 +7,4 @@
   - Texte als `[Deutsch, Englisch]`, den englischen Text zusätzlich in `lang-fr/es/it/nl/pt.js` übersetzen (bei `adm:1` nicht nötig).
   - Kleine Fehlerbehebungen, die niemand bemerkt, brauchen keinen Eintrag.
 - 9-Darter-Animation: Quellen in `animation/`, danach `npm run build`.
+- **Hochladen:** Fertige und geprüfte Änderungen an Dartsman direkt auf `main` hochladen, ohne vorher zu fragen (Wunsch von Nilithy, 30.12.2026). Cloudflare stellt sie dann automatisch live. Vorher nachfragen nur, wenn etwas riskant ist, zum Beispiel Nutzerdaten löschen oder verändern, Bezahlung oder die Datenbank betreffen könnte. Nie mit `--force` hochladen.
