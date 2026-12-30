@@ -4659,7 +4659,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v238';
+const BUILD='dartsman-v239';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4718,6 +4718,9 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
+ {v:239,adm:1,why:['Die Animation kannst nur du jederzeit über dein Admin-Panel ansehen.','Only you can watch the animation any time from your admin panel.'],t:['Schönere Flights im 9-Darter','Nicer flights in the nine-darter'],go:'nine',l:[
+  ['Die Flights haben jetzt die Pfeilform aus der App und kräftige Farben.','The flights now have the arrow shape from the app and strong colours.'],
+  ['Glanzpfeil und Funkelpfeil funkeln, der Goldkomet zieht einen Schweif hinter sich her.','Shiny dart and sparkle dart twinkle, and the golden comet leaves a trail.']]},
  {v:238,adm:1,why:['„Auffälliges“ gibt es nur in deinem Admin-Panel.','The suspicious list only exists in your admin panel.'],t:['Zu schnell geworfen','Thrown too fast'],l:[
   ['„Auffälliges“ merkt jetzt auch, wenn Aufnahmen viel zu schnell kommen. Normal sind etwa 8 Sekunden.','The list now also notices visits that come far too fast. About 8 seconds is normal.']]},
  {v:237,adm:1,why:['Die Shortcut-Buttons gibt es nur in deinem Admin-Panel.','The shortcut buttons only exist in your admin panel.'],t:['Neues auf einen Blick','See what’s new at a glance'],l:[
