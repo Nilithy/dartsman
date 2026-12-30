@@ -1,6 +1,6 @@
 /* Der Dartsman: flach gezeichnet wie in der App (2D), aber mit Haltungen im Raum, damit er in die 3D-Kulisse passt. Alle Maße stehen in den Einheiten der App-Figur (viewBox 200×250), S rechnet in Welt-Einheiten um. */
 import * as T from 'three';
-import {toon,ink,glow,C,canvasTex,mkCanvas,fillTex,svgTex,kontur,flach,kopf,vorn} from './stoff.js';
+import {toon,ink,glow,reg,env,C,canvasTex,mkCanvas,fillTex,svgTex,kontur,flach,kopf,vorn} from './stoff.js';
 import {hutBewegt,funkeln} from './huete.js';
 export const S=.06;const V=(x,y,z)=>new T.Vector3(x,y,z);
 /* Schlauch entlang einer Kurve aus drei Punkten mit runden Enden */
@@ -21,12 +21,28 @@ export class Band{constructor(mat,n=18){this.n=n;const g=this.g=new T.BufferGeom
   set(f){for(let i=0;i<=this.n;i++){const[c,w]=f(i/this.n);this.p.set([c.x-w.x,c.y-w.y,c.z-w.z,c.x+w.x,c.y+w.y,c.z+w.z],i*6)}this.g.attributes.position.needsUpdate=true;this.g.computeVertexNormals()}}
 /* Pfeil: Spitze im Ursprung, Schaft zeigt nach +z */
 const lathe=(pts,seg=14)=>{const g=new T.LatheGeometry(pts.map(([r,z])=>new T.Vector2(r,z)),seg);g.rotateX(Math.PI/2);return g};
-export function dartKit(fl,br,v){const flT=fillTex(fl,[0,0,12,12],64);
-  const c=mkCanvas(128,128),x=c.getContext('2d'),t=canvasTex(c);t.ready=flT.ready.then(()=>{x.clearRect(0,0,128,128);x.beginPath();x.moveTo(0,118);x.lineTo(34,16);x.lineTo(112,16);x.quadraticCurveTo(122,16,120,28);x.lineTo(104,118);x.closePath();x.save();x.clip();x.drawImage(flT.image,0,0,128,128);x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(50,0);x.lineTo(74,0);x.lineTo(40,128);x.lineTo(16,128);x.fill();x.restore();x.lineWidth=9;x.lineJoin='round';x.strokeStyle='#0a0718';x.stroke();t.needsUpdate=true});
-  const brc=/^#/.test(br)?br:'#ffc800',M={tip:toon({c:'#dfe8ef',spec:1}),bar:toon({c:brc,spec:1}),sh:toon({c:'#2b2f38',spec:.6}),fl:toon({map:t,cut:1,side:T.DoubleSide,rim:0}),ink:ink(1)};if(v)for(const k in M)vorn(M[k],v);
-  const G={tip:lathe([[0,0],[.022,.05],[.036,.5],[.04,.62]],8),bar:lathe([[0,.6],[.07,.6],[.105,.72],[.1,.8],[.12,.82],[.1,.84],[.12,.9],[.1,.92],[.12,.98],[.1,1],[.12,1.06],[.1,1.08],[.12,1.14],[.1,1.16],[.115,1.3],[.08,1.44],[0,1.44]]),sh:lathe([[.05,1.42],[.045,1.75],[.06,1.8],[.05,2.55],[0,2.6]],8)};
-  const fg=new T.PlaneGeometry(.62,.95);fg.rotateX(-Math.PI/2);fg.translate(.31,0,2.16);
-  return{ready:t.ready,make(){const o=new T.Group();for(const k of['tip','bar','sh']){o.add(new T.Mesh(G[k],M[k]));o.add(new T.Mesh(G[k],M.ink))}for(let i=0;i<4;i++){const f=new T.Mesh(fg,M.fl);f.rotation.z=i*Math.PI/2+Math.PI/4;o.add(f)}return o}}}
+/* Flight wie in der App: Pfeilform mit nach hinten gezogenen Spitzen, zwei Flächen über Kreuz. Punkte [quer, längs] in App-Einheiten (Pfeil 15 lang, 20 breit) */
+const FP=[[0,0],[10,15],[0,10],[-10,15]],FZ=1.52,FS=.074;
+const stern=l=>{const m=reg(new T.ShaderMaterial({uniforms:{uT:env.uT},transparent:true,depthWrite:false,side:T.DoubleSide,
+  /* Funkelstern: dreht sich immer zur Kamera; st = Größe und Verzögerung */
+  vertexShader:'uniform float uT;attribute vec2 st;varying vec2 u;void main(){u=uv*2.-1.;float k=.5-.5*cos((uT-st.y)*3.6);vec4 v=modelViewMatrix*vec4(position,1.);v.xy+=u*st.x*k*length(modelMatrix[0].xyz);v.z+=.12;gl_Position=projectionMatrix*v;}',
+  fragmentShader:'varying vec2 u;void main(){vec2 q=sqrt(abs(u));float d=q.x+q.y;if(d>1.)discard;gl_FragColor=vec4(mix(vec3(1.),vec3(1.,.82,.3),smoothstep(.72,.95,d)),1.);}'})),P=[],U=[],Q=[],I=[];
+  l.forEach(([x,z,r,d],i)=>{for(const[a,b]of[[0,0],[1,0],[1,1],[0,1]]){P.push(x,0,z);U.push(a,b);Q.push(r,d)}I.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('st',new T.Float32BufferAttribute(Q,2));g.setIndex(I);return[g,m]};
+export function dartKit(fl,br,fx=[],v){const flT=fillTex(fl,[0,0,20,15],320);
+  const c=mkCanvas(320,240),x=c.getContext('2d'),t=canvasTex(c);t.ready=flT.ready.then(()=>{x.drawImage(flT.image,0,0);
+    const p=new Path2D();FP.forEach(([a,b],i)=>p[i?'lineTo':'moveTo']((a+10)*16,b*16));p.closePath();x.save();x.clip(p);
+    /* eine Hälfte heller, damit der Flight geknickt wirkt; dunkler Rand innen, damit er sich vom Hintergrund abhebt */
+    x.fillStyle='rgba(255,255,255,.22)';x.fillRect(0,0,160,240);x.lineJoin='round';x.lineWidth=11;x.strokeStyle='rgba(10,7,24,.72)';x.stroke(p);x.restore();t.needsUpdate=true});
+  const brc=/^#/.test(br)?br:'#ffc800',FL={map:t,side:T.DoubleSide,flat:1,rim:0},M={tip:toon({c:'#dfe8ef',spec:1}),bar:toon({c:brc,spec:1,rim:.4}),sh:toon({c:'#3a3f4a',spec:.6,rim:.4}),f1:toon(FL),f2:toon({...FL,c:'#d2d2de'}),ink:ink(1)};
+  const G={tip:lathe([[0,0],[.022,.05],[.036,.5],[.04,.62]],8),bar:lathe([[0,.6],[.07,.6],[.105,.72],[.1,.8],[.12,.82],[.1,.84],[.12,.9],[.1,.92],[.12,.98],[.1,1],[.12,1.06],[.1,1.08],[.12,1.14],[.1,1.16],[.115,1.3],[.08,1.44],[0,1.44]]),sh:lathe([[.05,1.42],[.045,1.62],[.055,1.68],[.04,2.18],[0,2.22]],8)};
+  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(FP.flatMap(([a,b])=>[a*FS,0,FZ+b*FS]),3));fg.setAttribute('normal',new T.Float32BufferAttribute(FP.flatMap(()=>[0,1,0]),3));fg.setAttribute('uv',new T.Float32BufferAttribute(FP.flatMap(([a,b])=>[(a+10)/20,1-b/15]),2));fg.setIndex([0,1,2,0,2,3]);
+  const X=[];/* Extras der Gold-Kollektion wie in dart(): Funkeln, Glanz, Kometenschweif */
+  if(fx.includes('fxd'))X.push(stern([[.5,2.4,.3,0],[-.1,1,.24,.8],[-.5,2.3,.26,1.5],[.12,.45,.2,2.1]]));
+  if(fx.includes('fxe'))X.push(stern([[.1,1.05,.28,.4],[-.4,2.3,.24,1.3]]));
+  if(fx.includes('fxc')){const q=new T.PlaneGeometry(1,1);q.rotateX(-Math.PI/2);q.translate(0,0,.5);const m=glow({c:'#ffd23c',normal:1,fs:'float y=1.-u.y,x=abs(u.x-.5)*2.,w=(1.-y)*(.75+.12*sin(uT*17.+y*9.)),a=smoothstep(w,w*.55,x)*(1.-y);'});for(const r of[0,Math.PI/2]){const g=q.clone();g.scale(1.05,1,1.9);g.translate(0,0,2.05);g.rotateZ(r);X.push([g,m])}}
+  if(v)for(const m of new Set([...Object.values(M),...X.map(a=>a[1])]))vorn(m,v);
+  return{ready:t.ready,make(){const o=new T.Group();for(const k of['tip','bar','sh']){o.add(new T.Mesh(G[k],M[k]));o.add(new T.Mesh(G[k],M.ink))}for(let i=0;i<2;i++){const f=new T.Mesh(fg,i?M.f2:M.f1);f.rotation.z=i*Math.PI/2+Math.PI/4;o.add(f)}for(const[g,m]of X){const e=new T.Mesh(g,m);e.frustumCulled=false;o.add(e)}return o}}}
 /* ---------- Gesicht ---------- */
 const FW=512;
 export function face(x,ex,k,o){const g=o.gli;x.setTransform(1,0,0,1,0,0);x.fillStyle=g?'#04140a':o.ghost||'#fff';x.fillRect(0,0,FW,FW);x.lineCap='round';x.lineJoin='round';

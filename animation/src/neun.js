@@ -55,7 +55,7 @@ export async function create(host,o){
   const D=o.darts.slice(0,9),val=D.map(d=>d.n*d.m),rest=D.map((_,i)=>501-val.slice(0,i+1).reduce((a,b)=>a+b,0)),col=o.col||'#2fb344';
   /* ---- Inhalt ---- */
   const clouds=cloudTex(r),sk=sky(clouds.texture);scene.add(sk.o);const A=arena();scene.add(A.o);const bd=board(glyph);scene.add(bd);
-  const man=new Dartsman(o.skin,col);scene.add(man.root);const kit=dartKit(o.skin.dfl,o.skin.dbr),darts=D.map(()=>{const d=kit.make();scene.add(d);return d});const vB={value:0},kitB=dartKit(o.skin.dfl,o.skin.dbr,vB);let fest=false;const big=kitB.make();scene.add(big);
+  const man=new Dartsman(o.skin,col);scene.add(man.root);const kit=dartKit(o.skin.dfl,o.skin.dbr,o.skin.fx),darts=D.map(()=>{const d=kit.make();scene.add(d);return d});const vB={value:0},kitB=dartKit(o.skin.dfl,o.skin.dbr,o.skin.fx,vB);let fest=false;const big=kitB.make();scene.add(big);
   const hp=D.map((d,i)=>hitAt(d,i%3));const beds=D.map(d=>{const m=new T.Mesh(bed(d),glow({c:'#ffd23f',a:0}));scene.add(m);return m});
   const ring=[0,1,2].map(i=>{const m=quad(FS.ring,['#fff','#ffc800','#6fe0ff'][i]);scene.add(m);return m}),star=quad(FS.star,'#fff',{depth:false}),halo=quad(FS.halo,'#ffd76a'),aura=quad(FS.aura,'#7ad7ff'),aura2=quad(FS.aura,'#fff');scene.add(star,halo,aura,aura2);
   const spark=parts(60),petal=parts(90,{flat:1,normal:1,fs:'vec2 e=(u-.5)*2.;e.y*=1.5;float n=length(e-vec2(0.,.0));float a=step(n,1.-.35*step(abs(e.x)*1.2,e.y-.55));'}),mote=parts(70);scene.add(spark.o,petal.o,mote.o);petal.col(i=>['#ffb3d1','#ff8fbf','#ffd6e6'][i%3]);spark.col(i=>['#ffe27a','#fff','#ff9600'][i%3]);
@@ -116,7 +116,7 @@ export async function create(host,o){
     else if(t<7.5){/* Dart 1: Seite, dann Verfolgung */
       man.face('sharp');man.pose(wurf(t,REL[0]),{pos:[0,FY,CZ],yaw:Math.PI,t,wind:[.1,.25,-1]});const F=fly(0,t,hand0);show(t);
       if(t<REL[0]){grip(big);const u=cl(t,6,6.5);A.o.visible=false;sk.set('#1746c4','#2f7df0','#0c1f7a',.55,'#9fdcff',34);view(V(-21+u*2,FY+6.5+u,CZ-6),V(0,FY+8,CZ-1.5),42,.09-.05*u);U.uFL.value=0}
-      else if(t<HIT[0]-.12){put(big,F.p,F.v,t*22,1.15);A.o.visible=false;sk.set('#1746c4','#2a86f0','#0c1f7a',.75,'#b4e6ff',90);const k=cl(t,REL[0],REL[0]+.2);view(V(F.p.x-mx(11,5.6,eo(k)),F.p.y+.5,F.p.z+mx(1,-3.4,F.u)),V(F.p.x,F.p.y,F.p.z+1.1),44,.16-.2*F.u);trail(F.p,F.v,'#bfefff',5);U.uRB.value=.05}
+      else if(t<HIT[0]-.12){put(big,F.p,F.v,t*22,1.15);A.o.visible=false;sk.set('#1746c4','#2a86f0','#0c1f7a',.75,'#b4e6ff',90);const k=cl(t,REL[0],REL[0]+.2);view(V(F.p.x-mx(11,7.6,eo(k)),F.p.y+.7,F.p.z+mx(1.2,-2.6,F.u)),V(F.p.x,F.p.y,F.p.z+1.3),44,.16-.2*F.u);trail(F.p,F.v,'#bfefff',5);U.uRB.value=.05}
       else{if(t<HIT[0])put(big,F.p,F.v,t*22);A.set(1,.5,1);boardCam(t,0,[2.4,-1.4],4.4,.12);impact(0,t)}}
     else if(t<9){/* Dart 2: Blick von der Scheibe */
       man.face('sharp');man.pose(wurf(t,REL[1],.46),{pos:[0,FY,CZ],yaw:Math.PI,t,wind:[.5,.3,-1]});const F=fly(1,t,hand0);show(t);A.set(.9,.7,1);A.beams(t,.45);
@@ -151,7 +151,7 @@ export async function create(host,o){
     rt.viewport.set(0,0,w,h);rt.scissorTest=false;
     if(U.uBl.value>0){pass(bright,b1);const q=1.6/b1.width,p=1.6/b1.height;for(let i=0;i<2;i++){blur.uniforms.i.value=b1.texture;blur.uniforms.d.value.set(q*(1+i),0);pass(blur,b2);blur.uniforms.i.value=b2.texture;blur.uniforms.d.value.set(0,p*(1+i));pass(blur,b1)}}
     pass(post,null);text(t)}
-  function trail(p,v,c,L){const d=V(0,0,0).copy(v).normalize();comet.visible=true;comet.position.copy(p).addScaledVector(d,-L*.5+.5);comet.quaternion.setFromUnitVectors(V(0,1,0),d);comet.scale.set(.5,L,.5);comet.material.uniforms.uC.value.set(c);comet.material.uniforms.uA.value=.8}
+  function trail(p,v,c,L){const d=V(0,0,0).copy(v).normalize();comet.visible=true;comet.position.copy(p).addScaledVector(d,-L*.5-2.5);comet.quaternion.setFromUnitVectors(V(0,1,0),d);comet.scale.set(.5,L,.5);comet.material.uniforms.uC.value.set(c);comet.material.uniforms.uA.value=.8}
   /* drei Felder, jedes mit eigener Kamera */
   function felder(t,w,h){FELD.forEach((f,i)=>{const s=(1-eo(cl(t,f.t,f.t+.22)))*f.d*1.1,a=mk[i].geometry.attributes.position;f.p.forEach(([x,y],k)=>a.setXYZ(k,(x+s)*2-1,1-2*y,0));a.needsUpdate=true;mk[i].visible=t>=f.t});r.render(ms,qc);
     const cur=t<11.38?3:t<12.13?4:5,rl=REL[cur];
