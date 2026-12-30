@@ -829,6 +829,7 @@ html:has(body.touring),body.touring{overscroll-behavior:none;touch-action:none}b
 .winov.offer .wbtns .btn{min-height:52px;padding:6px 8px;font-size:15px}.winov.offer .wtab{margin:8px auto}.winov.offer .wtab td{padding:6px}
 @media (max-height:780px){.hold svg.hfig{width:130px;height:162px}.hold .hbub{font-size:15px;padding:9px 12px}}
 .wbtns{display:grid;gap:10px;max-width:420px;margin:16px auto 0}
+.npk{max-width:560px;margin:-8px auto 0}.npk .npv{width:104px;height:130px;display:block;margin:0 auto}.npk h3{margin:6px 0 4px;font-size:15px;font-weight:900;text-align:left}.nrow{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 5px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.nrow .sk{flex:0 0 100px;min-width:0;padding:5px 3px}.nrow .sk b{font-size:12px;max-width:100%;line-height:1.15}.nrow .sk svg.mz{width:50px;height:62px}.nrow .sk svg.dpv{height:36px}.winov .wbtns.nbt{grid-template-columns:1fr 2fr;max-width:none;margin:8px -16px -20px;padding-left:16px;padding-right:16px}.wbtns.nbt .btn{min-height:52px;padding:0 6px}
 </style>
 <main id="game" class="hide">
   <div class="ghead"><button class="x" id="gQuit" aria-label="Spiel beenden">×</button><h2 id="gTitle">501</h2><small id="gRound">Runde 1</small></div>
@@ -3631,9 +3632,21 @@ async function claimGifts(){
 /* ---------- Test-Match (nur für den Account Nilithy) ---------- */
 let anT=0;
 function renderAnimAdm(){const b=$('#anChest');if(!b)return;b.innerHTML=CHESTS.map((c,i)=>`<button data-ant="${i}" class="${i===anT?'on':''}">${esc(T(c.n))}</button>`).join('')}
+/* Outfit nur für die Vorschau des 9-Darters: ändert nichts am eigenen Dartsman */
+let nineSk=null;
+function ninePick(){const w=$('#winOv'),sk=nineSk=nineSk||Object.assign({col:'def',pat:'def',dart:'def'},S.skin||{});
+  const cell=(c,it)=>{const v=skStyle({col:'def',pat:'def',dart:'def',[c]:it[0]});
+    return`<button class="sk${sk[c]===it[0]?' on':''}" data-nsk="${c}:${it[0]}" aria-pressed="${sk[c]===it[0]}">${c==='dart'?`<svg class="dpv" viewBox="-24 -14 70 28" style="${v}" aria-hidden="true">${dart('')}</svg>`:`<svg class="mz" viewBox="0 0 200 250" style="${v}" aria-hidden="true">${fig()}</svg>`}<b>${it[1]}</b></button>`};
+  w.innerHTML=`<div class="npk"><svg class="mz idle npv" viewBox="0 0 200 250" style="${skStyle(sk)}" aria-hidden="true">${fig()}</svg>
+   ${[['col','Dartsman'],['dart',L2('Flight','Flight')],['pat',L2('Mütze','Hat')]].map(([c,h])=>`<h3 data-notr>${h}</h3><div class="nrow">${SHOP[c].map(i=>cell(c,i)).join('')}</div>`).join('')}</div>
+   <div class="wbtns nbt"><button class="btn ghost" id="npNo" data-notr>${L2('Schließen','Close')}</button><button class="btn" id="npGo" data-notr>${L2('ABSPIELEN','PLAY')}</button></div>`;
+  w.classList.remove('offer','hide');w.scrollTop=0;w.querySelectorAll('.nrow .on').forEach(b=>{const n=b.parentNode;n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2});
+  w.querySelector('.npk').onclick=e=>{const b=e.target.closest('[data-nsk]');if(!b)return;const [c,id]=b.dataset.nsk.split(':');sk[c]=id;b.parentNode.querySelectorAll('.sk').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});w.querySelector('.npv').style.cssText=skStyle(sk)};
+  $('#npNo').onclick=()=>{w.classList.add('hide');w.innerHTML='';nineSk=null};
+  $('#npGo').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}const t=(n,m)=>({n,m});nineShow({pid:'me',skT:{...sk},name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()},[...Array(7).fill(t(20,3)),t(19,3),t(12,2)])}}
 function animPreview(k){const w=$('#winOv');
   const close=()=>{w.classList.add('hide');w.innerHTML=''};
-  if(k==='nine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}const t=(n,m)=>({n,m});nineShow({pid:'me',name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()},[...Array(7).fill(t(20,3)),t(19,3),t(12,2)]);return}
+  if(k==='nine'){ninePick();return}
   if(BIG[k]){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}bigShow(k,{pid:'me',name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()});return}
   if(k==='open'){openChest(anT,true);return}
   if(k==='fire'){const n=Math.max(1,liveStreak());streakFire(n,n+1,true);return}
@@ -4161,7 +4174,7 @@ function pfpOf(p){const id=skinOf(p).pfp;return SHOP.pfp.some(x=>x[0]===id)?id:'
 function avHtml(p){const id=pfpOf(p);return id==='def'?`<span class="av" style="background:${esc(p.col||'#2fb344')}">${esc((p.name||'?')[0].toUpperCase())}</span>`:`<span class="av avp" style="${id==='face'?skStyle(skinOf(p)):''}">${pfpSvg(id,p.col,p.name)}</span>`}
 /* Skin der jeweiligen Person (sonst würde der eigene Skin vom :root geerbt) */
 /* Skin eines Spielers im Spiel: ich, Freund mit Account oder Standard */
-function skOfQ(q){if(!q||q.pid==='me')return Object.assign({col:'def',pat:'def',dart:'def'},S.skin||{});const pl=accOf(q),f=pl&&Array.isArray(fBoard)&&fBoard.find(x=>x.id===pl.acc);return f?skinOf(f):{col:'def',pat:'def',dart:'def'}}
+function skOfQ(q){if(q&&q.skT)return q.skT;if(!q||q.pid==='me')return Object.assign({col:'def',pat:'def',dart:'def'},S.skin||{});const pl=accOf(q),f=pl&&Array.isArray(fBoard)&&fBoard.find(x=>x.id===pl.acc);return f?skinOf(f):{col:'def',pat:'def',dart:'def'}}
 function figOf(q){return skStyle(skOfQ(q))}
 function skStyle(sk){return styleStr(Object.assign(skVars(sk),!skItem('col',sk.col)[3]?{'--skfig':'light-dark(#1d1d1d,#f1f7fb)'}:{}))}
 /* animierte Skins: Verläufe/Muster per JS bewegen (SMIL in geteilten defs läuft auf iOS nicht) */
@@ -4621,7 +4634,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v231';
+const BUILD='dartsman-v232';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
