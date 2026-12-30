@@ -2128,6 +2128,10 @@ function stDart(p,d){if(p.pid!=='me'||G.type!=='x01')return;const s=p.st||(p.st=
 /* jede eigene Aufnahme: Punkte, First 9 und höchster Checkout (cw = der Weg, z. B. „T20 D16“) */
 function stVisit(p,bust,won){const s=p.st;if(!s||G.type!=='x01'||!G.visit.length)return;const v=bust?0:G.visit.reduce((a,d)=>a+dval(d),0);
   s.n++;if(v>=60)s.b[v>=180?3:v>=140?2:v>=100?1:0]++;s.hv=Math.max(s.hv,v);if(s.lv<3){s.f+=v;s.fd+=G.visit.length}s.lv++;if(won&&v>=s.co){s.co=v;s.cw=G.visit.filter(d=>d.n).map(dname).join(' ')}}
+/* S.big: ein Eintrag je X01-Spiel (auch abgebrochene und Bot-Spiele im Training) mit 180ern (v), Big Fish (f) und Neundartern (n) für „Auffälliges“ in dm_save. Die Zähler liegen in G, damit „Letzten Dart zurück“ sie zurücknimmt */
+function bigVisit(p,v,won,n9){if(p.pid!=='me'||G.type!=='x01')return;const b=G.big||(G.big={v:0,f:0,n:0});if(v===180)b.v++;if(won&&v===170)b.f++;if(won&&n9)b.n++;bigPut()}
+function bigPut(end){if(!G||G.type!=='x01')return;const p=G.ps.find(q=>q.pid==='me'),b=G.big,l=(S.big||[]).filter(e=>e.g!==G.started);
+  if(p&&b&&p.darts)l.push({g:G.started,at:Date.now(),...b,av:Math.round(p.total/p.darts*30)/10,dn:p.darts,...(G.sess&&R&&R.started?{s:R.started}:{}),...(end||{})});S.big=l.slice(-20)}
 function stOut(p){if(!p||!p.st||!p.st.n)return {};const s=Object.assign({},p.st);delete s.lv;return{st:s}}
 
 /* ---------- Monatsrückblick (Pro) ---------- */
@@ -2870,7 +2874,7 @@ function bust(){
 function turnSoon(ms){const k=gTok;setTimeout(()=>{if(k===gTok)endTurn()},ms)}
 function endTurn(){
   if(!G||G.over)return;G.lock=false;
-  const p=P0(),bs=!G.bust&&bigKind(G.visit.reduce((a,d)=>a+dval(d),0))==='b180'?bigShow('b180',p):null;stVisit(p,!!G.bust);p.hist.push(G.visit.reduce((a,d)=>a+dval(d),0));p.last={d:G.visit.slice(),bust:!!G.bust};if(G.type==='x01'&&G.round<3)(p.v9=G.round===1?[]:p.v9||[]).push(...G.visit);
+  const p=P0();bigVisit(p,G.bust?0:G.visit.reduce((a,d)=>a+dval(d),0));const bs=!G.bust&&bigKind(G.visit.reduce((a,d)=>a+dval(d),0))==='b180'?bigShow('b180',p):null;stVisit(p,!!G.bust);p.hist.push(G.visit.reduce((a,d)=>a+dval(d),0));p.last={d:G.visit.slice(),bust:!!G.bust};if(G.type==='x01'&&G.round<3)(p.v9=G.round===1?[]:p.v9||[]).push(...G.visit);
   if(!G.bust)visitMore(p,null);if(!G.bust&&ptsG())visitBadges(G.visit.reduce((a,d)=>a+dval(d),0),p);G.bust=false;
   G.visit=[];{let n=G.cur,k=0;do{n=(n+1)%G.ps.length;if(n===(G.lead||0))G.round++;k++}while(G.type==='killer'&&G.ps[n].score<=0&&k<=G.ps.length);G.cur=n}
   if(G.type==='shanghai'&&G.round>G.srnd){const best=Math.max(...G.ps.map(q=>q.score));const w=G.ps.find(q=>q.score===best);G.round=G.srnd;win(w);return}
@@ -2944,7 +2948,7 @@ let paid=null;
 function win(p){
   /* 180 oder Big Fish als letzte Aufnahme: erst die Szene (nach neun Darts die große 9-Darter-Szene), Musik, Flamme und Truhe danach */
   const bk=bigKind(G.visit.reduce((a,d)=>a+dval(d),0)),n9=nineOf(p),bs=n9?nineShow(p,n9,bk):bk?bigShow(bk,p):null,later=(f,ms)=>bs?bs.then(()=>setTimeout(f,ms)):ms?setTimeout(f,ms):f();
-  stVisit(p,false,true);visitMore(P0(),p);jumpI=G.ps.indexOf(p);G.over=true;G.winner=p;p.last={d:G.visit.slice(),bust:false};renderGame();
+  bigVisit(p,G.visit.reduce((a,d)=>a+dval(d),0),true,n9);stVisit(p,false,true);visitMore(P0(),p);jumpI=G.ps.indexOf(p);G.over=true;G.winner=p;p.last={d:G.visit.slice(),bust:false};renderGame();
   if(G.sess){if(p.pid==='me'){const vs=G.visit.reduce((a,d)=>a+dval(d),0);if(ptsG())visitBadges(vs);if(G.type==='x01'&&vs>=100)award('co100');award('win1');const bl=Math.max(0,...G.ps.filter(q=>q.bot).map(q=>q.bot));if(bl>=1)award('bot1');if(bl>=5)award('bot5');if(bl>=10)award('bot10');feedWin(vs,bl)}sessWin(p,later);return}
   if(isMulti()){const r=scoreLeg(p);if(!r.done){legWin(p,r.set,later);return}}
   if(accOf(p)){const vs=G.visit.reduce((a,d)=>a+dval(d),0);if(ptsG())visitBadges(vs,p);if(G.type==='x01'&&vs>=100)aw(p,'co100');aw(p,'win1');if(G.type==='cricket')aw(p,'cricket');if(G.type==='killer')aw(p,'killer');if(G.type==='elim')aw(p,'elim');
@@ -3001,7 +3005,7 @@ function win(p){
 }
 function undoDart(){
   if(!snaps.length)return;gTok++;const hv=G.hvs||[];
-  G=JSON.parse(snaps.pop());const hn=(G.hvs||[]).length;if(hv.length>hn){S.hvm=Object.assign({},S.hvm,{[hv[hn][0]]:hv[hn][1]});save()}G.ps.forEach(q=>q);mult=1;G.lock=false;renderGame();nextUp();
+  G=JSON.parse(snaps.pop());const hn=(G.hvs||[]).length;if(hv.length>hn){S.hvm=Object.assign({},S.hvm,{[hv[hn][0]]:hv[hn][1]});save()}bigPut();mult=1;G.lock=false;renderGame();nextUp();
 }
 $('#keys').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!G)return;
@@ -3022,7 +3026,7 @@ $('#keys').addEventListener('click',e=>{
 function gameEnd(ms,keep){const pd=paid||{min:0,xp:0,qd:0};paid=null;const exact=ms/60000,today=dayStr(),old=liveStreak(),tot=(G.series||0)+exact,ct=chestFor(tot);
   if(!S.dayMin||S.dayMin.d!==today)S.dayMin={d:today,m:0};S.dayMin.m+=Math.max(0,exact-pd.min);let ext=false;
   if((ms>=90000||S.dayMin.m>=MINSTREAK)&&!S.days.includes(today)){S.days.push(today);recompute();ext=true;S.back=false}
-  const xp=Math.floor(exact);addXp(Math.max(0,xp-pd.xp));{const me=G.ps.find(q=>q.pid==='me');if(me)qEvent('darts',capDarts(me.qd,exact)-pd.qd)}
+  const xp=Math.floor(exact);bigPut({min:Math.round(exact),xp});addXp(Math.max(0,xp-pd.xp));{const me=G.ps.find(q=>q.pid==='me');if(me)qEvent('darts',capDarts(me.qd,exact)-pd.qd)}
   G.ps.forEach(q=>{const pl=q.pid&&S.players.find(x=>x.id===q.pid);if(pl&&pl.acc&&!pd.gifts&&(xp>0||ms>=90000))(S.giftQ=S.giftQ||[]).push({to:pl.acc,xp,st:ms>=90000,day:today,g:title().slice(0,20)+(q.qd?' [Q000:'+Math.min(999,capDarts(q.qd,exact))+']':'')})});
   const h=S.held;S.held=null;
   /* neues Spiel wählen: Minuten bleiben als Serie stehen, Truhe wächst im nächsten Spiel weiter */
@@ -3082,6 +3086,7 @@ function mergeRemote(R){
   O.cut=[L.cut,R.cut].filter(Boolean).sort().pop()||null;O.cutAt=O.cut?(O.cut===R.cut?R.cutAt:L.cutAt)||null:null;
   const byAt=(a,b,n)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>x&&x.at&&m.set(x.at,x));return [...m.values()].sort((x,y)=>x.at-y.at).slice(-n)};
   O.sessions=byAt(L.sessions,R.sessions,100);O.games=byAt(L.games,R.games,60);
+  {const m=new Map();[...(R.big||[]),...(L.big||[])].forEach(x=>{if(x&&x.g&&!(m.has(x.g)&&m.get(x.g).at>x.at))m.set(x.g,x)});O.big=[...m.values()].sort((x,y)=>x.g-y.g).slice(-20)}
   O.badges=Object.assign({},R.badges||{},L.badges||{});O.wins=Math.max(L.wins||0,R.wins||0);O.r123=Math.max(L.r123||0,R.r123||0);O.fireSeen=[L.fireSeen||'',R.fireSeen||''].sort().pop();O.owned=Object.assign({},R.owned||{},L.owned||{});
   /* gewählte Abzeichen: die zuletzt selbst angetippte Auswahl gewinnt, nicht das Gerät, das zuletzt irgendetwas gespeichert hat. Gleicher Stand: automatisch dazugekommene behalten */
   {const at=x=>+x.bselAt||0,n=x=>(x.bsel||[]).length,X=at(L)!==at(R)?(at(L)>at(R)?L:R):n(L)!==n(R)?(n(L)>n(R)?L:R):B;O.bsel=(X.bsel||[]).slice();O.bselAt=at(X)}
@@ -3828,7 +3833,9 @@ $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('butto
     const id=+t.dataset.mdel;mailL=(mailL||[]).filter(m=>m.id!==id);renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:id,p_done:null,p_delete:true})}catch(er){}return}});
 /* Auffälliges (nur Nilithy): der Server markiert, entschieden wird von Hand */
 let flagL=null,flagErr='',banL=[],flagMsg='';
-const FLAGT={xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
+const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Neundarter'):'',b.f?(b.f>1?b.f+'-mal Big Fish (170)':'einen Big Fish (170)'):'',b.v?(b.v>1?b.v+'-mal die 180':'eine 180'):''].filter(Boolean),t=w.length>1?w.slice(0,-1).join(', ')+' und '+w[w.length-1]:w[0]||'etwas sehr Seltenes';
+    return `Hat ${t} geworfen${b.open?', auch in einem abgebrochenen Spiel':''}. ${f.ref>0?`Vorher im Schnitt ${f.ref}.`:'Noch zu wenige Spiele zum Vergleichen.'}`},
+  xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
   darts:f=>`${f.val} Darts in ${f.ref} Min. eingetragen. Gezählt werden höchstens 20 pro Minute.`,
   hits:f=>`${Math.round(f.val)} % Treffer auf Doppel oder Bull bei ${f.ref} Darts.`,
   avg:f=>f.ref>0?`Average ${f.val}, vorher im Schnitt ${f.ref}.`:`Average ${f.val}, noch keine Spiele zum Vergleichen.`,
@@ -4643,7 +4650,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v235';
+const BUILD='dartsman-v236';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4702,6 +4709,9 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
+ {v:236,adm:1,why:['„Auffälliges“ gibt es nur in deinem Admin-Panel.','The suspicious list only exists in your admin panel.'],t:['Besserer Cheat-Alarm','Better cheat alert'],l:[
+  ['„Auffälliges“ meldet jetzt auch Neundarter, Big Fish und viele 180er, die nicht zum Average passen.','The list now also reports nine-darters, big fish and lots of 180s that don’t match the average.'],
+  ['Abgebrochene Spiele zählen dabei mit.','Aborted games count too.']]},
  {v:234,adm:1,why:['Test: Diesen Changelog bekommst nur du.','Test: Only you get this changelog.'],t:['Neue 9-Darter-Animation','New nine-darter animation'],go:'nine',l:[
   ['Wirfst du ein 501 in neun Darts, bekommst du eine eigene Anime-Szene mit deinem Dartsman.','Finish a 501 in nine darts and you get your own anime scene with your Dartsman.'],
   ['Arme, Beine und Körper gehen jetzt sauber ineinander über.','Arms, legs and body now blend together smoothly.'],
