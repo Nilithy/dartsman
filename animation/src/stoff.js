@@ -13,9 +13,12 @@ const inst=`#ifdef USE_INSTANCING
 #else
  mat4 M=modelMatrix;
 #endif`;
-export function toon(o={}){const m=new T.ShaderMaterial({uniforms:{...env,uC:{value:C(o.c||'#fff')},uMap:{value:o.map||null},uSpec:{value:o.spec||0},uGlow:{value:o.glow||0},uRimK:{value:o.rim==null?1:o.rim},uFlat:{value:o.flat||0}},
-  defines:{...(o.map?{MAP:1}:{}),...(o.vc?{VC:1}:{}),...(o.cut?{CUT:1}:{})},side:o.side==null?T.FrontSide:o.side,transparent:!!o.cut,
-  vertexShader:`varying vec3 vN,vV;varying vec2 vU;varying vec3 vC;
+/* Füllung der Figur wie in der App: ein durchgehendes Bild (200×250) hinter der ganzen Figur, durch das Rumpf, Arme, Beine und Kopf nur hindurchschauen.
+   Die Farbe hängt allein vom Bildpunkt ab, deshalb sieht man an Schultern und Hüfte keine Überlappung. uAnk = Schulter in Kamera-Koordinaten (z = Abstand), uRo = Neigung (cos, sin), uSk = Einheiten je Welt-Einheit */
+const BILD=`uniform vec3 uAnk;uniform vec2 uRo;uniform float uSk;vec2 bild(vec3 v){vec2 q=(v.xy/max(-v.z,.01)*uAnk.z-uAnk.xy)*uSk;q=vec2(q.x*uRo.x+q.y*uRo.y,q.y*uRo.x-q.x*uRo.y);return vec2(.5+q.x/200.,1.-(122.-q.y)/250.);}`;
+export function toon(o={}){const m=new T.ShaderMaterial({uniforms:{...env,uC:{value:C(o.c||'#fff')},uMap:{value:o.map||null},uSpec:{value:o.spec||0},uGlow:{value:o.glow||0},uRimK:{value:o.rim==null?1:o.rim},uFlat:{value:o.flat||0},...(o.bild||{})},
+  defines:{...(o.map?{MAP:1}:{}),...(o.vc?{VC:1}:{}),...(o.cut?{CUT:1}:{}),...(o.bild?{BILD:1}:{})},side:o.side==null?T.FrontSide:o.side,transparent:!!o.cut,
+  vertexShader:`varying vec3 vN,vV,vP;varying vec2 vU;varying vec3 vC;
 #ifdef VC
 attribute vec3 col;
 #endif
@@ -25,11 +28,15 @@ ${inst}
 #ifdef VC
  vC=col;
 #endif
- gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform vec3 uL,uTint,uShade,uRim,uRD,uC;uniform float uRimP,uSpec,uGlow,uRimK,uFlat;uniform sampler2D uMap;varying vec3 vN,vV;varying vec2 vU;varying vec3 vC;
+ vP=(viewMatrix*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`${o.bild?BILD:''}uniform vec3 uL,uTint,uShade,uRim,uRD,uC;uniform float uRimP,uSpec,uGlow,uRimK,uFlat;uniform sampler2D uMap;varying vec3 vN,vV,vP;varying vec2 vU;varying vec3 vC;
 void main(){vec3 n=normalize(vN),v=normalize(vV);if(!gl_FrontFacing)n=-n;vec4 b=vec4(uC*vC,1.);
 #ifdef MAP
+#ifdef BILD
+ vec4 t=texture2D(uMap,bild(vP));
+#else
  vec4 t=texture2D(uMap,vU);
+#endif
 #ifdef CUT
  if(t.a<.02)discard;
 #endif
@@ -76,8 +83,8 @@ export function kontur(w=2){return reg(new T.ShaderMaterial({uniforms:{...env,uW
 export function flach(map,k=0){return reg(new T.ShaderMaterial({uniforms:{...env,uMap:{value:map}},transparent:!k,side:T.DoubleSide,vertexShader:`varying vec2 vU;${HINTEN}void main(){vU=uv;vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;${k?'gl_Position=hinten(gl_Position,v.xyz);':''}}`,
   fragmentShader:k?`uniform sampler2D uMap;varying vec2 vU;void main(){float a=0.;for(int i=0;i<12;i++){float g=float(i)*.5236;a=max(a,texture2D(uMap,vU+vec2(cos(g),sin(g))*.022).a);}if(a<.5)discard;gl_FragColor=vec4(1.);}`:`uniform sampler2D uMap;uniform vec3 uTint;varying vec2 vU;void main(){vec4 t=texture2D(uMap,vU);if(t.a<.05)discard;gl_FragColor=vec4(t.rgb*uTint,t.a);}`}))}
 /* Kopf: Ring mit gefülltem Inneren wie in der App, von hinten ganz in der Figurfarbe */
-export function kopf(face,fig,col){return reg(new T.ShaderMaterial({uniforms:{...env,uF:{value:face},uM:{value:fig},uC:{value:C(col)},uD:{value:new T.Vector3(0,0,1)},uMK:{value:fig?1:0}},side:T.DoubleSide,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D uF,uM;uniform vec3 uTint,uC,uD;uniform float uMK;varying vec2 p;void main(){vec3 c=uC;if(uMK>.5)c=texture2D(uM,vec2(.5+p.x/200.,1.-(61.-p.y)/250.)).rgb;
+export function kopf(face,fig,col,bild){return reg(new T.ShaderMaterial({uniforms:{...env,...bild,uF:{value:face},uM:{value:fig},uC:{value:C(col)},uD:{value:new T.Vector3(0,0,1)},uMK:{value:fig?1:0}},side:T.DoubleSide,vertexShader:'varying vec2 p;varying vec3 vP;void main(){p=position.xy;vec4 v=modelViewMatrix*vec4(position,1.);vP=v.xyz;gl_Position=projectionMatrix*v;}',
+  fragmentShader:`${BILD}uniform sampler2D uF,uM;uniform vec3 uTint,uC,uD;uniform float uMK;varying vec2 p;varying vec3 vP;void main(){vec3 c=uC;if(uMK>.5)c=texture2D(uM,bild(vP)).rgb;
 /* Ring und Innenfläche bleiben immer stehen wie in der App, nur Augen und Mund wandern in Blickrichtung */
    float L=min(length(uD.xy),1.);vec2 e=L>.001?normalize(uD.xy):vec2(1.,0.),q=p-e*L*vec2(11.,8.);float k=1.-.3*L*L,l=dot(q,e);q+=e*(l/k-l);
    float r=length(p),w=fwidth(r)+.001,a=smoothstep(27.5+w,27.5-w,r)*smoothstep(-.42,-.32,uD.z);vec3 f=texture2D(uF,clamp(.5+q/56.,.004,.996)).rgb;c=mix(c,f,a);gl_FragColor=vec4(c*uTint,1.);}`}))}
