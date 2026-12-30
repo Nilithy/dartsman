@@ -2129,8 +2129,9 @@ function stDart(p,d){if(p.pid!=='me'||G.type!=='x01')return;const s=p.st||(p.st=
 /* jede eigene Aufnahme: Punkte, First 9 und höchster Checkout (cw = der Weg, z. B. „T20 D16“) */
 function stVisit(p,bust,won){const s=p.st;if(!s||G.type!=='x01'||!G.visit.length)return;const v=bust?0:G.visit.reduce((a,d)=>a+dval(d),0);
   s.n++;if(v>=60)s.b[v>=180?3:v>=140?2:v>=100?1:0]++;s.hv=Math.max(s.hv,v);if(s.lv<3){s.f+=v;s.fd+=G.visit.length}s.lv++;if(won&&v>=s.co){s.co=v;s.cw=G.visit.filter(d=>d.n).map(dname).join(' ')}}
-/* S.big: ein Eintrag je X01-Spiel (auch abgebrochene und Bot-Spiele im Training) mit 180ern (v), Big Fish (f) und Neundartern (n) für „Auffälliges“ in dm_save. Die Zähler liegen in G, damit „Letzten Dart zurück“ sie zurücknimmt */
-function bigVisit(p,v,won,n9){if(p.pid!=='me'||G.type!=='x01')return;const b=G.big||(G.big={v:0,f:0,n:0});if(v===180)b.v++;if(won&&v===170)b.f++;if(won&&n9)b.n++;bigPut()}
+/* S.big: ein Eintrag je X01-Spiel (auch abgebrochene und Bot-Spiele im Training) mit 180ern (v), Big Fish (f) und Neundartern (n) für „Auffälliges“ in dm_save. Die Zähler liegen in G, damit „Letzten Dart zurück“ sie zurücknimmt.
+   Tempo: c = gemessene Aufnahmen, q = davon unter 7 Sekunden (normal sind etwa 8), w = Sekunden zusammen. Gemessen ab dem Moment, in dem man dran ist (Bots zählen nicht mit), gegen Menschen ab der eigenen letzten Aufnahme */
+function bigVisit(p,v,won,n9){if(p.pid!=='me'||G.type!=='x01')return;const b=G.big||(G.big={v:0,f:0,n:0,c:0,q:0,w:0});if(G.ts&&p.tl>G.ts&&G.visit.length===3){const t=Math.min(30,(p.tl-G.ts)/1000);b.c++;if(t<7)b.q++;b.w=Math.round((b.w+t)*10)/10}G.ts=0;if(v===180)b.v++;if(won&&v===170)b.f++;if(won&&n9)b.n++;bigPut();saveRaw()}
 function bigPut(end){if(!G||G.type!=='x01')return;const p=G.ps.find(q=>q.pid==='me'),b=G.big,l=(S.big||[]).filter(e=>e.g!==G.started);
   if(p&&b&&p.darts)l.push({g:G.started,at:Date.now(),...b,av:Math.round(p.total/p.darts*30)/10,dn:p.darts,...(G.sess&&R&&R.started?{s:R.started}:{}),...(end||{})});S.big=l.slice(-20)}
 function stOut(p){if(!p||!p.st||!p.st.n)return {};const s=Object.assign({},p.st);delete s.lv;return{st:s}}
@@ -2819,7 +2820,7 @@ function renderGame(){
 
 function applyDart(d){
   const p=P0();if(G.over)return;
-  p.darts++;p.qd=(p.qd||0)+1;G.visit.push(d);stDart(p,d);const v=dval(d);let end=false;
+  p.darts++;p.qd=(p.qd||0)+1;G.visit.push(d);if(G.visit.length===3)p.tl=Date.now();stDart(p,d);const v=dval(d);let end=false;
   {if(d.n===20&&d.m===3)aw(p,'t20');if(d.n===25&&d.m===2)aw(p,'bull')}
   if(G.type==='x01'){
     const nw=p.score-v,dbl=d.m===2;
@@ -2883,7 +2884,7 @@ function endTurn(){
   renderGame();ninePre();if(bs){const k=gTok;bs.then(()=>{if(k===gTok)nextUp()})}else nextUp();
 }
 function nextUp(){
-  if(!G||G.over)return;const p=P0();if(!p.bot)return;
+  if(!G||G.over)return;const p=P0();if(p.pid==='me'&&!G.visit.length)G.ts=G.ps.some(q=>q!==p&&!q.bot)?p.tl||0:Date.now();if(!p.bot)return;
   const tok=++gTok;
   const step=()=>{if(!G||G.over||tok!==gTok||G.lock)return;const pp=P0();if(!pp.bot||G.visit.length>=3)return;
     const d=throwAt(botAim(pp),pp.bot,pp.sg);applyDart(d);
@@ -3006,7 +3007,7 @@ function win(p){
 }
 function undoDart(){
   if(!snaps.length)return;gTok++;const hv=G.hvs||[];
-  G=JSON.parse(snaps.pop());const hn=(G.hvs||[]).length;if(hv.length>hn){S.hvm=Object.assign({},S.hvm,{[hv[hn][0]]:hv[hn][1]});save()}bigPut();mult=1;G.lock=false;renderGame();nextUp();
+  G=JSON.parse(snaps.pop());const hn=(G.hvs||[]).length;if(hv.length>hn){S.hvm=Object.assign({},S.hvm,{[hv[hn][0]]:hv[hn][1]});save()}bigPut();mult=1;G.lock=false;renderGame();nextUp();G.ts=0;
 }
 $('#keys').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!G)return;
@@ -3834,8 +3835,8 @@ $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('butto
     const id=+t.dataset.mdel;mailL=(mailL||[]).filter(m=>m.id!==id);renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:id,p_done:null,p_delete:true})}catch(er){}return}});
 /* Auffälliges (nur Nilithy): der Server markiert, entschieden wird von Hand */
 let flagL=null,flagErr='',banL=[],flagMsg='';
-const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Neundarter'):'',b.f?(b.f>1?b.f+'-mal Big Fish (170)':'einen Big Fish (170)'):'',b.v?(b.v>1?b.v+'-mal die 180':'eine 180'):''].filter(Boolean),t=w.length>1?w.slice(0,-1).join(', ')+' und '+w[w.length-1]:w[0]||'etwas sehr Seltenes';
-    return `Hat ${t} geworfen${b.open?', auch in einem abgebrochenen Spiel':''}. ${f.ref>0?`Vorher im Schnitt ${f.ref}.`:'Noch zu wenige Spiele zum Vergleichen.'}`},
+const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Neundarter'):'',b.f?(b.f>1?b.f+'-mal Big Fish (170)':'einen Big Fish (170)'):'',b.v?(b.v>1?b.v+'-mal die 180':'eine 180'):''].filter(Boolean),t=w.length>1?w.slice(0,-1).join(', ')+' und '+w[w.length-1]:w[0]||'',fast=b.c>=2&&b.q*2>=b.c?`${t?'Und das viel':'Hat viel'} zu schnell: im Schnitt ${String(Math.round(b.w/b.c*10)/10).replace('.',',')} Sekunden pro Aufnahme, normal sind etwa 8.`:'';
+    return (t?`Hat ${t} geworfen${b.open?', auch in einem abgebrochenen Spiel':''}. `:'')+fast+(fast?' ':'')+`${f.ref>0?`Vorher im Schnitt ${f.ref}.`:'Noch zu wenige Spiele zum Vergleichen.'}`},
   xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
   darts:f=>`${f.val} Darts in ${f.ref} Min. eingetragen. Gezählt werden höchstens 20 pro Minute.`,
   hits:f=>`${Math.round(f.val)} % Treffer auf Doppel oder Bull bei ${f.ref} Darts.`,
@@ -3850,7 +3851,7 @@ const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f
 function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
   b.innerHTML=`<b style="font-size:18px">${AICO.lens} Auffälliges ${l.length?`<span class="mcount">${l.length}</span>`:''}</b>
    <small class="mute">Das ist nur ein Hinweis, manche sind einfach gut. Von allein passiert nichts. „Warnen“ nimmt nur den Fortschritt daraus weg und zeigt der Person ein Popup. Beim zweiten Mal fliegt sie aus der Weltrangliste.</small>
-   <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><small class="mute">${flagTake(f)}</small><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-id="${f.id}">${f.strikes&&!f.ban?AICO.ban+' Sperren':AICO.alarm+' Warnen'}</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>
+   <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p data-notr>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><small class="mute">${flagTake(f)}</small><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-id="${f.id}">${f.strikes&&!f.ban?AICO.ban+' Sperren':AICO.alarm+' Warnen'}</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>
    ${flagMsg?`<p class="note" style="margin:0" data-notr>${esc(flagMsg)}</p>`:''}
    ${banL.length?`<div><b>Aus der Weltrangliste gesperrt</b><div class="reqout">${banL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unban" data-id="${esc(x.id)}" aria-label="Sperre aufheben" title="Sperre aufheben">×</button></span>`).join('')}</div></div>`:''}`}
 $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
@@ -4658,7 +4659,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v237';
+const BUILD='dartsman-v238';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4717,6 +4718,8 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
+ {v:238,adm:1,why:['„Auffälliges“ gibt es nur in deinem Admin-Panel.','The suspicious list only exists in your admin panel.'],t:['Zu schnell geworfen','Thrown too fast'],l:[
+  ['„Auffälliges“ merkt jetzt auch, wenn Aufnahmen viel zu schnell kommen. Normal sind etwa 8 Sekunden.','The list now also notices visits that come far too fast. About 8 seconds is normal.']]},
  {v:237,adm:1,why:['Die Shortcut-Buttons gibt es nur in deinem Admin-Panel.','The shortcut buttons only exist in your admin panel.'],t:['Neues auf einen Blick','See what’s new at a glance'],l:[
   ['Ist im Briefkasten oder bei „Auffälliges“ etwas Neues, hat der Shortcut-Button ein kleines Ausrufezeichen. Es verschwindet, sobald du nachgesehen hast.','When there is something new in the mailbox or the suspicious list, its shortcut button gets a small exclamation mark. It disappears once you have looked.']]},
  {v:236,adm:1,why:['„Auffälliges“ gibt es nur in deinem Admin-Panel.','The suspicious list only exists in your admin panel.'],t:['Besserer Cheat-Alarm','Better cheat alert'],l:[
