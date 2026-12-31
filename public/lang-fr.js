@@ -1119,5 +1119,7 @@ window.DM_LANG={lang:"fr",d:{"What’s new":"Nouveautés",
 "Excluded from the worldwide leaderboard for cheating":"Exclu du classement mondial pour triche",
 "Has been warned for cheating before":"A déjà reçu un avertissement pour triche",
 "Fair play":"Fair-play",
+"Bar at the bottom is back":"La barre du bas est de retour",
+"The bar at the bottom sometimes disappeared and stayed away. That is fixed.":"La barre du bas disparaissait parfois et ne revenait pas. C’est corrigé.",
 "Anyone caught cheating now has a ! on their profile picture: yellow means warned, red means excluded from the worldwide leaderboard. Without a new incident, red turns yellow after 1.5 months, and yellow disappears after one month.":"Les personnes prises en train de tricher ont maintenant un ! sur leur photo de profil : jaune pour un avertissement, rouge pour une exclusion du classement mondial. Sans nouvel incident, le rouge devient jaune après 1,5 mois et le jaune disparaît après un mois."
 }};

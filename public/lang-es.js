@@ -1119,5 +1119,7 @@ window.DM_LANG={lang:"es",d:{"What’s new":"Novedades",
 "Excluded from the worldwide leaderboard for cheating":"Excluido de la clasificación mundial por hacer trampas",
 "Has been warned for cheating before":"Ya recibió un aviso por hacer trampas",
 "Fair play":"Juego limpio",
+"Bar at the bottom is back":"La barra de abajo ha vuelto",
+"The bar at the bottom sometimes disappeared and stayed away. That is fixed.":"A veces la barra de abajo desaparecía y no volvía. Ya está arreglado.",
 "Anyone caught cheating now has a ! on their profile picture: yellow means warned, red means excluded from the worldwide leaderboard. Without a new incident, red turns yellow after 1.5 months, and yellow disappears after one month.":"Quien haya sido pillado haciendo trampas lleva ahora un ! en la foto de perfil: amarillo significa aviso, rojo significa excluido de la clasificación mundial. Sin nuevos incidentes, el rojo pasa a amarillo tras 1,5 meses y el amarillo desaparece tras un mes."
 }};
