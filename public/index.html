@@ -3159,7 +3159,7 @@ function renderFriends(){
   else{
     const k=fMode==='all'?'xp':'week_xp';
     const rows=world?bd.rows:[...fBoard].sort((x,y)=>y[k]-x[k]||x.name.localeCompare(y.name));
-    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?tx(`${n} ${n===1?'player':'players'} this week`):`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?tx(` · you are #${m.rank}`):` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?tx('You are banned from the worldwide leaderboard. Others cannot see you here.'):'Du bist für die Weltrangliste gesperrt. Andere sehen dich hier nicht.'}</p>`}
+    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?tx(`${n} ${n===1?'player':'players'} this week`):`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?tx(` · you are #${m.rank}`):` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?tx('You are banned from the worldwide leaderboard. Others cannot see you here.'):'Du bist von der Weltrangliste ausgeschlossen. Andere sehen dich hier nicht.'}</p>`}
     list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak,onVac(p))}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
     if(!world&&rows.length<2)list+='<p class="empty">Noch keine Freunde. Gib unten den Code eines Freundes ein oder schick ihm deinen.</p>';
   }
@@ -3287,10 +3287,10 @@ let warnOn=false;
 async function checkWarn(){const w=S.warn;if(warnOn||trollOn||trollPend()||!w||!(w.t>(S.warnDone||0)))return;if(R||G||!$('#buddy').classList.contains('hide')){setTimeout(checkWarn,5000);return}
   warnOn=true;const en=isEn(),xp=+w.xp||0,g=+w.gems||0,what=[xp?xp+' XP':'',g?g+' Gems':''].filter(Boolean).join(en?tx(' and '):' und ');
   const bd=(Array.isArray(w.bd)?w.bd:[]).filter(id=>BID[id]).map(id=>esc(T(BID[id].n))).join(', ');
-  try{await trollBox(`<b style="display:block;font-size:21px;margin-bottom:8px">${en?tx('Suspicious activity detected'):'Auffälliges Verhalten gesehen'}</b>`
-    +(en?tx(`The progress from it${what?' ('+what+')':''} has been removed.`):`Der Fortschritt daraus${what?' ('+what+')':''} wurde rausgenommen.`)+(bd?'<br><br>'+(en?tx('Badges removed as well: '+bd):'Auch diese Badges sind weg: '+bd):'')+'<br><br>'
-    +(w.ban?(en?tx('Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.'):'Weil das nochmal passiert ist, bist du für die Weltrangliste gesperrt und wirst dort nicht mehr angezeigt.')
-      :(en?tx('If it happens again, you will be banned from the worldwide leaderboard.'):'Passiert das nochmal, wirst du für die Weltrangliste gesperrt.')),true);
+  try{await trollBox(`<b style="display:block;font-size:21px;margin-bottom:8px">${en?tx('Suspicious activity detected'):'Auffälliges Verhalten erkannt'}</b>`
+    +(en?tx(`The progress from it${what?' ('+what+')':''} has been removed.`):`Der damit verbundene Fortschritt${what?' ('+what+')':''} wurde entfernt.`)+(bd?'<br><br>'+(en?tx('Badges removed as well: '+bd):'Ebenfalls entfernte Badges: '+bd):'')+'<br><br>'
+    +(w.ban?(en?tx('Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.'):'Da dies wiederholt vorgekommen ist, wurdest du von der Weltrangliste ausgeschlossen und wirst dort nicht mehr angezeigt.')
+      :(en?tx('If it happens again, you will be banned from the worldwide leaderboard.'):'Bei einem weiteren Vorfall wirst du von der Weltrangliste ausgeschlossen.')),true);
     S.warnDone=Math.max(S.warnDone||0,w.t);save();cloudSync()}finally{warnOn=false}
   checkWarn()}
 $('#trSend').onclick=async()=>{const m=$('#trMsg'),b=$('#trSend'),n=$('#trName').value.trim();if(!S.acc||!n)return;m.textContent='';b.disabled=true;b.style.opacity=.6;
@@ -4664,7 +4664,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v240';
+const BUILD='dartsman-v241';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
