@@ -3449,7 +3449,7 @@ function openProfile(id){const o=$('#profOv');if(!Array.isArray(fBoard))return;c
   o.innerHTML=`<div class="profwrap"><div class="pban" style="--pb:${esc(p.col||'#2fb344')}"><button class="back" id="profBack" aria-label="Zurück">←</button>${p.me?'<button class="pedit" id="profEdit" aria-label="Profilfarbe ändern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button>':`<button class="pedit" id="profMore" aria-label="Mehr">⋯</button>`}
      <svg class="mz idle pfig2" viewBox="20 0 170 200" style="${v}" aria-hidden="true">${fig()}</svg><span class="pavs">${avHtml(p)}</span>${admBadge(p)}</div>
    <h1 class="pname" data-notr>${esc(p.name)}</h1><p class="psub">Level ${lvl}${rank?` · Platz ${rank} diese Woche`:wr?(isEn()?tx(` · #${wr} worldwide this week`):` · Platz ${wr} weltweit diese Woche`):''}</p>
-   ${markOf(p)?`<p class="pfair${markOf(p)===2?' out':''}" data-notr>${MARKT(markOf(p))}</p>`:''}${p.me?markLeft():''}
+   ${markOf(p)?`<p class="pfair${markOf(p)===2?' out':''}" data-notr>${MARKT(markOf(p))}</p>`:''}
    <h2 class="ph">Statistik</h2>
    <div class="pstats">${st(FL,p.streak||0,'Streak-Tage',(p.streak||0)>0?(onVac(p)?'ice':'hot'):'')}${st(BOLT,p.xp||0,'XP insgesamt')}${st(GEMSVG,gm==null?'–':gm,'Gems insgesamt')}${st(TRO,lvl,'Level')}</div>
    <h2 class="ph">Abzeichen</h2>
