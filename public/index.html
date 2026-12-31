@@ -965,7 +965,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 @keyframes padF{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scaleY(.98)}}@keyframes padL{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-10deg)}}@keyframes padR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .padm.none{right:12px;bottom:12px}.padm.none i{width:48px;height:48px;border-radius:50%;border:3px dashed var(--mute);color:var(--mute);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:26px}
 .adpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.adpick .sk svg.mz{width:84px;height:105px}
-.fpm{flex:none;display:inline-block;line-height:0;margin-left:4px;vertical-align:-3px}.fpm .pico.aic{width:20px;height:20px;margin:0;vertical-align:0}.pfair{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 14px;border-radius:14px;border:2px solid #ffc800;background:var(--card);font-weight:800;line-height:1.3;text-align:left}.pfair.out{border-color:#e5383b}.pfair .pico.aic{flex:none;width:34px;height:34px;margin:0}.pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
+.pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
 .ph{font-size:20px;margin:22px 0 10px}
 .rlock,.sstats .rlock,#dRate .rlock{display:inline-flex;align-items:center;justify-content:center;color:var(--mute);background:none;padding:0;font-size:inherit;vertical-align:top}.sstats .rlock{display:flex}.rlock::before{content:"\200b"}.rlock svg{width:.95em;height:.95em}#dRate .probdg{display:inline-block;background:linear-gradient(180deg,#ffe27a,#ffc800 45%,#f7b500);color:#3c2a00;font-size:12px;padding:2px 8px}.rlockb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:1.2em}.rlockb:focus-visible{outline:3px solid var(--b);border-radius:6px}
 .rate[data-rate]{cursor:pointer;transition:transform .1s}.rate[data-rate]:active{transform:scale(.97)}.rate[data-rate] small:after{content:" ›";opacity:.6}
@@ -1220,9 +1220,6 @@ const $=s=>document.querySelector(s);
 /* eigene Symbole statt Emojis: ${AICO.name} in Texten, <span data-aic="name"></span> im festen HTML. Größe richtet sich nach der Schrift */
 const AICO=Object.fromEntries(Object.entries({user:`<circle cx="24" cy="14" r="10" fill="#1cb0f6"/><path d="M24 4a10 10 0 0 1 0 20z" fill="#1899d6"/><path d="M5 44c0-11 8-17 19-17s19 6 19 17z" fill="#1cb0f6"/><path d="M24 27c11 0 19 6 19 17H24z" fill="#1899d6"/><circle cx="20.500" cy="13" r="1.700" fill="#fff"/><circle cx="27.500" cy="13" r="1.700" fill="#fff"/><path d="M20 17.500q4 3.500 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
  mail:`<rect x="21" y="30" width="6" height="15" rx="2" fill="#8a5a2b"/><path d="M14 10h20a10 10 0 0 1 10 10v12H14z" fill="#1899d6"/><path d="M14 10a10 10 0 0 1 10 10v12H4V20a10 10 0 0 1 10-10z" fill="#1cb0f6"/><rect x="8" y="19" width="12" height="4" rx="2" fill="#0f5f8a"/><path d="M34 21V6" stroke="#b3262a" stroke-width="3" stroke-linecap="round"/><path d="M34 4h9l-2.500 3.500L43 11h-9z" fill="#e5383b" stroke="#e5383b" stroke-width="1.500" stroke-linejoin="round"/>`,
- /* Fair Play: gelbe Karte = verwarnt, rote Karte = ausgeschlossen */
- ycard:`<g transform="rotate(10 24 24)"><rect x="11" y="6" width="26" height="38" rx="5" fill="#d99a00"/><rect x="11" y="4" width="26" height="37" rx="5" fill="#ffc800"/><path d="M24 4h8a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-8z" fill="#f2b100"/><path d="M24 12v13" stroke="#5a3d00" stroke-width="5.500" stroke-linecap="round"/><circle cx="24" cy="33" r="3.200" fill="#5a3d00"/></g>`,
- rcard:`<g transform="rotate(10 24 24)"><rect x="11" y="6" width="26" height="38" rx="5" fill="#8f1d22"/><rect x="11" y="4" width="26" height="37" rx="5" fill="#e5383b"/><path d="M24 4h8a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-8z" fill="#c92f33"/><path d="M18 16l12 13M30 16L18 29" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`,
  bang:`<circle cx="24" cy="26" r="20" fill="#b3242a"/><circle cx="24" cy="23" r="20" fill="#e5383b"/><path d="M11 17a15 15 0 0 1 9-8" fill="none" stroke="#ff9a9c" stroke-width="3.500" stroke-linecap="round"/><path d="M20.500 11h7l-1.500 15h-4z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="33.500" r="3.200" fill="#fff"/>`,
  lens:`<path d="M31 31l11 11" stroke="#e0a800" stroke-width="8" stroke-linecap="round"/><circle cx="20" cy="20" r="16" fill="#8b5cf6"/><path d="M20 4a16 16 0 0 1 0 32z" fill="#7a4be6"/><circle cx="20" cy="20" r="11" fill="#d9f1ff"/><path d="M13 19a7 7 0 0 1 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M20 15v6" stroke="#e5383b" stroke-width="3.500" stroke-linecap="round"/><circle cx="20" cy="26.500" r="2" fill="#e5383b"/>`,
  alarm:`<path d="M24 2v5M7 8l4 4M41 8l-4 4" stroke="#ffc800" stroke-width="3.500" stroke-linecap="round"/><path d="M10 36V25a14 14 0 0 1 28 0v11z" fill="#e5383b"/><path d="M24 11a14 14 0 0 1 14 14v11H24z" fill="#b3262a"/><path d="M16 26a8 8 0 0 1 6-7.500" fill="none" stroke="#ff9a9c" stroke-width="3" stroke-linecap="round"/><rect x="5" y="35" width="38" height="10" rx="4" fill="#6f7f8c"/><path d="M24 35h15a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H24z" fill="#4a5761"/>`,
@@ -3144,20 +3141,10 @@ async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncin
   finally{syncing=null}})();return syncing}
 const trollPend=()=>S.troll&&S.troll.t>(S.trollDone||0);
 async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:bCode(skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(vacOn()?'V':'')+(isDev()?S.adb||'':''),S.bsel)})}catch(e){}}
-async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}loadMarks();reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
-/* Fair Play: 1 = schon verwarnt, 2 = von der Weltrangliste ausgeschlossen. Kommt vom Server (dm_marks), damit es niemand selbst entfernen kann */
-let marks={};
-const MARKT=m=>m===2?L2('Wegen Cheaten von der Weltrangliste ausgeschlossen','Excluded from the worldwide leaderboard for cheating'):L2('Wurde schon einmal wegen Cheaten verwarnt','Has been warned for cheating before');
-const markOf=p=>{if(!p)return 0;let id=p.id;if(!marks[id]&&Array.isArray(fBoard)){const n=p.name||(p.me&&S.acc?S.acc.name:''),x=fBoard.find(x=>x.name===n);id=x&&x.id}return marks[id]||0};
-const markHtml=p=>{const m=markOf(p);return m?`<span class="fpm" role="img" aria-label="${MARKT(m)}" title="${MARKT(m)}" data-notr>${m===2?AICO.rcard:AICO.ycard}</span>`:''};
-async function loadMarks(){if(!S.acc)return;const tk=S.acc.token,ids=[...new Set([...(Array.isArray(fBoard)?fBoard:[]),...(fWorld&&fWorld.rows||[]),...(fReq&&fReq.in||[])].map(x=>x.id).filter(Boolean))];if(!ids.length)return;
-  let m;try{m=await rpc('dm_marks',{p_token:tk,p_ids:ids.slice(0,400)})}catch(e){return}
-  if(!S.acc||S.acc.token!==tk||!m||JSON.stringify(m)===JSON.stringify(marks))return;marks=m;
-  if(!$('#friends').classList.contains('hide')){const y=scrollY,i=$('#fCode')&&$('#fCode').value;if(!i&&!/INPUT/.test((document.activeElement||{}).tagName||'')){fGlow=false;renderFriends();scrollTo(0,y)}}
-  if($('#inBody')&&$('#inBody').offsetParent)renderInbox()}
+async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
 /* Weltweit: alle, die diese Woche XP gesammelt haben (Supabase-Funktion dm_world) */
 async function loadWorld(){if(!S.acc)return;const tk=S.acc.token;let w;try{await cloudSync();w=await rpc('dm_world',{p_token:tk,p_week:weekKey()})}catch(e){w={err:/dm_world/.test(e.message)?'Die weltweite Rangliste ist noch nicht freigeschaltet.':e.message}}
-  if(!S.acc||S.acc.token!==tk)return;fWorld=w;fGlow=true;loadMarks();if(fMode==='world'&&!$('#friends').classList.contains('hide')){const y=scrollY;renderFriends();scrollTo(0,y)}}
+  if(!S.acc||S.acc.token!==tk)return;fWorld=w;fGlow=true;if(fMode==='world'&&!$('#friends').classList.contains('hide')){const y=scrollY;renderFriends();scrollTo(0,y)}}
 const findP=id=>(Array.isArray(fBoard)&&fBoard.find(x=>x.id===id))||(fWorld&&fWorld.rows||[]).find(x=>x.id===id);
 const dropP=id=>{if(Array.isArray(fBoard))fBoard=fBoard.filter(x=>x.id!==id);if(fWorld&&fWorld.rows&&fWorld.rows.some(x=>x.id===id)){fWorld=null;if(fMode==='world')loadWorld()}};
 let fGlow=false;
@@ -3182,7 +3169,7 @@ function renderFriends(){
     const k=fMode==='all'?'xp':'week_xp';
     const rows=world?bd.rows:[...fBoard].sort((x,y)=>y[k]-x[k]||x.name.localeCompare(y.name));
     if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?tx(`${n} ${n===1?'player':'players'} this week`):`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?tx(` · you are #${m.rank}`):` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?tx('You are banned from the worldwide leaderboard. Others cannot see you here.'):'Du bist von der Weltrangliste ausgeschlossen. Andere sehen dich hier nicht.'}</p>`}
-    list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${markHtml(p)}${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak,onVac(p))}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
+    list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak,onVac(p))}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
     if(!world&&rows.length<2)list+='<p class="empty">Noch keine Freunde. Gib unten den Code eines Freundes ein oder schick ihm deinen.</p>';
   }
   const rin=fReq&&fReq.in||[],rout=fReq&&fReq.out||[];
@@ -3266,13 +3253,13 @@ function renderInbox(){
   const av=avHtml;
   const rin=fReq&&fReq.in||[];
   let h='';
-  if(rin.length)h+=`<section class="card reqcard"><h2 style="margin:0 0 8px">Freundschaftsanfragen</h2>${rin.map(q=>`<div class="reqrow">${av(q)}<span class="nm" data-notr>${esc(q.name)}${markHtml(q)}</span><button class="btn" data-rqok="${esc(q.id)}">Annehmen</button><button class="btn ghost" data-rqno="${esc(q.id)}" aria-label="Ablehnen">×</button></div><button class="linkbtn rqblk" data-rqblock="${esc(q.id)}" data-nm="${esc(q.name)}">Blockieren</button>`).join('')}</section>`;
+  if(rin.length)h+=`<section class="card reqcard"><h2 style="margin:0 0 8px">Freundschaftsanfragen</h2>${rin.map(q=>`<div class="reqrow">${av(q)}<span class="nm" data-notr>${esc(q.name)}</span><button class="btn" data-rqok="${esc(q.id)}">Annehmen</button><button class="btn ghost" data-rqno="${esc(q.id)}" aria-label="Ablehnen">×</button></div><button class="linkbtn rqblk" data-rqblock="${esc(q.id)}" data-nm="${esc(q.name)}">Blockieren</button>`).join('')}</section>`;
   if(fFeed===null)h+='<p class="empty">Lade …</p>';
   else if(!Array.isArray(fFeed)||!fFeed.filter(feedOk).length)h+=`<section class="card" style="text-align:center"><svg class="mz idle" viewBox="0 0 200 250" style="width:96px" aria-hidden="true">${fig()}</svg><p class="mute" style="margin:6px 0 0">Hier siehst du, wenn deine Freunde etwas Besonderes schaffen, zum Beispiel eine 180, einen langen Streak oder richtig viele XP an einem Tag.</p></section>`;
   else{const seen=S.feedSeen||0;
     h+='<div class="fcards">'+fFeed.filter(feedOk).map(e=>{const lk=e.likes||0,names=(e.likers||[]).join(', ');
       const foot=e.me?(lk?`<p class="flk" data-notr>${AICO.party} ${esc(names)}${lk>3?(isEn()?tx(' and others'):' und weitere'):''} ${isEn()?(tx(lk===1?'celebrated this':'celebrated this')):(lk===1?'hat gefeiert':'haben gefeiert')}</p>`:''):`<button class="feier${e.liked?' on':''}" data-like="${e.id}" aria-pressed="${!!e.liked}"><span>${AICO.party}</span>${e.liked?'GEFEIERT':'FEIERN'}</button>${lk?`<span class="fcnt">${AICO.party} ${lk}</span>`:''}`;
-      return`<article class="fcard${!e.me&&e.at>seen?' new':''}"><div class="fcm"><div class="fch">${av(e)}<div><b data-notr>${e.me?(isEn()?tx('You'):'Du'):esc(e.name)}${markHtml({name:e.me?'':e.name,me:e.me})}</b><small data-notr>${fAgo(e.at)}</small></div></div><p class="ftx" data-notr>${esc(feedText(e))}</p>${foot}</div><div class="fart">${feedArt(e)}</div></article>`}).join('')+'</div>'}
+      return`<article class="fcard${!e.me&&e.at>seen?' new':''}"><div class="fcm"><div class="fch">${av(e)}<div><b data-notr>${e.me?(isEn()?tx('You'):'Du'):esc(e.name)}</b><small data-notr>${fAgo(e.at)}</small></div></div><p class="ftx" data-notr>${esc(feedText(e))}</p>${foot}</div><div class="fart">${feedArt(e)}</div></article>`}).join('')+'</div>'}
   el.innerHTML=h;
 }
 async function openInbox(){show('inbox');renderInbox();
@@ -3448,7 +3435,6 @@ function openProfile(id){const o=$('#profOv');if(!Array.isArray(fBoard))return;c
   o.innerHTML=`<div class="profwrap"><div class="pban" style="--pb:${esc(p.col||'#2fb344')}"><button class="back" id="profBack" aria-label="Zurück">←</button>${p.me?'<button class="pedit" id="profEdit" aria-label="Profilfarbe ändern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button>':`<button class="pedit" id="profMore" aria-label="Mehr">⋯</button>`}
      <svg class="mz idle pfig2" viewBox="20 0 170 200" style="${v}" aria-hidden="true">${fig()}</svg><span class="pavs">${avHtml(p)}</span>${admBadge(p)}</div>
    <h1 class="pname" data-notr>${esc(p.name)}</h1><p class="psub">Level ${lvl}${rank?` · Platz ${rank} diese Woche`:wr?(isEn()?tx(` · #${wr} worldwide this week`):` · Platz ${wr} weltweit diese Woche`):''}</p>
-   ${markOf(p)?`<div class="pfair${markOf(p)===2?' out':''}" data-notr>${markOf(p)===2?AICO.rcard:AICO.ycard}<span>${MARKT(markOf(p))}</span></div>`:''}
    <h2 class="ph">Statistik</h2>
    <div class="pstats">${st(FL,p.streak||0,'Streak-Tage',(p.streak||0)>0?(onVac(p)?'ice':'hot'):'')}${st(BOLT,p.xp||0,'XP insgesamt')}${st(GEMSVG,gm==null?'–':gm,'Gems insgesamt')}${st(TRO,lvl,'Level')}</div>
    <h2 class="ph">Abzeichen</h2>
@@ -3865,7 +3851,7 @@ $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('butto
   if(t.dataset.mdel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Löschen'}},2500);return}
     const id=+t.dataset.mdel;mailL=(mailL||[]).filter(m=>m.id!==id);renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:id,p_done:null,p_delete:true})}catch(er){}return}});
 /* Auffälliges (nur Nilithy): der Server markiert, entschieden wird von Hand */
-let flagL=null,flagErr='',banL=[],warnL=[],flagMsg='';
+let flagL=null,flagErr='',banL=[],flagMsg='';
 const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Neundarter'):'',b.f?(b.f>1?b.f+'-mal Big Fish (170)':'einen Big Fish (170)'):'',b.v?(b.v>1?b.v+'-mal die 180':'eine 180'):''].filter(Boolean),t=w.length>1?w.slice(0,-1).join(', ')+' und '+w[w.length-1]:w[0]||'',fast=b.c>=2&&b.q*2>=b.c?`${t?'Und das viel':'Hat viel'} zu schnell: im Schnitt ${String(Math.round(b.w/b.c*10)/10).replace('.',',')} Sekunden pro Aufnahme, normal sind etwa 8.`:'';
     return (t?`Hat ${t} geworfen${b.open?', auch in einem abgebrochenen Spiel':''}. `:'')+fast+(fast?' ':'')+`${f.ref>0?`Vorher im Schnitt ${f.ref}.`:'Noch zu wenige Spiele zum Vergleichen.'}`},
   xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
@@ -3875,7 +3861,7 @@ const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Ne
   days:f=>`${f.val} neue Trainingstage auf einmal. Vielleicht wurde die Handy-Uhr verstellt.`,
   new:f=>`Neuer Account, der direkt mit ${f.val} XP angefangen hat.`,
   gift:f=>`Wollte einem Freund ${f.val} XP an einem Tag geben. Erlaubt sind ${f.ref}.`};
-async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr='';banL=await rpc('dm_admin_bans',{p_token:S.acc.token})||[];try{warnL=(await rpc('dm_admin_strikes',{p_token:S.acc.token})||[]).filter(x=>!x.ban)}catch(e){warnL=[]}}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
+async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr='';banL=await rpc('dm_admin_bans',{p_token:S.acc.token})||[]}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
 const flagBd=l=>{const n=(l||[]).filter(id=>BID[id]).map(id=>'„'+BID[id].n+'“');return n.length?(n.length===1?'Badge ':'Badges ')+n.join(', '):''};
 const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f.days+(f.days===1?' Trainingstag':' Trainingstage'):'',flagBd(f.badges)].filter(Boolean).join(', ');
   return (f.ban?'Schon gesperrt. ':f.strikes?'Schon einmal verwarnt. ':'')+(w?'Warnen nimmt weg: '+w:'Hier gibt es nichts wegzunehmen, es kommt nur das Popup.')};
@@ -3884,12 +3870,9 @@ function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
    <small class="mute">Das ist nur ein Hinweis, manche sind einfach gut. Von allein passiert nichts. „Warnen“ nimmt nur den Fortschritt daraus weg und zeigt der Person ein Popup. Beim zweiten Mal fliegt sie aus der Weltrangliste.</small>
    <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p data-notr>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><small class="mute">${flagTake(f)}</small><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-id="${f.id}">${f.strikes&&!f.ban?AICO.ban+' Sperren':AICO.alarm+' Warnen'}</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>
    ${flagMsg?`<p class="note" style="margin:0" data-notr>${esc(flagMsg)}</p>`:''}
-   ${warnL.length?`<div><b>${AICO.ycard} Schon verwarnt</b><br><small class="mute">Alle sehen bei ihnen die gelbe Karte. × nimmt die Verwarnung zurück.</small><div class="reqout">${warnL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unwarn" data-id="${esc(x.id)}" aria-label="Verwarnung zurücknehmen" title="Verwarnung zurücknehmen">×</button></span>`).join('')}</div></div>`:''}
-   ${banL.length?`<div><b>${AICO.rcard} Aus der Weltrangliste gesperrt</b><div class="reqout">${banL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unban" data-id="${esc(x.id)}" aria-label="Sperre aufheben" title="Sperre aufheben">×</button></span>`).join('')}</div></div>`:''}`}
+   ${banL.length?`<div><b>Aus der Weltrangliste gesperrt</b><div class="reqout">${banL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unban" data-id="${esc(x.id)}" aria-label="Sperre aufheben" title="Sperre aufheben">×</button></span>`).join('')}</div></div>`:''}`}
 $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.fl==='see'){$('#admName').value=t.dataset.n;admLoad();admJump('admEdit');return}
-  if(t.dataset.fl==='unwarn'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×'}},3000);return}
-    t.disabled=true;try{await rpc('dm_admin_strikes',{p_token:S.acc.token,p_clear:t.dataset.id});flagMsg='✓ Verwarnung zurückgenommen.'}catch(er){flagMsg=er.message}await loadFlags();loadMarks();return}
   if(t.dataset.fl==='warn'||t.dataset.fl==='unban'){const un=t.dataset.fl==='unban';
     if(!t.dataset.sure){const o=t.innerHTML;t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.innerHTML=o}},3000);return}
     t.disabled=true;
@@ -4693,7 +4676,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v247';
+const BUILD='dartsman-v246';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4752,8 +4735,6 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
- {v:247,t:['Fair Play','Fair play'],l:[
-  ['Wer beim Cheaten erwischt wurde, hat jetzt eine Karte neben dem Namen: Gelb heißt verwarnt, Rot heißt von der Weltrangliste ausgeschlossen.','Anyone caught cheating now has a card next to their name: yellow means warned, red means excluded from the worldwide leaderboard.']]},
  {v:243,adm:1,why:['Das Tutorial sehen nur neue Leute, die anderen kennen es schon.','Only new people see the tutorial, everyone else already knows it.'],t:['Neuer Schritt im Tutorial','New step in the tutorial'],l:[
   ['Kurz vor Schluss sagt ein trauriger Dartsman, dass Cheaten nicht erlaubt ist und man dafür von der Weltrangliste ausgeschlossen wird.','Just before the end a sad Dartsman says that cheating is not allowed and gets you banned from the worldwide leaderboard.']]},
  {v:242,adm:1,why:['Die Vorschau gibt es nur in deinem Admin-Panel.','The preview only exists in your admin panel.'],t:['Warn-Popup in der Vorschau','Warning popup in the preview'],l:[

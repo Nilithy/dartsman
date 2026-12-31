@@ -1115,9 +1115,5 @@ window.DM_LANG={lang:"fr",d:{"What’s new":"Nouveautés",
 "Entered too fast, doesn’t count":"Saisi trop vite, ne compte pas",
 "Please don’t cheat!":"Ne triche pas !",
 "Cheating is not allowed. Anyone who gets caught is banned from the worldwide leaderboard.":"Tricher est interdit. Toute personne prise en train de tricher est bannie du classement mondial.",
-"I PROMISE":"PROMIS",
-"Excluded from the worldwide leaderboard for cheating":"Exclu du classement mondial pour triche",
-"Has been warned for cheating before":"A déjà reçu un avertissement pour triche",
-"Fair play":"Fair-play",
-"Anyone caught cheating now has a card next to their name: yellow means warned, red means excluded from the worldwide leaderboard.":"Les personnes prises en train de tricher ont maintenant un carton à côté de leur nom : jaune pour un avertissement, rouge pour une exclusion du classement mondial."
+"I PROMISE":"PROMIS"
 }};
