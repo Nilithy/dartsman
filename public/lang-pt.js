@@ -1117,7 +1117,7 @@ window.DM_LANG={lang:"pt",d:{"What’s new":"Novidades",
 "Cheating is not allowed. Anyone who gets caught is banned from the worldwide leaderboard.":"Trapacear não é permitido. Quem for pego é banido do ranking mundial.",
 "I PROMISE":"PROMETO",
 "Excluded from the worldwide leaderboard for cheating":"Excluído do ranking mundial por trapaça",
-"Has been warned for cheating before":"Já recebeu um aviso por trapaça",
+"{0} more day of fair play and your ! disappears.":"Mais {0} dia de jogo limpo e seu ! desaparece.","{0} more days of fair play and your ! disappears.":"Mais {0} dias de jogo limpo e seu ! desaparece.","{0} more day of fair play and your ! turns yellow. Then you’re back on the worldwide leaderboard.":"Mais {0} dia de jogo limpo e seu ! fica amarelo. Aí você volta ao ranking mundial.","{0} more days of fair play and your ! turns yellow. Then you’re back on the worldwide leaderboard.":"Mais {0} dias de jogo limpo e seu ! fica amarelo. Aí você volta ao ranking mundial.","If you have a ! on your profile picture, your own profile now shows how many days it will stay.":"Se você tem um ! na foto de perfil, seu perfil agora mostra por quantos dias ele ainda fica.","Has been warned for cheating before":"Já recebeu um aviso por trapaça",
 "Fair play":"Jogo limpo",
 "Anyone caught cheating now has a ! on their profile picture: yellow means warned, red means excluded from the worldwide leaderboard. Without a new incident, red turns yellow after 1.5 months, and yellow disappears after one month.":"Quem foi pego trapaceando agora tem um ! na foto de perfil: amarelo significa aviso, vermelho significa excluído do ranking mundial. Sem novo incidente, o vermelho vira amarelo após 1,5 mês, e o amarelo some após um mês."
 }};
