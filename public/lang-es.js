@@ -1115,9 +1115,5 @@ window.DM_LANG={lang:"es",d:{"What’s new":"Novedades",
 "Entered too fast, doesn’t count":"Introducido demasiado rápido, no cuenta",
 "Please don’t cheat!":"¡Por favor, no hagas trampas!",
 "Cheating is not allowed. Anyone who gets caught is banned from the worldwide leaderboard.":"Hacer trampas no está permitido. A quien pillemos lo expulsamos de la clasificación mundial.",
-"I PROMISE":"PROMETIDO",
-"Excluded from the worldwide leaderboard for cheating":"Excluido de la clasificación mundial por hacer trampas",
-"Has been warned for cheating before":"Ya recibió un aviso por hacer trampas",
-"Fair play":"Juego limpio",
-"Anyone caught cheating now has a ! on their profile picture: yellow means warned, red means excluded from the worldwide leaderboard. After one month without a new incident, one warning is removed.":"Quien haya sido pillado haciendo trampas lleva ahora un ! en la foto de perfil: amarillo significa aviso, rojo significa excluido de la clasificación mundial. Tras un mes sin nuevos incidentes se retira un aviso."
+"I PROMISE":"PROMETIDO"
 }};

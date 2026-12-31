@@ -1115,9 +1115,5 @@ window.DM_LANG={lang:"it",d:{"What’s new":"Novità",
 "Entered too fast, doesn’t count":"Inserito troppo in fretta, non conta",
 "Please don’t cheat!":"Per favore, non barare!",
 "Cheating is not allowed. Anyone who gets caught is banned from the worldwide leaderboard.":"Barare non è permesso. Chi viene scoperto viene escluso dalla classifica mondiale.",
-"I PROMISE":"PROMESSO",
-"Excluded from the worldwide leaderboard for cheating":"Escluso dalla classifica mondiale per aver barato",
-"Has been warned for cheating before":"Ha già ricevuto un avviso per aver barato",
-"Fair play":"Fair play",
-"Anyone caught cheating now has a ! on their profile picture: yellow means warned, red means excluded from the worldwide leaderboard. After one month without a new incident, one warning is removed.":"Chi è stato scoperto a barare ora ha un ! sulla foto del profilo: giallo significa avvisato, rosso escluso dalla classifica mondiale. Dopo un mese senza nuovi episodi viene tolto un avviso."
+"I PROMISE":"PROMESSO"
 }};
