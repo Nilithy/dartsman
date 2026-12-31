@@ -3143,17 +3143,13 @@ const trollPend=()=>S.troll&&S.troll.t>(S.trollDone||0);
 async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:bCode(skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(vacOn()?'V':'')+(isDev()?S.adb||'':''),S.bsel)})}catch(e){}}
 async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}loadMarks();reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
 /* Fair Play: 1 = schon verwarnt, 2 = von der Weltrangliste ausgeschlossen. Kommt vom Server (dm_marks), damit es niemand selbst entfernen kann */
-let marks={},myMark=null;
+let marks={};
 const MARKT=m=>m===2?L2('Wegen Cheaten von der Weltrangliste ausgeschlossen','Excluded from the worldwide leaderboard for cheating'):L2('Wurde schon einmal wegen Cheaten verwarnt','Has been warned for cheating before');
 const markOf=p=>{if(!p)return 0;let id=p.id;if(!marks[id]&&Array.isArray(fBoard)){const n=p.name||(p.me&&S.acc?S.acc.name:''),x=fBoard.find(x=>x.name===n);id=x&&x.id}return marks[id]||0};
 const markAv=(p,h)=>{const m=markOf(p);return m?`<span class="avm">${h}<b class="avx${m===2?' out':''}" role="img" aria-label="${MARKT(m)}" title="${MARKT(m)}" data-notr>!</b></span>`:h};
-/* Nur für die Person selbst: wie viele Tage sie noch fair spielen muss */
-const markLeft=()=>{if(!myMark||!markOf({me:true}))return'';const d=Math.max(1,Math.ceil((Date.parse(myMark.until)-Date.now())/864e5)),D=d===1?'Noch 1 Tag':`Noch ${d} Tage`,E=`${d} more day${d===1?'':'s'} of fair play and your ! `;
-  return `<p class="pfair${myMark.m===2?' out':''}" data-notr>${myMark.m===2?L2(D+' fair spielen, dann wird dein ! gelb und du bist wieder in der Weltrangliste.',E+'turns yellow. Then you’re back on the worldwide leaderboard.'):L2(D+' fair spielen, dann verschwindet dein !',E+'disappears.')}</p>`};
 async function loadMarks(){if(!S.acc)return;const tk=S.acc.token,ids=[...new Set([...(Array.isArray(fBoard)?fBoard:[]),...(fWorld&&fWorld.rows||[]),...(fReq&&fReq.in||[])].map(x=>x.id).filter(Boolean))];if(!ids.length)return;
   let m;try{m=await rpc('dm_marks',{p_token:tk,p_ids:ids.slice(0,400)})}catch(e){return}
-  const me=Array.isArray(fBoard)&&fBoard.find(x=>x.me);let mm=null;if(m&&me&&m[me.id])try{mm=await rpc('dm_mark_left',{p_token:tk})}catch(e){}
-  if(!S.acc||S.acc.token!==tk||!m||JSON.stringify([m,mm])===JSON.stringify([marks,myMark]))return;marks=m;myMark=mm;
+  if(!S.acc||S.acc.token!==tk||!m||JSON.stringify(m)===JSON.stringify(marks))return;marks=m;
   if(!$('#friends').classList.contains('hide')){const y=scrollY,i=$('#fCode')&&$('#fCode').value;if(!i&&!/INPUT/.test((document.activeElement||{}).tagName||'')){fGlow=false;renderFriends();scrollTo(0,y)}}
   if($('#inBody')&&$('#inBody').offsetParent)renderInbox()}
 /* Weltweit: alle, die diese Woche XP gesammelt haben (Supabase-Funktion dm_world) */
@@ -3193,7 +3189,7 @@ function renderFriends(){
     <div class="seg segfm"><button data-fm="week" class="${fMode==='week'?'on':''}">Diese Woche</button><button data-fm="all" class="${fMode==='all'?'on':''}">Gesamt</button><button data-fm="world" class="${world?'on':''}">Weltweit</button></div>
     <div class="rboard">${list}</div></section>
    ${badgeSection()}
-   <section class="sec card" style="position:relative"><button class="pedit" id="pColBtn" aria-label="Profilfarbe ändern" title="Profilfarbe ändern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><div class="me-card">${av({name:a.name,col:meCol(),me:true})}<div style="flex:1"><h2>${esc(a.name)}${bChips(S.bsel)}</h2><span class="mute">${S.xp} XP gesamt · ${weekXp()} XP diese Woche</span></div></div>${markLeft()}
+   <section class="sec card" style="position:relative"><button class="pedit" id="pColBtn" aria-label="Profilfarbe ändern" title="Profilfarbe ändern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><div class="me-card">${av({name:a.name,col:meCol(),me:true})}<div style="flex:1"><h2>${esc(a.name)}${bChips(S.bsel)}</h2><span class="mute">${S.xp} XP gesamt · ${weekXp()} XP diese Woche</span></div></div>
     <div class="codebox"><span><small class="mute" style="font-weight:800">Dein Freundescode</small><br><b>${esc(a.code)}</b></span><button class="btn blue" id="fShare" style="min-height:44px;padding:8px 14px">Teilen</button></div></section>
    <section class="sec"><h2>Freund hinzufügen</h2><form class="addrow" id="fAdd" style="margin-top:10px"><input id="fAddIn" maxlength="16" placeholder="Code oder Name" autocomplete="off" autocapitalize="characters"><button class="btn" style="min-height:48px;padding:0 16px">+ Hinzufügen</button></form><p class="ferr" id="fAddMsg"></p><small class="mute">Mit dem Freundescode seid ihr sofort befreundet. Per Name bekommt die Person eine Anfrage.</small>${outHtml}</section>
    ${proVis()?`<button class="setlink prolink" data-rec="${giftMonth()}" data-notr style="margin:18px 0 0"><b aria-hidden="true">${PICO.recap}</b><span>${L2('Monatsrückblick','Monthly recap')}</span>${PROB}<i>›</i></button>`:''}
@@ -3449,7 +3445,7 @@ function openProfile(id){const o=$('#profOv');if(!Array.isArray(fBoard))return;c
   o.innerHTML=`<div class="profwrap"><div class="pban" style="--pb:${esc(p.col||'#2fb344')}"><button class="back" id="profBack" aria-label="Zurück">←</button>${p.me?'<button class="pedit" id="profEdit" aria-label="Profilfarbe ändern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button>':`<button class="pedit" id="profMore" aria-label="Mehr">⋯</button>`}
      <svg class="mz idle pfig2" viewBox="20 0 170 200" style="${v}" aria-hidden="true">${fig()}</svg><span class="pavs">${avHtml(p)}</span>${admBadge(p)}</div>
    <h1 class="pname" data-notr>${esc(p.name)}</h1><p class="psub">Level ${lvl}${rank?` · Platz ${rank} diese Woche`:wr?(isEn()?tx(` · #${wr} worldwide this week`):` · Platz ${wr} weltweit diese Woche`):''}</p>
-   ${markOf(p)?`<p class="pfair${markOf(p)===2?' out':''}" data-notr>${MARKT(markOf(p))}</p>`:''}${p.me?markLeft():''}
+   ${markOf(p)?`<p class="pfair${markOf(p)===2?' out':''}" data-notr>${MARKT(markOf(p))}</p>`:''}
    <h2 class="ph">Statistik</h2>
    <div class="pstats">${st(FL,p.streak||0,'Streak-Tage',(p.streak||0)>0?(onVac(p)?'ice':'hot'):'')}${st(BOLT,p.xp||0,'XP insgesamt')}${st(GEMSVG,gm==null?'–':gm,'Gems insgesamt')}${st(TRO,lvl,'Level')}</div>
    <h2 class="ph">Abzeichen</h2>
@@ -4700,7 +4696,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v249';
+const BUILD='dartsman-v248';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4759,8 +4755,6 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
- {v:249,t:['Fair Play','Fair play'],l:[
-  ['Wer ein ! am Profilbild hat, sieht jetzt im eigenen Profil, wie viele Tage es noch bleibt.','If you have a ! on your profile picture, your own profile now shows how many days it will stay.']]},
  {v:248,t:['Leiste unten bleibt da','Bar at the bottom is back'],l:[
   ['Manchmal war die Leiste unten verschwunden und kam nicht wieder. Das ist behoben.','The bar at the bottom sometimes disappeared and stayed away. That is fixed.']]},
  {v:247,t:['Fair Play','Fair play'],l:[
