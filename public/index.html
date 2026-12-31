@@ -3826,9 +3826,15 @@ $('#devBox').addEventListener('click',async e=>{const t=e.target.closest('button
 /* Tastatur offen: Leiste unten ausblenden, damit sie nicht über der Tastatur klebt */
 {const isTxt=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|color|file)$/i.test(el.type))||el.isContentEditable);
  const vv=window.visualViewport;let base=window.innerHeight;
- const upd=()=>{const h=vv?vv.height:window.innerHeight;if(!isTxt(document.activeElement)&&h>base*.9)base=Math.max(base,h);const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,kb=touch&&(isTxt(document.activeElement)||(vv&&h<base*.75));document.body.classList.toggle('kb',!!kb)};
- document.addEventListener('focusin',upd);document.addEventListener('focusout',e=>{const x=isTxt(e.target);setTimeout(()=>{upd();if(x&&!document.body.classList.contains('kb'))window.scrollTo(window.scrollX,window.scrollY)},120)});
- vv&&vv.addEventListener('resize',upd);window.addEventListener('orientationchange',()=>{base=0;setTimeout(()=>{base=window.innerHeight;upd()},400)})}
+ /* Nur ausblenden, solange wirklich ein sichtbares Textfeld aktiv ist. Safari meldet nicht immer, wenn die Tastatur zugeht
+    (Feld verschwunden, App gewechselt, veraltete Höhe) – darum prüft es sich selbst weiter, bis die Leiste wieder da ist. */
+ let since=0,timer=0;
+ const upd=()=>{clearTimeout(timer);const h=vv?vv.height:window.innerHeight,el=document.activeElement,typing=isTxt(el)&&el.getClientRects().length>0;
+  if(!typing&&h>base*.9)base=Math.max(base,h);
+  const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,kb=touch&&typing&&(Date.now()-since<1000||h<base*.85);
+  document.body.classList.toggle('kb',kb);if(kb)timer=setTimeout(upd,400)};
+ document.addEventListener('focusin',()=>{since=Date.now();upd()});document.addEventListener('focusout',e=>{const x=isTxt(e.target);setTimeout(()=>{upd();if(x&&!document.body.classList.contains('kb'))window.scrollTo(window.scrollX,window.scrollY)},120)});
+ vv&&vv.addEventListener('resize',upd);document.addEventListener('visibilitychange',upd);window.addEventListener('pageshow',upd);window.addEventListener('orientationchange',()=>{base=0;setTimeout(()=>{base=window.innerHeight;upd()},400)})}
 /* ---------- Feedback-Box ---------- */
 const FB_BAD=['tung','sahur','skibidi','rizz','rizzler','gyatt','gyat','ohio','sigma','mewing','fanum','tralalero','tralala','bombardiro','bombardino','crocodilo','patapim','lirili','larila','cappuccina','capuchina','chimpanzini','bananini','tripi','tropi','amogus','sus','ligma','deez','bruh','lol','lel','xd','xdd','haha','hahaha','hehe','lmao','lmfao','rofl','kek','67','sixseven','fick','ficken','fickt','gefickt','fotze','hurensohn','hure','huren','wichser','arschloch','arsch','schlampe','missgeburt','spast','spasti','behindert','opfer','nazi','hitler','heil','penis','pimmel','porno','porn','sex','sexy','kacke','scheiße','scheisse','scheiß','scheiss','fuck','fucking','fucker','motherfucker','shit','bitch','asshole','dick','cock','pussy','cunt','nigger','nigga','retard','whore','slut','idiot','dumm','dummkopf','loser','stupid','noob','kys'];
 function fbJunk(raw){const t=raw.toLowerCase().normalize('NFC').trim();
@@ -4694,7 +4700,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v248';
+const BUILD='dartsman-v249';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4753,8 +4759,10 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
- {v:248,t:['Fair Play','Fair play'],l:[
+ {v:249,t:['Fair Play','Fair play'],l:[
   ['Wer ein ! am Profilbild hat, sieht jetzt im eigenen Profil, wie viele Tage es noch bleibt.','If you have a ! on your profile picture, your own profile now shows how many days it will stay.']]},
+ {v:248,t:['Leiste unten bleibt da','Bar at the bottom is back'],l:[
+  ['Manchmal war die Leiste unten verschwunden und kam nicht wieder. Das ist behoben.','The bar at the bottom sometimes disappeared and stayed away. That is fixed.']]},
  {v:247,t:['Fair Play','Fair play'],l:[
   ['Wer beim Cheaten erwischt wurde, hat jetzt ein ! am Profilbild: Gelb heißt verwarnt, Rot heißt von der Weltrangliste ausgeschlossen. Ohne neuen Vorfall wird Rot nach 1,5 Monaten zu Gelb, und Gelb verschwindet nach einem Monat.','Anyone caught cheating now has a ! on their profile picture: yellow means warned, red means excluded from the worldwide leaderboard. Without a new incident, red turns yellow after 1.5 months, and yellow disappears after one month.']]},
  {v:243,adm:1,why:['Das Tutorial sehen nur neue Leute, die anderen kennen es schon.','Only new people see the tutorial, everyone else already knows it.'],t:['Neuer Schritt im Tutorial','New step in the tutorial'],l:[
