@@ -1115,5 +1115,9 @@ window.DM_LANG={lang:"pt",d:{"What’s new":"Novidades",
 "Entered too fast, doesn’t count":"Registrado rápido demais, não conta",
 "Please don’t cheat!":"Por favor, não trapaceie!",
 "Cheating is not allowed. Anyone who gets caught is banned from the worldwide leaderboard.":"Trapacear não é permitido. Quem for pego é banido do ranking mundial.",
-"I PROMISE":"PROMETO"
+"I PROMISE":"PROMETO",
+"Excluded from the worldwide leaderboard for cheating":"Excluído do ranking mundial por trapaça",
+"Has been warned for cheating before":"Já recebeu um aviso por trapaça",
+"Fair play":"Jogo limpo",
+"Anyone caught cheating now has a card next to their name: yellow means warned, red means excluded from the worldwide leaderboard.":"Quem foi pego trapaceando agora tem um cartão ao lado do nome: amarelo significa aviso, vermelho significa excluído do ranking mundial."
 }};

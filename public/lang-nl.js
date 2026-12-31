@@ -1115,5 +1115,9 @@ window.DM_LANG={lang:"nl",d:{"What’s new":"Dit is nieuw",
 "Entered too fast, doesn’t count":"Te snel ingevoerd, telt niet mee",
 "Please don’t cheat!":"Speel alsjeblieft niet vals!",
 "Cheating is not allowed. Anyone who gets caught is banned from the worldwide leaderboard.":"Valsspelen is niet toegestaan. Wie betrapt wordt, wordt van de wereldranglijst verbannen.",
-"I PROMISE":"BELOOFD"
+"I PROMISE":"BELOOFD",
+"Excluded from the worldwide leaderboard for cheating":"Uitgesloten van de wereldranglijst wegens valsspelen",
+"Has been warned for cheating before":"Al eens gewaarschuwd wegens valsspelen",
+"Fair play":"Fair play",
+"Anyone caught cheating now has a card next to their name: yellow means warned, red means excluded from the worldwide leaderboard.":"Wie op valsspelen is betrapt, heeft nu een kaart naast de naam: geel betekent gewaarschuwd, rood betekent uitgesloten van de wereldranglijst."
 }};
