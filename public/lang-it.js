@@ -1109,5 +1109,8 @@ window.DM_LANG={lang:"it",d:{"What’s new":"Novità",
 "Too many attempts. Try again in an hour.":"Troppi tentativi. Riprova tra un'ora.",
 "A gift is waiting for you":"Un regalo ti aspetta",
 "Create an account to get it.":"Crea un account per riceverlo.",
-"GET IT":"OTTIENI"
+"GET IT":"OTTIENI",
+"Fairer counting":"Conteggio più equo",
+"Darts entered impossibly fast no longer count at all, not even the first ones.":"Le freccette inserite a una velocità impossibile non contano più, nemmeno le prime.",
+"Entered too fast, doesn’t count":"Inserito troppo in fretta, non conta"
 }};

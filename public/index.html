@@ -2482,7 +2482,7 @@ function hit(n){
   if(!R||R.paused)return;const b=R.blocks[R.i];sBuddy(n);
   R.hist.push(JSON.stringify(b));if(R.hist.length>50)R.hist.shift();
   b.darts+=3;b.hits+=n;if(b.t!=='atc'&&b.tgt){const f=(b.fs=b.fs||{})[b.tgt]||(b.fs[b.tgt]=[0,0]);f[0]+=3;f[1]+=n}
-  if(b.t==='atc'){const max=S.set.bull?21:20;if(n<Math.min(3,max-b.cur+1))b.clean=false;for(let k=0;k<n;k++){b.cur++;if(b.cur>max){b.cur=1;b.laps++;arp(['G5','C6'],.09,0,.14);award('atc_lap');if(b.clean!==false)award('atc_clean');b.clean=true;if(b.lap){b.m=lapEl()/60000;pause();renderSess(true);setTimeout(()=>{if(R&&R.blocks[R.i]===b)nextBlock()},900);return}}}}
+  if(b.t==='atc'){const max=S.set.bull?21:20;if(n<Math.min(3,max-b.cur+1))b.clean=false;for(let k=0;k<n;k++){b.cur++;if(b.cur>max){b.cur=1;b.laps++;arp(['G5','C6'],.09,0,.14);if(!tooFast(b.darts,sessDone().cur)){award('atc_lap');if(b.clean!==false)award('atc_clean')};b.clean=true;if(b.lap){b.m=lapEl()/60000;pause();renderSess(true);setTimeout(()=>{if(R&&R.blocks[R.i]===b)nextBlock()},900);return}}}}
   else if(b.t==='dbl'){b.onT+=3;if(n>0||b.onT>=9){b.tgt=newTarget(b,b.tgt);b.onT=0}}
   else{b.onT+=3;if(S.set.dpt&&b.onT>=S.set.dpt){b.tgt=newTarget(b,b.tgt);b.onT=0}}
   if(n>0)beep([0,NT.E5,NT.G5,NT.C6][n],.1);
@@ -2514,6 +2514,8 @@ document.addEventListener('keydown',e=>{if(!R||$('#sess').classList.contains('hi
 function finish(){
   clearInterval(tick);try{wake&&wake.release()}catch(e){}
   const bl=R.blocks.map(b=>Object.assign({t:b.t,m:Math.round(b.m*10)/10,darts:b.darts,hits:b.hits,laps:b.laps},b.f?{f:b.f}:{},b.fs?{fs:b.fs}:{},b.x?{x:b.x}:{},b.t==='bot'?{lv:b.lv,gm:b.gm,games:b.games,wins:b.wins}:{},b.t==='buddy'?{dg:b.dg,dd:b.dd}:{}));
+  /* unmöglich schnell eingetragen: nichts davon zählt, bad = eingetragene Darts für „Auffälliges“ */
+  bl.forEach(b=>{if(b.t!=='buddy'&&tooFast(b.darts,b.m)){b.bad=b.darts;b.darts=b.hits=b.laps=0;delete b.fs;delete b.x}});
   const oldStreak=liveStreak(),today=dayStr();
   const tb=bl.filter(b=>b.t!=='bot'&&b.t!=='buddy'),hits=tb.reduce((a,b)=>a+b.hits,0),darts=tb.reduce((a,b)=>a+b.darts,0),exact=bl.reduce((a,b)=>a+b.m,0),min=Math.round(exact);
   const xp=Math.floor(exact);                       /* 1 XP per trained minute */
@@ -2527,7 +2529,7 @@ function finish(){
   const st=liveStreak(),left=Math.max(0,Math.ceil(MINSTREAK-S.dayMin.m));
   $('#dXp').textContent='+'+xp;$('#dRate').innerHTML=!darts?'–':rateLock()?`<button class="rlockb" data-pro="page" aria-label="Dartsman Pro">${RLOCK}${PROB}</button>`:pct(hits,darts)+'%';$('#dStreak').textContent=st;
   $('#doneMsg').textContent=(darts?`${min} ${min===1?'Minute':'Minuten'}, ${darts} Darts. `:`${min} ${min===1?'Minute':'Minuten'}. `)+(S.days.includes(today)?(st>1?st+' Tage in Folge – weiter so!':'Der Grundstein für deinen Streak ist gelegt.'):`Noch ${left} Min. heute, dann zählt der Tag für deinen Streak.`);
-  $('#dList').innerHTML=bl.map(b=>b.t==='buddy'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Zusammen mit Dartsman trainiert</small></div><b style="font-size:22px">${fmt(b.m*60000)}</b></div>`:b.t==='bot'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Bot Stufe ${b.lv} · ${b.games} ${b.games===1?'Spiel':'Spiele'} beendet</small></div><b style="font-size:22px">${b.wins}/${b.games}</b></div>`:`<div class="hrow"><div><b>${bname(b)}</b><br><small>${b.darts} Darts · ${b.hits} Treffer${b.t==='atc'?' · '+b.laps+' Runden':''}</small></div><b style="font-size:22px">${rateLock()?RLOCK:pct(b.hits,b.darts)+'%'}</b></div>`).join('');
+  $('#dList').innerHTML=bl.map(b=>b.t==='buddy'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Zusammen mit Dartsman trainiert</small></div><b style="font-size:22px">${fmt(b.m*60000)}</b></div>`:b.t==='bot'?`<div class="hrow"><div><b>${bname(b)}</b><br><small>Bot Stufe ${b.lv} · ${b.games} ${b.games===1?'Spiel':'Spiele'} beendet</small></div><b style="font-size:22px">${b.wins}/${b.games}</b></div>`:`<div class="hrow"><div><b>${bname(b)}</b><br><small>${b.bad?L2('Zu schnell eingetragen, zählt nicht','Entered too fast, doesn’t count'):`${b.darts} Darts · ${b.hits} Treffer${b.t==='atc'?' · '+b.laps+' Runden':''}`}</small></div><b style="font-size:22px">${rateLock()?RLOCK:pct(b.hits,b.darts)+'%'}</b></div>`).join('');
   doneChest(-1);if(toffer){$('#dChest').innerHTML=holdOffer(ct,tnt,tot,1)+`<div class="wbtns" style="margin-top:12px"><button class="btn" id="dMoreT">WEITER TRAINIEREN</button><button class="btn purple" id="dMoreB">MIT BOTS SPIELEN</button></div>`}
   $('#doneBtn').textContent=toffer&&ct>=0?CHESTS[ct].n+' nehmen':toffer?'FERTIG':'WEITER';$('#doneBtn').classList.toggle('ghost',toffer);
   R=null;show('done');$('#tStreak').textContent=st;$('#tXp').textContent=S.xp;$('#hFlame').classList.toggle('lit',st>0);
@@ -2924,7 +2926,7 @@ function newLeg(){
 }
 function sessWin(p,later){
   const b=R.blocks[R.i];b.games++;const me=p.pid==='me';if(me)b.wins++;qEvent('game',1);if(me)qEvent('win',1);
-  const mine=G.ps.find(q=>q.pid==='me');if(mine){if(G.type==='x01'&&mine.darts)(b.x=b.x||[]).push({av:Math.round(mine.total/mine.darts*30)/10,dn:mine.darts,mw:me?1:0,...stOut(mine)});b.darts+=mine.darts;qEvent('darts',capDarts(mine.qd,(Date.now()-G.started)/60000))}
+  const mine=G.ps.find(q=>q.pid==='me');if(mine){if(G.type==='x01'&&mine.darts&&!tooFast(mine.darts,(Date.now()-G.started)/60000))(b.x=b.x||[]).push({av:Math.round(mine.total/mine.darts*30)/10,dn:mine.darts,mw:me?1:0,...stOut(mine)});b.darts+=mine.darts;qEvent('darts',capDarts(mine.qd,(Date.now()-G.started)/60000))}
   later(()=>arp(me?['C5','E5','G5','C6']:['E5','C5'],.13,0,.16),0);
   const w=$('#winOv');
   w.innerHTML=`<svg class="mz ${me?'cheer':'idle'}" viewBox="0 0 200 250" style="width:120px;${figOf({pid:'me'})}" aria-hidden="true">${fig()}</svg>
@@ -2977,7 +2979,7 @@ function win(p){
   if(offer)S.held={t:gct,a:gct>=0&&meQ?placeGems(gct,rk.get(meQ),nP):0,co:gct>=0?co:[],ttl:title(),min:total};
   const newChest=!offer&&gct>=0&&!pd.chest?(meQ?{t:gct,a:placeGems(gct,rk.get(meQ),nP)}:gct):null;if(newChest!=null)S.chests.push(newChest);
   const gAt=pd.at||Date.now();S.games=S.games.filter(g=>g.at!==gAt);
-  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),b0:G.started,...(p.pid==='me'||pd.meWon?{won:1}:{}),...(G.type==='x01'&&meG&&meG.darts?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts,...stOut(meG)}:{}),...(meG&&G.ps.length>1?{mw:p.pid==='me'?1:0}:{}),...(p.pid==='me'&&G.ps.some(q=>q.bot)?{bl:Math.max(...G.ps.map(q=>q.bot||0))}:{})});S.games=S.games.slice(-60);
+  S.games.push({at:gAt,t:title()+(isMulti()?' · '+legScore(1):''),w:p.name,ps:G.ps.map(q=>q.name).join(', '),min:Math.round(exact),xp:Math.max(xp,pd.xp),b0:G.started,...(p.pid==='me'||pd.meWon?{won:1}:{}),...(G.type==='x01'&&meG&&meG.darts&&!tooFast(meG.darts,exact)?{av:Math.round(meG.total/meG.darts*30)/10,dn:meG.darts,...stOut(meG)}:{}),...(meG&&G.ps.length>1?{mw:p.pid==='me'?1:0}:{}),...(p.pid==='me'&&G.ps.some(q=>q.bot)?{bl:Math.max(...G.ps.map(q=>q.bot||0))}:{})});S.games=S.games.slice(-60);
   save();
   try{wake&&wake.release()}catch(e){}
   later(()=>{arp(['C5','E5','G5','C6'],.13,0,.16);beep(NT.E6,.3,.55,.6);vib([80,60,80,60,240])},0);
@@ -3049,7 +3051,10 @@ $('#gQuit').onclick=()=>{const q=$('#gQuit');if(!G)return;const ms=Date.now()-G.
 
 /* ---------- XP per day (weekly leaderboard) ---------- */
 /* mehr als 20 Darts pro Minute (+6) schafft niemand: der Rest zählt nicht für Quests (gleiche Grenze wie dm_save in Supabase) */
-function capDarts(n,min){return Math.min(n||0,Math.floor(min*20)+6)}
+/* mehr als ein Viertel darüber ist unmöglich (z. B. 500 Darts in 0,3 Minuten): dann zählt gar nichts davon */
+function dartMax(min){return Math.floor(min*20)+6}
+function tooFast(n,min){return (n||0)>dartMax(min)*1.25}
+function capDarts(n,min){return tooFast(n,min)?0:Math.min(n||0,dartMax(min))}
 function addXp(n,day){feedSoon();S.xp+=n;if(!S.xpd)S.xpd={};const t=day||dayStr();S.xpd[t]=(S.xpd[t]||0)+n;const cut=dayStr(new Date(Date.now()-40*864e5));for(const k in S.xpd)if(k<cut)delete S.xpd[k];cloudSoon()}
 if(!S.xpd){S.xpd={};[...(S.sessions||[]).map(e=>[e.at,e.xp||0]),...(S.games||[]).map(e=>[e.at,Math.floor(e.min||0)])].forEach(([at,x])=>{const k=dayStr(new Date(at));S.xpd[k]=(S.xpd[k]||0)+x});save()}
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
@@ -3838,7 +3843,7 @@ let flagL=null,flagErr='',banL=[],flagMsg='';
 const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Neundarter'):'',b.f?(b.f>1?b.f+'-mal Big Fish (170)':'einen Big Fish (170)'):'',b.v?(b.v>1?b.v+'-mal die 180':'eine 180'):''].filter(Boolean),t=w.length>1?w.slice(0,-1).join(', ')+' und '+w[w.length-1]:w[0]||'',fast=b.c>=2&&b.q*2>=b.c?`${t?'Und das viel':'Hat viel'} zu schnell: im Schnitt ${String(Math.round(b.w/b.c*10)/10).replace('.',',')} Sekunden pro Aufnahme, normal sind etwa 8.`:'';
     return (t?`Hat ${t} geworfen${b.open?', auch in einem abgebrochenen Spiel':''}. `:'')+fast+(fast?' ':'')+`${f.ref>0?`Vorher im Schnitt ${f.ref}.`:'Noch zu wenige Spiele zum Vergleichen.'}`},
   xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
-  darts:f=>`${f.val} Darts in ${f.ref} Min. eingetragen. Gezählt werden höchstens 20 pro Minute.`,
+  darts:f=>`${f.val} Darts in ${f.ref} Min. eingetragen. Das ist unmöglich, deshalb zählt davon nichts.`,
   hits:f=>`${Math.round(f.val)} % Treffer auf Doppel oder Bull bei ${f.ref} Darts.`,
   avg:f=>f.ref>0?`Average ${f.val}, vorher im Schnitt ${f.ref}.`:`Average ${f.val}, noch keine Spiele zum Vergleichen.`,
   days:f=>`${f.val} neue Trainingstage auf einmal. Vielleicht wurde die Handy-Uhr verstellt.`,
@@ -4659,7 +4664,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v239';
+const BUILD='dartsman-v240';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4718,6 +4723,8 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
+ {v:240,t:['Fairer zählen','Fairer counting'],l:[
+  ['Unmöglich schnell eingetragene Darts zählen jetzt gar nicht mehr, auch nicht die ersten.','Darts entered impossibly fast no longer count at all, not even the first ones.']]},
  {v:239,adm:1,why:['Die Animation kannst nur du jederzeit über dein Admin-Panel ansehen.','Only you can watch the animation any time from your admin panel.'],t:['Schönere Flights im 9-Darter','Nicer flights in the nine-darter'],go:'nine',l:[
   ['Die Flights haben jetzt die Pfeilform aus der App und kräftige Farben.','The flights now have the arrow shape from the app and strong colours.'],
   ['Glanzpfeil und Funkelpfeil funkeln, der Goldkomet zieht einen Schweif hinter sich her.','Shiny dart and sparkle dart twinkle, and the golden comet leaves a trail.']]},

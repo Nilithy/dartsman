@@ -1109,5 +1109,8 @@ window.DM_LANG={lang:"nl",d:{"What’s new":"Dit is nieuw",
 "Too many attempts. Try again in an hour.":"Te veel pogingen. Probeer het over een uur opnieuw.",
 "A gift is waiting for you":"Er wacht een cadeau op je",
 "Create an account to get it.":"Maak een account om het te krijgen.",
-"GET IT":"OPHALEN"
+"GET IT":"OPHALEN",
+"Fairer counting":"Eerlijker tellen",
+"Darts entered impossibly fast no longer count at all, not even the first ones.":"Darts die onmogelijk snel zijn ingevoerd tellen helemaal niet meer mee, ook de eerste niet.",
+"Entered too fast, doesn’t count":"Te snel ingevoerd, telt niet mee"
 }};
