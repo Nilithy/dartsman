@@ -378,7 +378,7 @@ details summary::before{content:"";display:inline-block;width:1.1em;height:1.1em
   <section class="sec card devcard" id="animAdm"><b style="font-size:18px"><span data-aic="film"></span> Animationen ansehen</b>
     <small class="mute">Nur eine Vorschau, du bekommst dabei nichts gutgeschrieben.</small>
     <div class="devfr" id="anChest"></div>
-    <div class="devfr"><button data-anim="hold"><span data-aic="gift"></span> Truhen-Angebot</button><button data-anim="open"><span data-aic="chest"></span> Truhe öffnen</button><button data-anim="fire"><span data-aic="flame"></span> Streak-Feuer</button><button data-anim="win"><span data-aic="cup"></span> Sieg</button><button data-anim="b180"><span data-aic="t180"></span> 180</button><button data-anim="fish"><span data-aic="bigfish"></span> Big Fish</button><button data-anim="news"><span data-aic="gift"></span> Changelog</button><button data-anim="nine"><span data-aic="nine"></span> 9-Darter</button><button data-anim="tut"><span data-aic="book"></span> Tutorial</button></div>
+    <div class="devfr"><button data-anim="hold"><span data-aic="gift"></span> Truhen-Angebot</button><button data-anim="open"><span data-aic="chest"></span> Truhe öffnen</button><button data-anim="fire"><span data-aic="flame"></span> Streak-Feuer</button><button data-anim="win"><span data-aic="cup"></span> Sieg</button><button data-anim="b180"><span data-aic="t180"></span> 180</button><button data-anim="fish"><span data-aic="bigfish"></span> Big Fish</button><button data-anim="warn"><span data-aic="alarm"></span> Warnung</button><button data-anim="ban"><span data-aic="ban"></span> Sperre</button><button data-anim="news"><span data-aic="gift"></span> Changelog</button><button data-anim="nine"><span data-aic="nine"></span> 9-Darter</button><button data-anim="tut"><span data-aic="book"></span> Tutorial</button></div>
   </section>
   <div id="devBox"></div>
   <button class="admup hide" id="admUp" aria-label="Nach oben">↑</button>
@@ -3285,14 +3285,16 @@ async function checkTroll(){if(trollOn||!trollPend())return;trollOn=true;const t
   }finally{trollOn=false}}
 let warnOn=false;
 async function checkWarn(){const w=S.warn;if(warnOn||trollOn||trollPend()||!w||!(w.t>(S.warnDone||0)))return;if(R||G||!$('#buddy').classList.contains('hide')){setTimeout(checkWarn,5000);return}
-  warnOn=true;const en=isEn(),xp=+w.xp||0,g=+w.gems||0,what=[xp?xp+' XP':'',g?g+' Gems':''].filter(Boolean).join(en?tx(' and '):' und ');
-  const bd=(Array.isArray(w.bd)?w.bd:[]).filter(id=>BID[id]).map(id=>esc(T(BID[id].n))).join(', ');
-  try{await trollBox(`<b style="display:block;font-size:21px;margin-bottom:8px">${en?tx('Suspicious activity detected'):'Auffälliges Verhalten erkannt'}</b>`
-    +(en?tx(`The progress from it${what?' ('+what+')':''} has been removed.`):`Der damit verbundene Fortschritt${what?' ('+what+')':''} wurde entfernt.`)+(bd?'<br><br>'+(en?tx('Badges removed as well: '+bd):'Ebenfalls entfernte Badges: '+bd):'')+'<br><br>'
-    +(w.ban?(en?tx('Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.'):'Da dies wiederholt vorgekommen ist, wurdest du von der Weltrangliste ausgeschlossen und wirst dort nicht mehr angezeigt.')
-      :(en?tx('If it happens again, you will be banned from the worldwide leaderboard.'):'Bei einem weiteren Vorfall wirst du von der Weltrangliste ausgeschlossen.')),true);
+  warnOn=true;try{await trollBox(warnText(w),true);
     S.warnDone=Math.max(S.warnDone||0,w.t);save();cloudSync()}finally{warnOn=false}
   checkWarn()}
+/* Text im Warn-Popup, auch für die Vorschau im Admin-Panel */
+function warnText(w){const en=isEn(),xp=+w.xp||0,g=+w.gems||0,what=[xp?xp+' XP':'',g?g+' Gems':''].filter(Boolean).join(en?tx(' and '):' und ');
+  const bd=(Array.isArray(w.bd)?w.bd:[]).filter(id=>BID[id]).map(id=>esc(T(BID[id].n))).join(', ');
+  return `<b style="display:block;font-size:21px;margin-bottom:8px">${en?tx('Suspicious activity detected'):'Auffälliges Verhalten erkannt'}</b>`
+    +(en?tx(`The progress from it${what?' ('+what+')':''} has been removed.`):`Der damit verbundene Fortschritt${what?' ('+what+')':''} wurde entfernt.`)+(bd?'<br><br>'+(en?tx('Badges removed as well: '+bd):'Ebenfalls entfernte Badges: '+bd):'')+'<br><br>'
+    +(w.ban?(en?tx('Because it happened again, you are banned from the worldwide leaderboard and no longer shown there.'):'Da dies wiederholt vorgekommen ist, wurdest du von der Weltrangliste ausgeschlossen und wirst dort nicht mehr angezeigt.')
+      :(en?tx('If it happens again, you will be banned from the worldwide leaderboard.'):'Bei einem weiteren Vorfall wirst du von der Weltrangliste ausgeschlossen.'))}
 $('#trSend').onclick=async()=>{const m=$('#trMsg'),b=$('#trSend'),n=$('#trName').value.trim();if(!S.acc||!n)return;m.textContent='';b.disabled=true;b.style.opacity=.6;
   try{const r=await rpc('dm_admin_get',{p_token:S.acc.token,p_name:n});const me=r.name.toLowerCase()===S.acc.name.toLowerCase(),d=structuredClone(r.data||{});
     d.troll={t:Date.now(),w:!me};
@@ -3666,6 +3668,7 @@ const ninePlay=sk=>{const t=(n,m)=>({n,m});return nineShow({pid:'me',skT:{...sk}
 function animPreview(k){const w=$('#winOv');
   const close=()=>{w.classList.add('hide');w.innerHTML=''};
   if(k==='nine'){ninePick();return}
+  if(k==='warn'||k==='ban'){trollBox(warnText({xp:12,gems:5,bd:['max180','nine'],ban:k==='ban'}),true);return}
   if(k==='news'){newsShow(NEWS.slice(0,3));return}
   if(BIG[k]){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}bigShow(k,{pid:'me',name:(S.acc&&S.acc.name)||L2('Du','You'),col:meCol()});return}
   if(k==='open'){openChest(anT,true);return}
@@ -4664,7 +4667,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v241';
+const BUILD='dartsman-v242';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4723,6 +4726,8 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
+ {v:242,adm:1,why:['Die Vorschau gibt es nur in deinem Admin-Panel.','The preview only exists in your admin panel.'],t:['Warn-Popup in der Vorschau','Warning popup in the preview'],l:[
+  ['Unter „Animationen ansehen“ kannst du dir jetzt auch die Warnung und die Sperre für die Weltrangliste anschauen.','Under the animations you can now also view the warning and the leaderboard ban.']]},
  {v:240,t:['Fairer zählen','Fairer counting'],l:[
   ['Unmöglich schnell eingetragene Darts zählen jetzt gar nicht mehr, auch nicht die ersten.','Darts entered impossibly fast no longer count at all, not even the first ones.']]},
  {v:239,adm:1,why:['Die Animation kannst nur du jederzeit über dein Admin-Panel ansehen.','Only you can watch the animation any time from your admin panel.'],t:['Schönere Flights im 9-Darter','Nicer flights in the nine-darter'],go:'nine',l:[
