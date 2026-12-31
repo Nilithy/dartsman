@@ -965,7 +965,7 @@ body.nonav #sess,body.nonav #game{min-height:calc(100dvh - 58px - env(safe-area-
 @keyframes padF{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scaleY(.98)}}@keyframes padL{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-10deg)}}@keyframes padR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .padm.none{right:12px;bottom:12px}.padm.none i{width:48px;height:48px;border-radius:50%;border:3px dashed var(--mute);color:var(--mute);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:26px}
 .adpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.adpick .sk svg.mz{width:84px;height:105px}
-.pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
+.avm{position:relative;display:inline-block;flex:none;line-height:0}.avm .av{line-height:normal}.avx{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;border:2px solid var(--card);box-sizing:content-box;display:block;text-align:center;font:900 15px/20px Inter,system-ui,sans-serif;background:#ffc800;color:#3c2a00}.avx.out{background:#e5383b;color:#fff}.pavs .avx{width:22px;height:22px;font-size:16px;line-height:22px;right:-3px;top:-3px}.pfair{margin:6px 0 0;font-weight:800;color:light-dark(#8a6500,#ffc800)}.pfair.out{color:light-dark(#c62828,#ff8a8c)}.pname{margin:14px 0 0;font-size:28px}.psub{margin:2px 0 0;color:var(--mute);font-weight:800}
 .ph{font-size:20px;margin:22px 0 10px}
 .rlock,.sstats .rlock,#dRate .rlock{display:inline-flex;align-items:center;justify-content:center;color:var(--mute);background:none;padding:0;font-size:inherit;vertical-align:top}.sstats .rlock{display:flex}.rlock::before{content:"\200b"}.rlock svg{width:.95em;height:.95em}#dRate .probdg{display:inline-block;background:linear-gradient(180deg,#ffe27a,#ffc800 45%,#f7b500);color:#3c2a00;font-size:12px;padding:2px 8px}.rlockb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:1.2em}.rlockb:focus-visible{outline:3px solid var(--b);border-radius:6px}
 .rate[data-rate]{cursor:pointer;transition:transform .1s}.rate[data-rate]:active{transform:scale(.97)}.rate[data-rate] small:after{content:" ›";opacity:.6}
@@ -3141,10 +3141,20 @@ async function cloudSync(){if(!cloudOn()||!S.acc)return;if(syncing)return syncin
   finally{syncing=null}})();return syncing}
 const trollPend=()=>S.troll&&S.troll.t>(S.trollDone||0);
 async function cloudSyncOld(){if(!cloudOn()||!S.acc||(trollPend()&&S.troll.w))return;try{await rpc('dm_sync',{p_token:S.acc.token,p_xp:S.xp,p_week_xp:weekXp(),p_week:weekKey(),p_streak:liveStreak(),p_col:meCol(),p_badges:bCode(skinCode()+'g'+Math.min(9999999,Math.max(0,S.gems|0))+'b'+bMask(Object.keys(S.badges||{}))+(vacOn()?'V':'')+(isDev()?S.adb||'':''),S.bsel)})}catch(e){}}
-async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
+async function loadBoard(){if(!S.acc)return;await claimGifts();flushGifts();try{await cloudSync();fBoard=await rpc('dm_board',{p_token:S.acc.token,p_week:weekKey()})}catch(e){fBoard={err:e.message}}try{fReq=await rpc('dm_requests_list',{p_token:S.acc.token})}catch(e){fReq=null}try{fFeed=await rpc('dm_feed_list',{p_token:S.acc.token})}catch(e){}loadMarks();reqDot();fGlow=true;if(!$('#friends').classList.contains('hide'))renderFriends();if(fMode==='world')loadWorld()}
+/* Fair Play: 1 = schon verwarnt, 2 = von der Weltrangliste ausgeschlossen. Kommt vom Server (dm_marks), damit es niemand selbst entfernen kann */
+let marks={};
+const MARKT=m=>m===2?L2('Wegen Cheaten von der Weltrangliste ausgeschlossen','Excluded from the worldwide leaderboard for cheating'):L2('Wurde schon einmal wegen Cheaten verwarnt','Has been warned for cheating before');
+const markOf=p=>{if(!p)return 0;let id=p.id;if(!marks[id]&&Array.isArray(fBoard)){const n=p.name||(p.me&&S.acc?S.acc.name:''),x=fBoard.find(x=>x.name===n);id=x&&x.id}return marks[id]||0};
+const markAv=(p,h)=>{const m=markOf(p);return m?`<span class="avm">${h}<b class="avx${m===2?' out':''}" role="img" aria-label="${MARKT(m)}" title="${MARKT(m)}" data-notr>!</b></span>`:h};
+async function loadMarks(){if(!S.acc)return;const tk=S.acc.token,ids=[...new Set([...(Array.isArray(fBoard)?fBoard:[]),...(fWorld&&fWorld.rows||[]),...(fReq&&fReq.in||[])].map(x=>x.id).filter(Boolean))];if(!ids.length)return;
+  let m;try{m=await rpc('dm_marks',{p_token:tk,p_ids:ids.slice(0,400)})}catch(e){return}
+  if(!S.acc||S.acc.token!==tk||!m||JSON.stringify(m)===JSON.stringify(marks))return;marks=m;
+  if(!$('#friends').classList.contains('hide')){const y=scrollY,i=$('#fCode')&&$('#fCode').value;if(!i&&!/INPUT/.test((document.activeElement||{}).tagName||'')){fGlow=false;renderFriends();scrollTo(0,y)}}
+  if($('#inBody')&&$('#inBody').offsetParent)renderInbox()}
 /* Weltweit: alle, die diese Woche XP gesammelt haben (Supabase-Funktion dm_world) */
 async function loadWorld(){if(!S.acc)return;const tk=S.acc.token;let w;try{await cloudSync();w=await rpc('dm_world',{p_token:tk,p_week:weekKey()})}catch(e){w={err:/dm_world/.test(e.message)?'Die weltweite Rangliste ist noch nicht freigeschaltet.':e.message}}
-  if(!S.acc||S.acc.token!==tk)return;fWorld=w;fGlow=true;if(fMode==='world'&&!$('#friends').classList.contains('hide')){const y=scrollY;renderFriends();scrollTo(0,y)}}
+  if(!S.acc||S.acc.token!==tk)return;fWorld=w;fGlow=true;loadMarks();if(fMode==='world'&&!$('#friends').classList.contains('hide')){const y=scrollY;renderFriends();scrollTo(0,y)}}
 const findP=id=>(Array.isArray(fBoard)&&fBoard.find(x=>x.id===id))||(fWorld&&fWorld.rows||[]).find(x=>x.id===id);
 const dropP=id=>{if(Array.isArray(fBoard))fBoard=fBoard.filter(x=>x.id!==id);if(fWorld&&fWorld.rows&&fWorld.rows.some(x=>x.id===id)){fWorld=null;if(fMode==='world')loadWorld()}};
 let fGlow=false;
@@ -3435,6 +3445,7 @@ function openProfile(id){const o=$('#profOv');if(!Array.isArray(fBoard))return;c
   o.innerHTML=`<div class="profwrap"><div class="pban" style="--pb:${esc(p.col||'#2fb344')}"><button class="back" id="profBack" aria-label="Zurück">←</button>${p.me?'<button class="pedit" id="profEdit" aria-label="Profilfarbe ändern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button>':`<button class="pedit" id="profMore" aria-label="Mehr">⋯</button>`}
      <svg class="mz idle pfig2" viewBox="20 0 170 200" style="${v}" aria-hidden="true">${fig()}</svg><span class="pavs">${avHtml(p)}</span>${admBadge(p)}</div>
    <h1 class="pname" data-notr>${esc(p.name)}</h1><p class="psub">Level ${lvl}${rank?` · Platz ${rank} diese Woche`:wr?(isEn()?tx(` · #${wr} worldwide this week`):` · Platz ${wr} weltweit diese Woche`):''}</p>
+   ${markOf(p)?`<p class="pfair${markOf(p)===2?' out':''}" data-notr>${MARKT(markOf(p))}</p>`:''}
    <h2 class="ph">Statistik</h2>
    <div class="pstats">${st(FL,p.streak||0,'Streak-Tage',(p.streak||0)>0?(onVac(p)?'ice':'hot'):'')}${st(BOLT,p.xp||0,'XP insgesamt')}${st(GEMSVG,gm==null?'–':gm,'Gems insgesamt')}${st(TRO,lvl,'Level')}</div>
    <h2 class="ph">Abzeichen</h2>
@@ -3851,7 +3862,7 @@ $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('butto
   if(t.dataset.mdel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Löschen'}},2500);return}
     const id=+t.dataset.mdel;mailL=(mailL||[]).filter(m=>m.id!==id);renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:id,p_done:null,p_delete:true})}catch(er){}return}});
 /* Auffälliges (nur Nilithy): der Server markiert, entschieden wird von Hand */
-let flagL=null,flagErr='',banL=[],flagMsg='';
+let flagL=null,flagErr='',banL=[],warnL=[],flagMsg='';
 const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Neundarter'):'',b.f?(b.f>1?b.f+'-mal Big Fish (170)':'einen Big Fish (170)'):'',b.v?(b.v>1?b.v+'-mal die 180':'eine 180'):''].filter(Boolean),t=w.length>1?w.slice(0,-1).join(', ')+' und '+w[w.length-1]:w[0]||'',fast=b.c>=2&&b.q*2>=b.c?`${t?'Und das viel':'Hat viel'} zu schnell: im Schnitt ${String(Math.round(b.w/b.c*10)/10).replace('.',',')} Sekunden pro Aufnahme, normal sind etwa 8.`:'';
     return (t?`Hat ${t} geworfen${b.open?', auch in einem abgebrochenen Spiel':''}. `:'')+fast+(fast?' ':'')+`${f.ref>0?`Vorher im Schnitt ${f.ref}.`:'Noch zu wenige Spiele zum Vergleichen.'}`},
   xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
@@ -3861,7 +3872,7 @@ const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Ne
   days:f=>`${f.val} neue Trainingstage auf einmal. Vielleicht wurde die Handy-Uhr verstellt.`,
   new:f=>`Neuer Account, der direkt mit ${f.val} XP angefangen hat.`,
   gift:f=>`Wollte einem Freund ${f.val} XP an einem Tag geben. Erlaubt sind ${f.ref}.`};
-async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr='';banL=await rpc('dm_admin_bans',{p_token:S.acc.token})||[]}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
+async function loadFlags(){if(!isDev())return;try{flagL=await rpc('dm_admin_flags',{p_token:S.acc.token})||[];flagErr='';banL=await rpc('dm_admin_bans',{p_token:S.acc.token})||[];try{warnL=(await rpc('dm_admin_strikes',{p_token:S.acc.token})||[]).filter(x=>!x.ban)}catch(e){warnL=[]}}catch(e){flagL=[];flagErr=/function|schema cache|does not exist/i.test(e.message)?'Bitte erst die cheat-schutz.sql in Supabase ausführen.':e.message}renderFlags();renderAdmLink()}
 const flagBd=l=>{const n=(l||[]).filter(id=>BID[id]).map(id=>'„'+BID[id].n+'“');return n.length?(n.length===1?'Badge ':'Badges ')+n.join(', '):''};
 const flagTake=f=>{const w=[f.xp?f.xp+' XP':'',f.gems?f.gems+' Gems':'',f.days?f.days+(f.days===1?' Trainingstag':' Trainingstage'):'',flagBd(f.badges)].filter(Boolean).join(', ');
   return (f.ban?'Schon gesperrt. ':f.strikes?'Schon einmal verwarnt. ':'')+(w?'Warnen nimmt weg: '+w:'Hier gibt es nichts wegzunehmen, es kommt nur das Popup.')};
@@ -3870,9 +3881,12 @@ function renderFlags(){const b=$('#flagBox');if(!b)return;const l=flagL||[];
    <small class="mute">Das ist nur ein Hinweis, manche sind einfach gut. Von allein passiert nichts. „Warnen“ nimmt nur den Fortschritt daraus weg und zeigt der Person ein Popup. Beim zweiten Mal fliegt sie aus der Weltrangliste.</small>
    <div class="mail">${flagL===null?'<small class="mute">Lade …</small>':flagErr?`<small class="mute">${esc(flagErr)}</small>`:l.length?l.map(f=>`<div class="mitem"><div class="mh"><b style="color:var(--ink)" data-notr>${esc(f.name)}</b><span>${ago(f.created)}</span></div><p data-notr>${esc(FLAGT[f.kind]?FLAGT[f.kind](f):f.kind)}${f.n>1?` (${f.n}×)`:''}</p><small class="mute">${flagTake(f)}</small><div class="mb"><button data-fl="see" data-n="${esc(f.name)}">Ansehen</button><button data-fl="warn" data-id="${f.id}">${f.strikes&&!f.ban?AICO.ban+' Sperren':AICO.alarm+' Warnen'}</button><button data-fl="ok" data-id="${f.id}">✓ Passt</button></div></div>`).join(''):'<small class="mute">Gerade ist niemand auffällig.</small>'}</div>
    ${flagMsg?`<p class="note" style="margin:0" data-notr>${esc(flagMsg)}</p>`:''}
+   ${warnL.length?`<div><b>Schon verwarnt</b><br><small class="mute">Alle sehen bei ihnen ein gelbes ! am Profilbild. Nach einem Monat ohne neuen Vorfall fällt eine Verwarnung von selbst weg. × nimmt sie sofort zurück.</small><div class="reqout">${warnL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unwarn" data-id="${esc(x.id)}" aria-label="Verwarnung zurücknehmen" title="Verwarnung zurücknehmen">×</button></span>`).join('')}</div></div>`:''}
    ${banL.length?`<div><b>Aus der Weltrangliste gesperrt</b><div class="reqout">${banL.map(x=>`<span class="reqchip"><span data-notr>${esc(x.name)}</span><button data-fl="unban" data-id="${esc(x.id)}" aria-label="Sperre aufheben" title="Sperre aufheben">×</button></span>`).join('')}</div></div>`:''}`}
 $('#flagBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.fl==='see'){$('#admName').value=t.dataset.n;admLoad();admJump('admEdit');return}
+  if(t.dataset.fl==='unwarn'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×'}},3000);return}
+    t.disabled=true;try{await rpc('dm_admin_strikes',{p_token:S.acc.token,p_clear:t.dataset.id});flagMsg='✓ Verwarnung zurückgenommen.'}catch(er){flagMsg=er.message}await loadFlags();loadMarks();return}
   if(t.dataset.fl==='warn'||t.dataset.fl==='unban'){const un=t.dataset.fl==='unban';
     if(!t.dataset.sure){const o=t.innerHTML;t.dataset.sure=1;t.textContent='Sicher?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.innerHTML=o}},3000);return}
     t.disabled=true;
@@ -4212,7 +4226,7 @@ function skinCode(sk){sk=sk||S.skin||{};const ix=c=>Math.max(0,SHOP[c].findIndex
 function skinOf(p){if(p.me)return Object.assign({col:'def',pat:'def',dart:'def',pfp:'def'},S.skin||{});const o={col:'def',pat:'def',dart:'def',pfp:'def'},m=/(?:^|,)d([\da-z])\.([\da-z])\.([\da-z])\.([\da-z])/.exec(p.badges||'');
   if(m){['pfp','col','pat','dart'].forEach((c,i)=>{const it=SHOP[c][parseInt(m[i+1],36)];if(it&&(!it[5]||String(p.name||'').toLowerCase()==='nilithy'))o[c]=it[0]});}else{const q=/(?:^|,)pfp:([a-z]+)/.exec(p.badges||'');if(q)o.pfp=q[1]}return o}
 function pfpOf(p){const id=skinOf(p).pfp;return SHOP.pfp.some(x=>x[0]===id)?id:'def'}
-function avHtml(p){const id=pfpOf(p);return id==='def'?`<span class="av" style="background:${esc(p.col||'#2fb344')}">${esc((p.name||'?')[0].toUpperCase())}</span>`:`<span class="av avp" style="${id==='face'?skStyle(skinOf(p)):''}">${pfpSvg(id,p.col,p.name)}</span>`}
+function avHtml(p){const id=pfpOf(p);return markAv(p,id==='def'?`<span class="av" style="background:${esc(p.col||'#2fb344')}">${esc((p.name||'?')[0].toUpperCase())}</span>`:`<span class="av avp" style="${id==='face'?skStyle(skinOf(p)):''}">${pfpSvg(id,p.col,p.name)}</span>`)}
 /* Skin der jeweiligen Person (sonst würde der eigene Skin vom :root geerbt) */
 /* Skin eines Spielers im Spiel: ich, Freund mit Account oder Standard */
 function skOfQ(q){if(q&&q.skT)return q.skT;if(!q||q.pid==='me')return Object.assign({col:'def',pat:'def',dart:'def'},S.skin||{});const pl=accOf(q),f=pl&&Array.isArray(fBoard)&&fBoard.find(x=>x.id===pl.acc);return f?skinOf(f):{col:'def',pat:'def',dart:'def'}}
@@ -4676,7 +4690,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v246';
+const BUILD='dartsman-v247';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4735,6 +4749,8 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
+ {v:247,t:['Fair Play','Fair play'],l:[
+  ['Wer beim Cheaten erwischt wurde, hat jetzt ein ! am Profilbild: Gelb heißt verwarnt, Rot heißt von der Weltrangliste ausgeschlossen. Nach einem Monat ohne neuen Vorfall fällt eine Verwarnung weg.','Anyone caught cheating now has a ! on their profile picture: yellow means warned, red means excluded from the worldwide leaderboard. After one month without a new incident, one warning is removed.']]},
  {v:243,adm:1,why:['Das Tutorial sehen nur neue Leute, die anderen kennen es schon.','Only new people see the tutorial, everyone else already knows it.'],t:['Neuer Schritt im Tutorial','New step in the tutorial'],l:[
   ['Kurz vor Schluss sagt ein trauriger Dartsman, dass Cheaten nicht erlaubt ist und man dafür von der Weltrangliste ausgeschlossen wird.','Just before the end a sad Dartsman says that cheating is not allowed and gets you banned from the worldwide leaderboard.']]},
  {v:242,adm:1,why:['Die Vorschau gibt es nur in deinem Admin-Panel.','The preview only exists in your admin panel.'],t:['Warn-Popup in der Vorschau','Warning popup in the preview'],l:[
