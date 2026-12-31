@@ -1539,8 +1539,8 @@ const fig=(held=true)=>`<ellipse cx="100" cy="238" rx="48" ry="6" fill="#000" op
  <g class="fxs">${gst(40,60,10,0)}${gst(164,128,9,.6)}${gst(52,160,8,1.2)}${gst(132,176,10,1.8)}${gst(152,40,7,2.4)}${gst(28,112,7,1.5)}${gst(100,206,7,.9)}</g>
  <g class="fxt">${gst(76,122,9,.2)}${gst(134,206,8,1.3)}</g>
 </g>`;
-/* trauriger Dartsman ohne Pfeil: Mund nach unten, Augenbrauen, Träne, hängende Arme (Klasse sadf) */
-const figSad=()=>fig(false).replace('d="M95 70q5 5 10 0"','d="M93 78q7 -8 14 0"').replace('d="M92 52v8M108 52v8"','d="M92 57v7M108 57v7M85 53L94 49M115 53L106 49"').replaceAll('M102 150Q72 116 44 82','M102 150Q58 88 52 146').replaceAll('M102 150Q128 118 156 84','M102 150Q144 88 150 146').replace('<g class="cap">','<path class="tear" d="M87 68q-5 7 0 10q5 -3 0 -10z" fill="#1cb0f6"/><g class="cap">');
+/* trauriger Dartsman ohne Pfeil: Mund nach unten, Augenbrauen, Träne, keine roten Wangen (Klasse sadf) */
+const figSad=()=>fig(false).replace('d="M95 70q5 5 10 0"','d="M93 78q7 -8 14 0"').replace('d="M92 52v8M108 52v8"','d="M92 57v7M108 57v7M85 53L94 49M115 53L106 49"').replace(/<circle [^>]*fill="#ff8fa3"[^>]*\/>/g,'').replace('<g class="cap">','<path class="tear" d="M87 68q-5 7 0 10q5 -3 0 -10z" fill="#1cb0f6"/><g class="cap">');
 const board=`<g class="board"><circle cx="340" cy="118" r="58" fill="#1d1d1d" stroke="#9aa4ab" stroke-width="3.5"/><circle cx="340" cy="118" r="50" fill="#f4e7c8"/>
 <circle cx="340" cy="118" r="46" fill="none" stroke="#e5383b" stroke-width="6" stroke-dasharray="14.45 14.45"/><circle cx="340" cy="118" r="46" fill="none" stroke="#2fb344" stroke-width="6" stroke-dasharray="14.45 14.45" stroke-dashoffset="14.45"/>
 <circle cx="340" cy="118" r="28" fill="none" stroke="#2fb344" stroke-width="5" stroke-dasharray="8.8 8.8"/><circle cx="340" cy="118" r="28" fill="none" stroke="#e5383b" stroke-width="5" stroke-dasharray="8.8 8.8" stroke-dashoffset="8.8"/>
@@ -1652,7 +1652,9 @@ function showTut(){tutEls();tutI=-1;const o=$('#tutOv');
   $('#tutNext').onclick=()=>{beep(NT.E5,.06,0,.4);o.classList.add('tout');setTimeout(()=>{o.classList.add('hide');o.classList.remove('tout');o.innerHTML='';tourStep(0)},450)}}
 const twait=ms=>new Promise(r=>setTimeout(r,ms));
 let tourTok=0;
-async function tourStep(i){tutI=i;const st=TOUR[i];if(!st){tourEnd();return}const tok=++tourTok;
+/* der Cheat-Schritt (tourEnd) zählt als letzter Punkt mit */
+const tourDots=i=>`<div class="tdots">${[...TOUR,0].map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
+async function tourStep(i){tutI=i;const st=TOUR[i];if(!st){tutI=-1;tourEnd();return}const tok=++tourTok;
   const blk=$('#tutBlk'),sp=$('#tutSpot'),tip=$('#tutTip');document.body.classList.add('touring');blk.classList.remove('hide');
   const first=tip.classList.contains('hide');
   /* Box blendet den alten Inhalt kurz aus, bleibt aber stehen und gleitet gleich weiter */
@@ -1668,9 +1670,9 @@ async function tourStep(i){tutI=i;const st=TOUR[i];if(!st){tourEnd();return}cons
   sp.style.top=tp+'px';sp.style.left=Math.max(4,r.left-pad)+'px';sp.style.width=Math.min(vw-8,r.width+pad*2)+'px';sp.style.height=(r.bottom+pad-tp)+'px';
   if(sp.classList.contains('hide')){sp.classList.add('tnoanim');sp.classList.remove('hide');void sp.offsetWidth;sp.classList.remove('tnoanim')}
   sp.classList.remove('tdim');
-  tip.innerHTML=`<div class="tth"><svg class="mz idle tbob" viewBox="0 0 200 250">${fig()}</svg><div><b>${T(st.h)}</b><small>${i+1} / ${TOUR.length}</small></div><button class="tskip2" id="tipSkip">${T('Überspringen')}</button></div><p>${T(st.p)}</p>
-    <div class="tdots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
-    <div class="tbtns">${i?`<button class="btn ghost" id="tipBack">${T('Zurück')}</button>`:'<span></span>'}<button class="btn" id="tipNext">${i===TOUR.length-1?T('FERTIG'):T('WEITER')}</button></div>`;
+  tip.innerHTML=`<div class="tth"><svg class="mz idle tbob" viewBox="0 0 200 250">${fig()}</svg><div><b>${T(st.h)}</b><small>${i+1} / ${TOUR.length+1}</small></div><button class="tskip2" id="tipSkip">${T('Überspringen')}</button></div><p>${T(st.p)}</p>
+    ${tourDots(i)}
+    <div class="tbtns">${i?`<button class="btn ghost" id="tipBack">${T('Zurück')}</button>`:'<span></span>'}<button class="btn" id="tipNext">${T('WEITER')}</button></div>`;
   if(first){tip.classList.add('tnoanim','tswap','tfrom');tip.classList.remove('hide')}
   const th=tip.offsetHeight,below=r.bottom+pad+14+th<vh-8,top=Math.min(vh-th-8,Math.max(8,below?r.bottom+pad+14:r.top-pad-14-th));
   if(first){tip.style.top=top+'px';void tip.offsetWidth;tip.classList.remove('tnoanim')}
@@ -1678,12 +1680,13 @@ async function tourStep(i){tutI=i;const st=TOUR[i];if(!st){tourEnd();return}cons
   $('#tipNext').onclick=()=>{beep(NT.E5,.06,0,.4);tourStep(i+1)};const b=$('#tipBack');if(b)b.onclick=()=>tourStep(i-1);$('#tipSkip').onclick=endTut}
 async function tourEnd(){const tok=++tourTok,tip=$('#tutTip'),sp=$('#tutSpot');tip.classList.add('tswap','tfrom');sp.classList.add('tdim');document.body.classList.add('tvfade');await twait(300);if(tok!==tourTok)return;
   ['tutBlk','tutSpot','tutTip'].forEach(id=>$('#'+id)&&$('#'+id).classList.add('hide'));tip.innerHTML='';tip.classList.remove('tswap','tfrom');sp.classList.remove('tdim');show('home');renderHome();scrollTo(0,0);document.body.classList.remove('tvfade','touring');const o=$('#tutOv');
-  o.innerHTML=`<div class="tart"><svg class="mz cheer tpopa" viewBox="0 0 200 250">${fig()}</svg></div><h1 class="tpopb">${T('Jetzt bist du dran!')}</h1><p class="tpopc">${T('Wirf ein paar Darts und starte deinen Streak. Viel Spaß!')}</p><div class="tbtns" style="grid-template-columns:1fr"><button class="btn tpopc" id="tutNext">${T('WEITER')}</button></div>`;
-  o.classList.add('tin2');o.classList.remove('hide');void o.offsetWidth;o.classList.remove('tin2');arp(['C5','E5','G5','C6'],.09,0,.14);$('#tutNext').onclick=()=>{beep(NT.E5,.06,0,.4);tutFair()}}
-/* letzter Schritt: nicht cheaten */
-function tutFair(){const o=$('#tutOv'),tok=++tourTok;o.classList.add('tout');setTimeout(()=>{if(tok!==tourTok)return;o.classList.add('hide');o.classList.remove('tout');
-  o.innerHTML=`<div class="tart"><svg class="mz sadf tpopa" viewBox="0 0 200 250">${figSad()}</svg></div><h1 class="tpopb">${T('Bitte nicht cheaten!')}</h1><p class="tpopc">${T('Cheaten ist nicht erlaubt. Wer dabei erwischt wird, wird von der Weltrangliste ausgeschlossen.')}</p><div class="tbtns" style="grid-template-columns:1fr"><button class="btn tpopc" id="tutNext">${T('VERSPROCHEN')}</button></div>`;
-  o.classList.add('tin2');o.classList.remove('hide');void o.offsetWidth;o.classList.remove('tin2');arp(['E5','C5'],.16,0,.12);$('#tutNext').onclick=endTut},450)}
+  tutPage(`<button class="tskip" id="tutSkip">${T('Überspringen')}</button><div class="tart"><svg class="mz sadf tpopa" viewBox="0 0 200 250">${figSad()}</svg></div><h1 class="tpopb">${T('Bitte nicht cheaten!')}</h1><p class="tpopc" style="min-height:0">${T('Cheaten ist nicht erlaubt. Wer dabei erwischt wird, wird von der Weltrangliste ausgeschlossen.')}</p>${tourDots(TOUR.length)}<div class="tbtns"><button class="btn ghost" id="tutBack">${T('Zurück')}</button><button class="btn" id="tutNext">${T('VERSPROCHEN')}</button></div>`);
+  arp(['E5','C5'],.16,0,.12);$('#tutSkip').onclick=endTut;$('#tutBack').onclick=()=>tutOut(()=>tourStep(TOUR.length-1));$('#tutNext').onclick=()=>{beep(NT.E5,.06,0,.4);tutOut(tutReady)}}
+/* ganze Seite von rechts reinschieben, nach links raus */
+function tutPage(h){const o=$('#tutOv');o.innerHTML=h;o.classList.add('tin2');o.classList.remove('hide');void o.offsetWidth;o.classList.remove('tin2')}
+function tutOut(f){const o=$('#tutOv'),tok=++tourTok;o.querySelectorAll('button').forEach(b=>b.onclick=null);o.classList.add('tout');setTimeout(()=>{if(tok!==tourTok)return;o.classList.add('hide');o.classList.remove('tout');o.innerHTML='';f()},450)}
+function tutReady(){tutPage(`<div class="tart"><svg class="mz cheer tpopa" viewBox="0 0 200 250">${fig()}</svg></div><h1 class="tpopb">${T('Jetzt bist du dran!')}</h1><p class="tpopc">${T('Wirf ein paar Darts und starte deinen Streak. Viel Spaß!')}</p><div class="tbtns" style="grid-template-columns:1fr"><button class="btn tpopc" id="tutNext">${T('LOS GEHT’S')}</button></div>`);
+  arp(['C5','E5','G5','C6'],.09,0,.14);$('#tutNext').onclick=endTut}
 function endTut(){tutI=-1;tourTok++;document.body.classList.remove('tvfade','touring');['tutOv','tutBlk','tutSpot','tutTip'].forEach(id=>$('#'+id)&&$('#'+id).classList.add('hide'));$('#tutOv').innerHTML='';$('#tutTip')&&($('#tutTip').innerHTML='');if(!S.tut){S.tut=1;save()}if($('#home').classList.contains('hide')){show('home');renderHome()}}
 addEventListener('resize',()=>{if(tutI>=0)tourStep(tutI)});
 
@@ -4673,7 +4676,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v245';
+const BUILD='dartsman-v246';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4732,8 +4735,8 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
- {v:243,adm:1,why:['Das Tutorial sehen nur neue Leute, die anderen kennen es schon.','Only new people see the tutorial, everyone else already knows it.'],t:['Neuer Schluss im Tutorial','New ending for the tutorial'],l:[
-  ['Zum Schluss sagt ein trauriger Dartsman, dass Cheaten nicht erlaubt ist und man dafür von der Weltrangliste ausgeschlossen wird.','At the end a sad Dartsman says that cheating is not allowed and gets you banned from the worldwide leaderboard.']]},
+ {v:243,adm:1,why:['Das Tutorial sehen nur neue Leute, die anderen kennen es schon.','Only new people see the tutorial, everyone else already knows it.'],t:['Neuer Schritt im Tutorial','New step in the tutorial'],l:[
+  ['Kurz vor Schluss sagt ein trauriger Dartsman, dass Cheaten nicht erlaubt ist und man dafür von der Weltrangliste ausgeschlossen wird.','Just before the end a sad Dartsman says that cheating is not allowed and gets you banned from the worldwide leaderboard.']]},
  {v:242,adm:1,why:['Die Vorschau gibt es nur in deinem Admin-Panel.','The preview only exists in your admin panel.'],t:['Warn-Popup in der Vorschau','Warning popup in the preview'],l:[
   ['Unter „Animationen ansehen“ kannst du dir jetzt auch die Warnung und die Sperre für die Weltrangliste anschauen.','Under the animations you can now also view the warning and the leaderboard ban.']]},
  {v:240,t:['Fairer zählen','Fairer counting'],l:[
