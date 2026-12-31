@@ -1112,5 +1112,8 @@ window.DM_LANG={lang:"nl",d:{"What’s new":"Dit is nieuw",
 "GET IT":"OPHALEN",
 "Fairer counting":"Eerlijker tellen",
 "Darts entered impossibly fast no longer count at all, not even the first ones.":"Darts die onmogelijk snel zijn ingevoerd tellen helemaal niet meer mee, ook de eerste niet.",
-"Entered too fast, doesn’t count":"Te snel ingevoerd, telt niet mee"
+"Entered too fast, doesn’t count":"Te snel ingevoerd, telt niet mee",
+"Please don’t cheat!":"Speel alsjeblieft niet vals!",
+"Cheating is not allowed and makes me really sad. Anyone who gets caught is banned from the worldwide leaderboard.":"Valsspelen is niet toegestaan en maakt me echt verdrietig. Wie betrapt wordt, wordt van de wereldranglijst verbannen.",
+"I PROMISE":"BELOOFD"
 }};

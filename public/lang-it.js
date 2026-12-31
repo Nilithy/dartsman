@@ -1112,5 +1112,8 @@ window.DM_LANG={lang:"it",d:{"What’s new":"Novità",
 "GET IT":"OTTIENI",
 "Fairer counting":"Conteggio più equo",
 "Darts entered impossibly fast no longer count at all, not even the first ones.":"Le freccette inserite a una velocità impossibile non contano più, nemmeno le prime.",
-"Entered too fast, doesn’t count":"Inserito troppo in fretta, non conta"
+"Entered too fast, doesn’t count":"Inserito troppo in fretta, non conta",
+"Please don’t cheat!":"Per favore, non barare!",
+"Cheating is not allowed and makes me really sad. Anyone who gets caught is banned from the worldwide leaderboard.":"Barare non è permesso e mi rende davvero triste. Chi viene scoperto viene escluso dalla classifica mondiale.",
+"I PROMISE":"PROMESSO"
 }};

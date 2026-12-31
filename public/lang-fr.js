@@ -1112,5 +1112,8 @@ window.DM_LANG={lang:"fr",d:{"What’s new":"Nouveautés",
 "GET IT":"OBTENIR",
 "Fairer counting":"Un comptage plus juste",
 "Darts entered impossibly fast no longer count at all, not even the first ones.":"Les fléchettes saisies à une vitesse impossible ne comptent plus du tout, même pas les premières.",
-"Entered too fast, doesn’t count":"Saisi trop vite, ne compte pas"
+"Entered too fast, doesn’t count":"Saisi trop vite, ne compte pas",
+"Please don’t cheat!":"Ne triche pas !",
+"Cheating is not allowed and makes me really sad. Anyone who gets caught is banned from the worldwide leaderboard.":"Tricher est interdit et ça me rend vraiment triste. Toute personne prise en train de tricher est bannie du classement mondial.",
+"I PROMISE":"PROMIS"
 }};
