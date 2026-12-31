@@ -1114,6 +1114,6 @@ window.DM_LANG={lang:"es",d:{"What’s new":"Novedades",
 "Darts entered impossibly fast no longer count at all, not even the first ones.":"Los dardos introducidos a una velocidad imposible ya no cuentan, ni siquiera los primeros.",
 "Entered too fast, doesn’t count":"Introducido demasiado rápido, no cuenta",
 "Please don’t cheat!":"¡Por favor, no hagas trampas!",
-"Cheating is not allowed and makes me really sad. Anyone who gets caught is banned from the worldwide leaderboard.":"Hacer trampas no está permitido y me pone muy triste. A quien pillemos lo expulsamos de la clasificación mundial.",
+"Cheating is not allowed. Anyone who gets caught is banned from the worldwide leaderboard.":"Hacer trampas no está permitido. A quien pillemos lo expulsamos de la clasificación mundial.",
 "I PROMISE":"PROMETIDO"
 }};
