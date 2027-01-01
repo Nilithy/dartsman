@@ -3182,7 +3182,8 @@ function renderFriends(){
   else{
     const k=fMode==='all'?'xp':'week_xp';
     const rows=world?bd.rows:[...fBoard].sort((x,y)=>y[k]-x[k]||x.name.localeCompare(y.name));
-    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?tx(`${n} ${n===1?'player':'players'} this week`):`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?tx(` · you are #${m.rank}`):` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?tx('You are banned from the worldwide leaderboard. Others cannot see you here.'):'Du bist von der Weltrangliste ausgeschlossen. Andere sehen dich hier nicht.'}</p>`}
+    if(world){const m=rows.find(p=>p.me),n=bd.total;list=`<p class="mute" style="margin:0 2px 2px;font-weight:800" data-notr>${isEn()?tx(`${n} ${n===1?'player':'players'} this week`):`${n} Spieler diese Woche`}${m&&m.rank?(isEn()?tx(` · you are #${m.rank}`):` · du bist Platz ${m.rank}`):''}</p>`;if(bd.banned)list+=`<p class="recwarn" data-notr>${isEn()?tx('You are banned from the worldwide leaderboard. Others cannot see you here.'):'Du bist von der Weltrangliste ausgeschlossen. Andere sehen dich hier nicht.'}</p>`;
+      else if(bd.trial)list+=`<p class="mute" style="margin:0 2px 4px;font-weight:700" data-notr>${L2('Neue Accounts kommen nach 3 Tagen und 5 Runden in die Weltrangliste. Eine Runde ist ein Spiel oder Training ab 3 Minuten.','New accounts join the worldwide leaderboard after 3 days and 5 rounds. A round is a game or training of at least 3 minutes.')}<br><b style="color:var(--ink)">${[bd.trial.d?L2(`Noch ${bd.trial.d} ${bd.trial.d===1?'Tag':'Tage'}`,`Days left: ${bd.trial.d}`):'',bd.trial.r?L2(`Noch ${bd.trial.r} ${bd.trial.r===1?'Runde':'Runden'}`,`Rounds left: ${bd.trial.r}`):''].filter(Boolean).join(' · ')}</b></p>`}
     list+=rows.map((p,i)=>`<div ${p.me?'data-pme="1" role="button" tabindex="0" ':`data-fr="${esc(p.id)}" role="button" tabindex="0" `}class="brow${p.me?' me':''}${fGlow&&i<3&&rows.length>1&&p[k]>0?' g'+i:''}" style="animation-delay:${i*280}ms"><span class="rk${i<3&&!(world&&!p.rank)?' m'+i:''}">${world?p.rank||'–':i+1}</span>${av(p)}<span class="nm"><span class="nmr"><span><span data-notr>${esc(p.name)}</span>${p.me?' (du)':''}</span>${bChips(p.me?S.bsel:p.badges)}</span><small class="sline">${fl(p.streak,onVac(p))}${p.streak} ${p.streak===1?'Tag':'Tage'}</small></span><span class="xp">${p[k]} XP</span>${fEdit&&!p.me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">×</button>`:''}</div>`).join('');
     if(!world&&rows.length<2)list+='<p class="empty">Noch keine Freunde. Gib unten den Code eines Freundes ein oder schick ihm deinen.</p>';
   }
@@ -3884,12 +3885,17 @@ $('#mailBox').addEventListener('click',async e=>{const t=e.target.closest('butto
     const id=+t.dataset.mdel;mailL=(mailL||[]).filter(m=>m.id!==id);renderMail();renderAdmLink();try{await rpc('dm_feedback_mark',{p_token:S.acc.token,p_id:id,p_done:null,p_delete:true})}catch(er){}return}});
 /* Auffälliges (nur Nilithy): der Server markiert, entschieden wird von Hand */
 let flagL=null,flagErr='',banL=[],warnL=[],flagMsg='';
+const kom=v=>String(v).replace('.',',');
 const FLAGT={big:f=>{const b=f.big||{},w=[b.n?(b.n>1?b.n+' Neundarter':'einen Neundarter'):'',b.f?(b.f>1?b.f+'-mal Big Fish (170)':'einen Big Fish (170)'):'',b.v?(b.v>1?b.v+'-mal die 180':'eine 180'):''].filter(Boolean),t=w.length>1?w.slice(0,-1).join(', ')+' und '+w[w.length-1]:w[0]||'',fast=b.c>=2&&b.q*2>=b.c?`${t?'Und das viel':'Hat viel'} zu schnell: im Schnitt ${String(Math.round(b.w/b.c*10)/10).replace('.',',')} Sekunden pro Aufnahme, normal sind etwa 8.`:'';
     return (t?`Hat ${t} geworfen${b.open?', auch in einem abgebrochenen Spiel':''}. `:'')+fast+(fast?' ':'')+`${f.ref>0?`Vorher im Schnitt ${f.ref}.`:'Noch zu wenige Spiele zum Vergleichen.'}`},
   xp:f=>`Wollte ${f.val} XP auf einmal, in der Zeit möglich waren ${f.ref}. Der Rest zählt nicht.`,
   darts:f=>`${f.val} Darts in ${f.ref} Min. eingetragen. Das ist unmöglich, deshalb zählt davon nichts.`,
   hits:f=>`${Math.round(f.val)} % Treffer auf Doppel oder Bull bei ${f.ref} Darts.`,
   avg:f=>f.ref>0?`Average ${f.val}, vorher im Schnitt ${f.ref}.`:`Average ${f.val}, noch keine Spiele zum Vergleichen.`,
+  even:f=>`In den letzten 10 X01-Spielen fast immer gleich gut: Average immer zwischen ${kom(f.ref)} und ${kom(f.val)}. Echte Spieler schwanken viel stärker.`,
+  evtr:f=>`In 10 Übungen hintereinander fast dieselbe Trefferquote: immer zwischen ${kom(f.ref)} und ${kom(f.val)} %. Echte Spieler schwanken stärker.`,
+  dout:f=>`Trifft ${Math.round(f.val)} % der Doppel im Spiel, bei ${f.ref} Versuchen. Profis schaffen etwa 40 %.`,
+  miss:f=>`Wirft im Training fast nie daneben: ${Math.round(f.val)} % Treffer bei den letzten ${f.ref} Darts.`,
   days:f=>`${f.val} neue Trainingstage auf einmal. Vielleicht wurde die Handy-Uhr verstellt.`,
   new:f=>`Neuer Account, der direkt mit ${f.val} XP angefangen hat.`,
   gift:f=>`Wollte einem Freund ${f.val} XP an einem Tag geben. Erlaubt sind ${f.ref}.`};
@@ -4711,7 +4717,7 @@ if(AND&&NP.App)NP.App.addListener('backButton',natBack);
    Gibt es eine, lädt die App in einer ruhigen Sekunde neu und macht genau da weiter, wo man war, auch mitten im Spiel oder Training.
    BUILD und die Version in sw.js müssen immer gleich sein. Ändert sich der Aufbau von G, R oder B so, dass alte Stände
    nicht mehr passen, hier und oben bei RES die Zahl f erhöhen. */
-const BUILD='dartsman-v251';
+const BUILD='dartsman-v252';
 const swOK=!NAT&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 const updOK=!NAT&&/^https?:/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent');
 let swReg=null,updTo='',updSeen=0,updNext=0,updBusy=false,lastTap=0;
@@ -4770,6 +4776,9 @@ async function tryUpdate(){if(!updTo||updBusy||Date.now()<updNext||!canReload())
    adm:1 = nur für den Account Nilithy, mit Hinweis (Admin-Panel, Technik, Tests). Ohne adm sehen ihn alle. go = Knopf mit Vorschau.
    Texte: [Deutsch, Englisch], die anderen Sprachen stehen in lang-*.js. Ganz neue Nutzer bekommen nichts Altes gezeigt */
 const NEWS=[
+ {v:252,adm:1,why:['Das läuft auf dem Server, und wer cheatet, soll es nicht wissen.','This runs on the server, and cheaters should not know about it.'],t:['Mehr Schutz vor Cheatern','More protection against cheaters'],l:[
+  ['Unter „Auffälliges“ landet jetzt auch, wer immer fast gleich gut trifft oder nie danebenwirft.','People who always score almost the same or never miss now show up as suspicious too.'],
+  ['Neue Accounts kommen erst nach 3 Tagen und 5 Runden in die Weltrangliste. Wer schon dabei ist, bleibt drin.','New accounts only join the worldwide leaderboard after 3 days and 5 rounds. Everyone already there stays.']]},
  {v:250,adm:1,why:['Verwarnen kannst nur du im Admin-Panel.','Only you can warn people in the admin panel.'],t:['Selbst verwarnen','Warn people yourself'],l:[
   ['Unter „Account bearbeiten“ kannst du jedem Account ein gelbes oder rotes ! geben und es wieder wegnehmen, auch dir selbst. XP und Badges bleiben dabei.','When editing an account you can give any account a yellow or red ! and take it away again, even your own. XP and badges stay.']]},
  {v:249,t:['Fair Play','Fair play'],l:[
